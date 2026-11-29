@@ -2,21 +2,51 @@
   "_about": "The numbers as they were in playable prototype 2 (24 Nov), before the 24-26 Nov approved changes, normalization batch 1 and encounter pass 1. Use with --preset prototype2 to compare against it.",
   "edits": {
     "heroes.dane.ability.ward": null,
-    "heroes.dane.ability.smite": { "dice": "1d6", "perTier": true },
-    "heroes.gilthrax.ability.ward": { "dice": "1d10", "perTier": true, "bonus": "CON" },
+    "heroes.dane.ability.smite": {
+      "dice": "1d6",
+      "perTier": true
+    },
+    "heroes.gilthrax.ability.ward": {
+      "dice": "1d10",
+      "perTier": true,
+      "bonus": "CON"
+    },
     "heroes.juniper.ability.wardPerFoe": null,
-    "heroes.bram.ability.heal": { "dice": "2d8", "perTier": true, "bonus": "WIS", "high": "+1" },
+    "heroes.bram.ability.heal": {
+      "dice": "2d8",
+      "perTier": true,
+      "bonus": "WIS",
+      "high": "+1"
+    },
     "heroes.bram.ability.selfHealShare": 0.5,
     "heroes.bram.attack.dice": "1d8",
     "heroes.bram.channelDivinity": null,
     "heroes.bram.t2.anchor": null,
     "heroes.bram.t2.guardian": null,
-    "heroes.bram.t2.preserveLife": { "triggerBelowHp": 0.333, "healsAlliesBelowHp": 0.5, "heal": { "dice": "2d8", "perTier": true, "bonus": "WIS" } },
-    "heroes.bram.t2.turnTheFaithless": { "burst": { "dice": "2d6", "perTier": true }, "type": "radiant" },
+    "heroes.bram.t2.preserveLife": {
+      "triggerBelowHp": 0.333,
+      "healsAlliesBelowHp": 0.5,
+      "heal": {
+        "dice": "2d8",
+        "perTier": true,
+        "bonus": "WIS"
+      }
+    },
+    "heroes.bram.t2.turnTheFaithless": {
+      "burst": {
+        "dice": "2d6",
+        "perTier": true
+      },
+      "type": "radiant"
+    },
     "heroes.laurel.ability.healShareOfDamage": 0.5,
     "heroes.rosalind.ability.attackSpeed": 0.15,
     "heroes.rosalind.ability.target": "closest ally",
-    "heroes.jamison.ability.allies": { "low": 1, "mid": 1, "high": 2 },
+    "heroes.jamison.ability.allies": {
+      "low": 1,
+      "mid": 1,
+      "high": 2
+    },
     "heroes.jamison.ability.ward": null,
     "rules.statuses.restrained.attackSlow": 0,
     "rules.ward.stacking": "biggest wins",
@@ -24,7 +54,16 @@
     "heroes.faelan.chargeToCast": 100,
     "heroes.faelan.arcaneRecovery": null,
     "heroes.faelan.attack.dice": "1d4",
-    "heroes.faelan.t2": { "feature": "Arcane Recovery", "absorbsCounted": 3, "spellWeave": { "chargeBackPerAbsorb": 5 }, "sharedRecovery": { "allyChargePerAbsorb": 5 } },
+    "heroes.faelan.t2": {
+      "feature": "Arcane Recovery",
+      "absorbsCounted": 3,
+      "spellWeave": {
+        "chargeBackPerAbsorb": 5
+      },
+      "sharedRecovery": {
+        "allyChargePerAbsorb": 5
+      }
+    },
     "heroes.rosalind.castSeconds": 5,
     "heroes.rosalind.chargeToCast": 100,
     "heroes.jamison.castSeconds": 5,
@@ -43,14 +82,28 @@
     "heroes.cinder.ability": {
       "name": "Fireball",
       "castTime": 1.25,
-      "damage": { "dice": "4d6", "perTier": true },
+      "damage": {
+        "dice": "4d6",
+        "perTier": true
+      },
       "type": "magic",
-      "radius": { "low": 0, "mid": 1, "high": 2 }
+      "radius": {
+        "low": 0,
+        "mid": 1,
+        "high": 2
+      }
     },
     "heroes.cinder.t2": {
       "feature": "Metamagic",
-      "twinnedSpell": { "damage": { "dice": "2d6", "perTier": true } },
-      "empoweredSpell": { "rerollUpTo": 2 }
+      "twinnedSpell": {
+        "damage": {
+          "dice": "2d6",
+          "perTier": true
+        }
+      },
+      "empoweredSpell": {
+        "rerollUpTo": 2
+      }
     },
     "heroes.corvin.startCharge": 50,
     "heroes.corvin.attack.bonus": "DEX",
@@ -73,11 +126,34 @@
     "heroes.zark.stats.STR": 16,
     "heroes.zark.stats.CON": 16,
     "heroes.zark.attack.dice": "1d12",
-    "heroes.naill.ability.strikes": { "low": 2, "mid": 3, "high": 4 },
+    "heroes.naill.ability.strikes": {
+      "low": 2,
+      "mid": 3,
+      "high": 4
+    },
     "heroes.dane.smite": null,
     "heroes.dane.ability.nextAttackSmites": false,
-    "heroes.dane.t2": { "feature": "Smite", "duelist": { "everyNthHit": 3, "smite": { "dice": "2d8", "perTier": true } }, "retribution": { "smite": { "dice": "1d8", "perTier": true } } },
-    "rules.enemyScale": { "damage": 1, "attackSpeed": 0, "hp": 1 },
+    "heroes.dane.t2": {
+      "feature": "Smite",
+      "duelist": {
+        "everyNthHit": 3,
+        "smite": {
+          "dice": "2d8",
+          "perTier": true
+        }
+      },
+      "retribution": {
+        "smite": {
+          "dice": "1d8",
+          "perTier": true
+        }
+      }
+    },
+    "rules.enemyScale": {
+      "damage": 1,
+      "attackSpeed": 0,
+      "hp": 1
+    },
     "rules.attackGrowth.extraDicePerTier": 0,
     "rules.items.useConfig": false,
     "rules.map.rows": 6,
@@ -91,18 +167,46 @@
     "heroes.arthur.ac": 16,
     "heroes.arthur.evasion": 0,
     "heroes.arthur.riposte": null,
-    "heroes.arthur.ability.dodgeSeconds": { "low": 0.5, "mid": 1, "high": 1.5 },
+    "heroes.arthur.ability.dodgeSeconds": {
+      "low": 0.5,
+      "mid": 1,
+      "high": 1.5
+    },
     "heroes.arthur.ability.extraDiceIfDodged": 1,
     "heroes.arthur.ability.extraDicePerDodge": 0,
     "heroes.arthur.ability.extraDiceOnNatural20": 2,
     "heroes.arthur.t2.riposteMaster": null,
     "heroes.arthur.t2.goadingStrike": null,
-    "heroes.arthur.t2.readyFirst": { "extraStartCharge": 25, "extraStrikesOnFirstAttack": 2 },
-    "heroes.arthur.t2.secondWind": { "heal": { "dice": "2d10", "perTier": true, "bonus": "CON" } },
+    "heroes.arthur.t2.readyFirst": {
+      "extraStartCharge": 25,
+      "extraStrikesOnFirstAttack": 2
+    },
+    "heroes.arthur.t2.secondWind": {
+      "heal": {
+        "dice": "2d10",
+        "perTier": true,
+        "bonus": "CON"
+      }
+    },
     "heroes.wallaby.chargeToCast": 100,
     "heroes.wallaby.sneakAttack": null,
     "heroes.wallaby.ability.triggersSneakAttack": false,
-    "heroes.wallaby.t2": { "feature": "Sneak Attack", "sneak": { "dice": "2d6", "perTier": true }, "cooldown": 2, "cutthroat": { "foeBelowHp": 0.5, "chargeOnKill": 60, "killCooldown": 1 }, "pickpocket": { "goldPerKill": 1 } },
+    "heroes.wallaby.t2": {
+      "feature": "Sneak Attack",
+      "sneak": {
+        "dice": "2d6",
+        "perTier": true
+      },
+      "cooldown": 2,
+      "cutthroat": {
+        "foeBelowHp": 0.5,
+        "chargeOnKill": 60,
+        "killCooldown": 1
+      },
+      "pickpocket": {
+        "goldPerKill": 1
+      }
+    },
     "heroes.naill.benchJob": "brawler",
     "heroes.naill.attack.interval": 0.95,
     "heroes.naill.ability.strike.dice": "1d6",
@@ -195,7 +299,15 @@
     "heroes.toot.kit2": null,
     "heroes.toot.neverMoves": true,
     "heroes.toot.range": 1,
-    "heroes.toot.attack": { "name": "Brass Solo", "dice": "1d4", "perTier": true, "type": "magic", "interval": 1.6, "pulse": true, "speedScaling": 1.1 },
+    "heroes.toot.attack": {
+      "name": "Brass Solo",
+      "dice": "1d4",
+      "perTier": true,
+      "type": "magic",
+      "interval": 1.6,
+      "pulse": true,
+      "speedScaling": 1.1
+    },
     "heroes.father_gorr.enabled": false,
     "heroes.morel.enabled": false,
     "heroes.tova.enabled": false,
@@ -219,6 +331,35 @@
     "heroes.colony.enabled": false,
     "heroes.nix.enabled": false,
     "heroes.rico.enabled": false,
-    "heroes.hewitt.enabled": false
+    "heroes.hewitt.enabled": false,
+    "enemies.goblin.attack.dice": "1d4+1",
+    "enemies.goblin.attack.interval": 1,
+    "enemies.goblin_archer.attack.interval": 1.4,
+    "enemies.ripper.attack.dice": "2d6",
+    "enemies.ripper.attack.interval": 1.6,
+    "enemies.klarg.attack.dice": "4d6",
+    "enemies.klarg.attack.interval": 1.6,
+    "enemies.klarg.ability.damage.low": "3d8+4",
+    "enemies.klarg.ability.damage.mid": "3d8+4",
+    "enemies.klarg.ability.damage.high": "4d8+4",
+    "enemies.redbrand.attack.interval": 1.6,
+    "enemies.glasstaff.attack.interval": 1.4,
+    "enemies.vine.attack.interval": 2,
+    "enemies.twig.attack.interval": 1,
+    "enemies.needle.attack.interval": 1.4,
+    "enemies.flameskull.attack.interval": 2.5,
+    "enemies.lesser_skull.attack.interval": 2.5,
+    "enemies.ghoul.attack.interval": 1.6,
+    "enemies.venomfang.attack.interval": 1.6,
+    "enemies.venomfang.halfHp.damage.dice": "2d6",
+    "enemies.nezznar.attack.interval": 2,
+    "enemies.giant_spider.attack.interval": 1.6,
+    "enemies.grol.attack.interval": 1.6,
+    "enemies.wolf.attack.interval": 1,
+    "enemies.bugbear.attack.dice": "4d6",
+    "enemies.bugbear.attack.interval": 1.6,
+    "enemies.bugbear.ability.damage.low": "3d8+4",
+    "enemies.bugbear.ability.damage.mid": "3d8+4",
+    "enemies.bugbear.ability.damage.high": "4d8+4"
   }
 }

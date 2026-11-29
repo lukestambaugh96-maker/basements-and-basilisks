@@ -6,28 +6,75 @@
     "purse": 30,
     "slot5": 75,
     "trainingPts": 4,
-    "shopHeroT3Chance": [0.45, 0.55, 0.65, 0.72, 0.78, 0.85],
+    "shopHeroT3Chance": [
+      0.45,
+      0.55,
+      0.65,
+      0.72,
+      0.78,
+      0.85
+    ],
     "itemRarityWeights": [
-      { "Rare": 20, "Epic": 55, "Legendary": 25 },
-      { "Rare": 15, "Epic": 55, "Legendary": 30 },
-      { "Rare": 10, "Epic": 50, "Legendary": 40 },
-      { "Rare": 5,  "Epic": 45, "Legendary": 50 },
-      { "Epic": 45, "Legendary": 55 },
-      { "Epic": 40, "Legendary": 60 }
+      {
+        "Rare": 20,
+        "Epic": 55,
+        "Legendary": 25
+      },
+      {
+        "Rare": 15,
+        "Epic": 55,
+        "Legendary": 30
+      },
+      {
+        "Rare": 10,
+        "Epic": 50,
+        "Legendary": 40
+      },
+      {
+        "Rare": 5,
+        "Epic": 45,
+        "Legendary": 50
+      },
+      {
+        "Epic": 45,
+        "Legendary": 55
+      },
+      {
+        "Epic": 40,
+        "Legendary": 60
+      }
     ],
     "homebrewRarityWeights": [
-      { "Rare": 40, "Epic": 60 },
-      { "Rare": 35, "Epic": 65 },
-      { "Rare": 30, "Epic": 70 },
-      { "Rare": 25, "Epic": 75 },
-      { "Rare": 20, "Epic": 80 },
-      { "Rare": 15, "Epic": 85 }
+      {
+        "Rare": 40,
+        "Epic": 60
+      },
+      {
+        "Rare": 35,
+        "Epic": 65
+      },
+      {
+        "Rare": 30,
+        "Epic": 70
+      },
+      {
+        "Rare": 25,
+        "Epic": 75
+      },
+      {
+        "Rare": 20,
+        "Epic": 80
+      },
+      {
+        "Rare": 15,
+        "Epic": 85
+      }
     ]
   },
   "enemyScale": {
-    "damage": 1.14,
-    "attackSpeed": 0.08,
-    "hp": 1.0
+    "damage": 1,
+    "attackSpeed": 0,
+    "hp": 1
   },
   "enemies": {
     "bearded_devil": {
@@ -39,7 +86,11 @@
       "ac": 18,
       "sr": 16,
       "range": 1,
-      "attack": { "dice": "3d8+11", "interval": 1.4, "strikes": 2 },
+      "attack": {
+        "dice": "3d8+14",
+        "interval": 1.3,
+        "strikes": 2
+      },
       "bleedOnHit": 3,
       "necrosisSeconds": 4
     },
@@ -53,7 +104,11 @@
       "sr": 15,
       "range": 1,
       "moveSeconds": 0.35,
-      "attack": { "dice": "3d8+13", "interval": 1.25, "strikes": 2 },
+      "attack": {
+        "dice": "3d8+17",
+        "interval": 1.15,
+        "strikes": 2
+      },
       "packAttackSpeed": 0.15,
       "burnOnHit": 4
     },
@@ -66,7 +121,11 @@
       "sr": 15,
       "evasion": 0.15,
       "range": 4,
-      "attack": { "dice": "2d8+9", "interval": 1.5, "strikes": 3 },
+      "attack": {
+        "dice": "2d8+12",
+        "interval": 1.4,
+        "strikes": 3
+      },
       "burnOnHit": 3
     },
     "cambion": {
@@ -78,7 +137,11 @@
       "sr": 19,
       "evasion": 0.2,
       "range": 3,
-      "attack": { "dice": "4d8+15", "interval": 1.6, "type": "magic" },
+      "attack": {
+        "dice": "4d8+20",
+        "interval": 1.5,
+        "type": "magic"
+      },
       "weakenOnHit": 0.2
     },
     "bone_devil": {
@@ -89,7 +152,11 @@
       "ac": 19,
       "sr": 18,
       "range": 2,
-      "attack": { "dice": "3d8+13", "interval": 1.45, "strikes": 2 },
+      "attack": {
+        "dice": "3d8+17",
+        "interval": 1.35,
+        "strikes": 2
+      },
       "poisonOnHit": 3,
       "slowOnHit": 0.3
     },
@@ -102,7 +169,11 @@
       "sr": 17,
       "range": 1,
       "moveSeconds": 0.35,
-      "attack": { "dice": "4d8+17", "interval": 1.45, "strikes": 2 },
+      "attack": {
+        "dice": "4d8+22",
+        "interval": 1.35,
+        "strikes": 2
+      },
       "burnOnHit": 4
     },
     "erinyes": {
@@ -117,14 +188,22 @@
       "pierce": 0.25,
       "range": 4,
       "abilityRollBonus": 4,
-      "attack": { "dice": "2d8+9", "interval": 1.55, "strikes": 3 },
+      "attack": {
+        "dice": "2d8+12",
+        "interval": 1.45,
+        "strikes": 3
+      },
       "poisonOnHit": 3,
       "ability": {
         "name": "Hellish Volley",
         "castSeconds": 5.4,
         "castTime": 0.35,
         "heroes": 3,
-        "damage": { "low": "5d8+10", "mid": "7d8+12", "high": "8d8+14" },
+        "damage": {
+          "low": "5d8+15",
+          "mid": "7d8+18",
+          "high": "8d8+21"
+        },
         "poison": 3
       }
     },
@@ -138,14 +217,25 @@
       "range": 1,
       "splash": true,
       "abilityRollBonus": 4,
-      "attack": { "dice": "5d8+18", "interval": 1.55 },
+      "attack": {
+        "dice": "5d8+24",
+        "interval": 1.45
+      },
       "bleedOnHit": 4,
       "ability": {
         "name": "Infernal Tail Sweep",
         "chargePerAttack": 34,
         "castTime": 0.25,
-        "damage": { "low": "8d8+14", "mid": "10d8+18", "high": "12d8+20" },
-        "stunSeconds": { "low": 0.75, "mid": 1.25, "high": 1.5 }
+        "damage": {
+          "low": "8d8+21",
+          "mid": "10d8+27",
+          "high": "12d8+30"
+        },
+        "stunSeconds": {
+          "low": 0.75,
+          "mid": 1.25,
+          "high": 1.5
+        }
       }
     },
     "ice_devil": {
@@ -158,16 +248,30 @@
       "range": 3,
       "splash": true,
       "abilityRollBonus": 4,
-      "attack": { "dice": "4d8+17", "interval": 1.55, "type": "magic" },
+      "attack": {
+        "dice": "4d8+22",
+        "interval": 1.45,
+        "type": "magic"
+      },
       "slowOnHit": 0.35,
       "ability": {
         "name": "Wall of Frost",
         "castSeconds": 4.6,
         "castTime": 0.4,
         "heroes": 3,
-        "damage": { "low": "10d6+16", "mid": "12d6+18", "high": "14d6+22" },
-        "restrainSeconds": { "low": 1.5, "mid": 2.0, "high": 2.5 },
-        "ward": { "dice": "7d8+20" }
+        "damage": {
+          "low": "10d6+23",
+          "mid": "12d6+26",
+          "high": "14d6+32"
+        },
+        "restrainSeconds": {
+          "low": 1.5,
+          "mid": 2,
+          "high": 2.5
+        },
+        "ward": {
+          "dice": "7d8+20"
+        }
       }
     },
     "pit_fiend": {
@@ -181,15 +285,26 @@
       "range": 1,
       "splash": true,
       "abilityRollBonus": 5,
-      "attack": { "dice": "5d8+18", "interval": 1.45, "strikes": 2 },
+      "attack": {
+        "dice": "5d8+24",
+        "interval": 1.35,
+        "strikes": 2
+      },
       "poisonOnHit": 4,
       "burnOnHit": 5,
-      "halfHp": { "summon": "bearded_devil", "ward": "7d8+22" },
+      "halfHp": {
+        "summon": "bearded_devil",
+        "ward": "7d8+22"
+      },
       "ability": {
         "name": "Hellfire Meteor",
-        "castSeconds": 5.0,
+        "castSeconds": 5,
         "castTime": 0.45,
-        "damage": { "low": "10d6+14", "mid": "12d6+18", "high": "14d6+20" },
+        "damage": {
+          "low": "10d6+21",
+          "mid": "12d6+26",
+          "high": "14d6+30"
+        },
         "burn": 6
       }
     },
@@ -203,7 +318,11 @@
       "sr": 15,
       "range": 1,
       "moveSeconds": 0.35,
-      "attack": { "dice": "3d8+11", "interval": 1.4, "strikes": 2 },
+      "attack": {
+        "dice": "3d8+14",
+        "interval": 1.3,
+        "strikes": 2
+      },
       "necrosisSeconds": 4
     },
     "orcus": {
@@ -217,7 +336,11 @@
       "range": 2,
       "splash": true,
       "abilityRollBonus": 5,
-      "attack": { "dice": "5d8+16", "interval": 1.55, "type": "magic" },
+      "attack": {
+        "dice": "5d8+21",
+        "interval": 1.45,
+        "type": "magic"
+      },
       "necrosisSeconds": 5,
       "halfHp": {
         "name": "Master of Undeath",
@@ -230,7 +353,11 @@
         "castSeconds": 4.9,
         "castTime": 0.45,
         "heroes": 4,
-        "damage": { "low": "9d6+14", "mid": "11d6+16", "high": "13d6+18" },
+        "damage": {
+          "low": "9d6+20",
+          "mid": "11d6+24",
+          "high": "13d6+27"
+        },
         "necrosisSeconds": 5,
         "raiseId": "risen_thrall",
         "maxRaisedAlive": 2,
@@ -315,85 +442,431 @@
       "name": "Orcus, Prince of Undeath",
       "map": "throne_of_orcus",
       "enemies": [
-        ["orcus", 3, 1],
-        ["narzugon", 2, 3],
-        ["bearded_devil", 5, 3],
-        ["spined_devil", 1, 2],
-        ["erinyes", 6, 1]
+        [
+          "orcus",
+          3,
+          1
+        ],
+        [
+          "narzugon",
+          2,
+          3
+        ],
+        [
+          "bearded_devil",
+          5,
+          3
+        ],
+        [
+          "spined_devil",
+          1,
+          2
+        ],
+        [
+          "erinyes",
+          6,
+          1
+        ]
       ]
     }
   },
   "enemyPool": {
-    "hell_hound":    { "cost": 5, "role": "swarmer" },
-    "spined_devil":  { "cost": 5, "role": "ranged" },
-    "bearded_devil": { "cost": 6, "role": "frontline" },
-    "cambion":       { "cost": 6, "role": "artillery" },
-    "bone_devil":    { "cost": 7, "role": "controller" },
-    "narzugon":      { "cost": 8, "role": "frontline" },
-    "erinyes":       { "cost": 11, "role": "elite_ranged" },
-    "ice_devil":     { "cost": 12, "role": "elite_ctrl" },
-    "horned_devil":  { "cost": 12, "role": "elite_melee" },
-    "pit_fiend":     { "cost": 15, "role": "elite_apex" }
+    "hell_hound": {
+      "cost": 5,
+      "role": "swarmer"
+    },
+    "spined_devil": {
+      "cost": 5,
+      "role": "ranged"
+    },
+    "bearded_devil": {
+      "cost": 6,
+      "role": "frontline"
+    },
+    "cambion": {
+      "cost": 6,
+      "role": "artillery"
+    },
+    "bone_devil": {
+      "cost": 7,
+      "role": "controller"
+    },
+    "narzugon": {
+      "cost": 8,
+      "role": "frontline"
+    },
+    "erinyes": {
+      "cost": 11,
+      "role": "elite_ranged"
+    },
+    "ice_devil": {
+      "cost": 12,
+      "role": "elite_ctrl"
+    },
+    "horned_devil": {
+      "cost": 12,
+      "role": "elite_melee"
+    },
+    "pit_fiend": {
+      "cost": 15,
+      "role": "elite_apex"
+    }
   },
   "fights": [
     {
       "fight": 1,
       "title": "Avernus Vanguard",
-      "budget": [26, 29],
+      "budget": [
+        26,
+        29
+      ],
       "maxEnemies": 5,
-      "maps": ["avernus_wastes", "blood_war_ridge", "styx_crossing"],
+      "maps": [
+        "avernus_wastes",
+        "blood_war_ridge",
+        "styx_crossing"
+      ],
       "templates": [
-        { "id": "bearded_phalanx", "name": "Bearded Phalanx", "elites": [], "front": ["bearded_devil", "bearded_devil"], "back": ["spined_devil", "cambion"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "hellhound_pack", "name": "Hell Hound Pack", "elites": [], "front": ["hell_hound", "hell_hound", "narzugon"], "back": ["spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "styx_watch", "name": "Styx Watch", "elites": [], "front": ["bearded_devil", "hell_hound"], "back": ["cambion", "spined_devil"], "fill": ["hell_hound", "spined_devil"] }
+        {
+          "id": "bearded_phalanx",
+          "name": "Bearded Phalanx",
+          "elites": [],
+          "front": [
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "spined_devil",
+            "cambion"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "hellhound_pack",
+          "name": "Hell Hound Pack",
+          "elites": [],
+          "front": [
+            "hell_hound",
+            "hell_hound",
+            "narzugon"
+          ],
+          "back": [
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "styx_watch",
+          "name": "Styx Watch",
+          "elites": [],
+          "front": [
+            "bearded_devil",
+            "hell_hound"
+          ],
+          "back": [
+            "cambion",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        }
       ]
     },
     {
       "fight": 2,
       "title": "River Styx Patrol",
-      "budget": [33, 36],
+      "budget": [
+        33,
+        36
+      ],
       "maxEnemies": 5,
-      "maps": ["styx_crossing", "iron_citadel", "avernus_wastes"],
+      "maps": [
+        "styx_crossing",
+        "iron_citadel",
+        "avernus_wastes"
+      ],
       "templates": [
-        { "id": "erinyes_squad", "name": "Erinyes Executioners", "elites": ["erinyes"], "front": ["bearded_devil", "bearded_devil"], "back": ["spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "narzugon_charge", "name": "Narzugon Riders", "elites": [], "front": ["narzugon", "narzugon", "bone_devil"], "back": ["cambion", "cambion"], "fill": ["hell_hound"] },
-        { "id": "frost_patrol", "name": "Gelugon Patrol", "elites": ["ice_devil"], "front": ["bearded_devil", "bearded_devil"], "back": ["spined_devil"], "fill": ["hell_hound", "cambion"] }
+        {
+          "id": "erinyes_squad",
+          "name": "Erinyes Executioners",
+          "elites": [
+            "erinyes"
+          ],
+          "front": [
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "narzugon_charge",
+          "name": "Narzugon Riders",
+          "elites": [],
+          "front": [
+            "narzugon",
+            "narzugon",
+            "bone_devil"
+          ],
+          "back": [
+            "cambion",
+            "cambion"
+          ],
+          "fill": [
+            "hell_hound"
+          ]
+        },
+        {
+          "id": "frost_patrol",
+          "name": "Gelugon Patrol",
+          "elites": [
+            "ice_devil"
+          ],
+          "front": [
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "cambion"
+          ]
+        }
       ]
     },
     {
       "fight": 3,
       "title": "Iron Citadel Breach",
-      "budget": [39, 43],
+      "budget": [
+        39,
+        43
+      ],
       "maxEnemies": 6,
-      "maps": ["iron_citadel", "blood_war_ridge", "styx_crossing"],
+      "maps": [
+        "iron_citadel",
+        "blood_war_ridge",
+        "styx_crossing"
+      ],
       "templates": [
-        { "id": "horned_breach", "name": "Horned Breach", "elites": ["horned_devil"], "front": ["bearded_devil", "narzugon"], "back": ["cambion", "spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "citadel_snipers", "name": "Citadel Battery", "elites": ["erinyes"], "front": ["narzugon", "bone_devil", "bearded_devil"], "back": ["cambion"], "fill": ["spined_devil", "hell_hound"] },
-        { "id": "frozen_coven", "name": "Frozen Coven", "elites": ["ice_devil"], "front": ["narzugon", "bearded_devil"], "back": ["cambion", "spined_devil"], "fill": ["hell_hound", "bone_devil"] }
+        {
+          "id": "horned_breach",
+          "name": "Horned Breach",
+          "elites": [
+            "horned_devil"
+          ],
+          "front": [
+            "bearded_devil",
+            "narzugon"
+          ],
+          "back": [
+            "cambion",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "citadel_snipers",
+          "name": "Citadel Battery",
+          "elites": [
+            "erinyes"
+          ],
+          "front": [
+            "narzugon",
+            "bone_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "cambion"
+          ],
+          "fill": [
+            "spined_devil",
+            "hell_hound"
+          ]
+        },
+        {
+          "id": "frozen_coven",
+          "name": "Frozen Coven",
+          "elites": [
+            "ice_devil"
+          ],
+          "front": [
+            "narzugon",
+            "bearded_devil"
+          ],
+          "back": [
+            "cambion",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "bone_devil"
+          ]
+        }
       ]
     },
     {
       "fight": 4,
       "title": "Blood War Crucible",
-      "budget": [44, 48],
+      "budget": [
+        44,
+        48
+      ],
       "maxEnemies": 6,
-      "maps": ["blood_war_ridge", "avernus_wastes", "iron_citadel"],
+      "maps": [
+        "blood_war_ridge",
+        "avernus_wastes",
+        "iron_citadel"
+      ],
       "templates": [
-        { "id": "pit_vanguard", "name": "Pit Fiend Vanguard", "elites": ["pit_fiend"], "front": ["bearded_devil", "bearded_devil"], "back": ["cambion", "spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "twin_elites_fire", "name": "Hellfire Twins", "elites": ["horned_devil"], "front": ["erinyes", "bearded_devil", "bearded_devil"], "back": ["spined_devil"], "fill": ["hell_hound", "cambion"] },
-        { "id": "gelugon_anvil", "name": "Gelugon Anvil", "elites": ["ice_devil"], "front": ["horned_devil", "bearded_devil", "bearded_devil"], "back": ["spined_devil"], "fill": ["hell_hound", "cambion"] }
+        {
+          "id": "pit_vanguard",
+          "name": "Pit Fiend Vanguard",
+          "elites": [
+            "pit_fiend"
+          ],
+          "front": [
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "cambion",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "twin_elites_fire",
+          "name": "Hellfire Twins",
+          "elites": [
+            "horned_devil"
+          ],
+          "front": [
+            "erinyes",
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "cambion"
+          ]
+        },
+        {
+          "id": "gelugon_anvil",
+          "name": "Gelugon Anvil",
+          "elites": [
+            "ice_devil"
+          ],
+          "front": [
+            "horned_devil",
+            "bearded_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "cambion"
+          ]
+        }
       ]
     },
     {
       "fight": 5,
       "title": "Gates of Thanatos",
-      "budget": [47, 51],
+      "budget": [
+        47,
+        51
+      ],
       "maxEnemies": 6,
-      "maps": ["avernus_wastes", "iron_citadel", "styx_crossing", "blood_war_ridge"],
+      "maps": [
+        "avernus_wastes",
+        "iron_citadel",
+        "styx_crossing",
+        "blood_war_ridge"
+      ],
       "templates": [
-        { "id": "pit_fiend_court", "name": "Pit Fiend Legion", "elites": ["pit_fiend"], "front": ["horned_devil", "bearded_devil"], "back": ["cambion", "spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "infernal_execution", "name": "Infernal Execution", "elites": ["pit_fiend"], "front": ["narzugon", "bearded_devil"], "back": ["erinyes", "spined_devil"], "fill": ["hell_hound", "spined_devil"] },
-        { "id": "frozen_inferno", "name": "Frost & Brimstone", "elites": ["pit_fiend"], "front": ["bearded_devil", "narzugon"], "back": ["ice_devil", "cambion"], "fill": ["hell_hound", "spined_devil"] }
+        {
+          "id": "pit_fiend_court",
+          "name": "Pit Fiend Legion",
+          "elites": [
+            "pit_fiend"
+          ],
+          "front": [
+            "horned_devil",
+            "bearded_devil"
+          ],
+          "back": [
+            "cambion",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "infernal_execution",
+          "name": "Infernal Execution",
+          "elites": [
+            "pit_fiend"
+          ],
+          "front": [
+            "narzugon",
+            "bearded_devil"
+          ],
+          "back": [
+            "erinyes",
+            "spined_devil"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        },
+        {
+          "id": "frozen_inferno",
+          "name": "Frost & Brimstone",
+          "elites": [
+            "pit_fiend"
+          ],
+          "front": [
+            "bearded_devil",
+            "narzugon"
+          ],
+          "back": [
+            "ice_devil",
+            "cambion"
+          ],
+          "fill": [
+            "hell_hound",
+            "spined_devil"
+          ]
+        }
       ]
     }
   ]
