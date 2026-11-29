@@ -512,6 +512,7 @@
     const F = makeFight(enc, units, { headless: false, extraElite: S.run.bargainElite && S.run.fight < 5, campWard: S.run.fight === 5 && S.run.campWard, runGold: S.run.gold });
     F.isBoss = S.run.fight === 5;
     F.doubleGold = S.run.bargainElite && S.run.fight < 5;
+    applyHomebrewToFight(S.run, F);
     S.fight = F;
     S.visUnits.clear();
     for (const u of S.fight.units) {
@@ -542,6 +543,12 @@
     const F = S.fight;
     const res = finishFight(S.run, F);
     res.name = F.enc.name;
+    if (res.result === 'win') {
+      let hbGold = 0;
+      if (hasHomebrew(S.run, 'hb_guild_treasury')) hbGold += 3;
+      if (hasHomebrew(S.run, 'hb_bounty_board')) hbGold += 4;
+      if (hbGold > 0) { S.run.gold += hbGold; res.gold += hbGold; }
+    }
     S.lastRes = res;
     S.modal = { kind: 'autopsy', res };
     render();
@@ -708,7 +715,7 @@
     const rngTip = tipAttr(`Attack Range: ${st.range}`, `Can target enemies up to ${st.range} square${st.range > 1 ? 's' : ''} away${st.range > 1 ? ' (requires line of sight)' : ' (melee)'}.`);
     const SUMMON_HEROES = { toot: 'Coin Soldiers', father_gorr: 'Spiritual Weapon', tova: 'Falcon', bellin: 'Flesh Homunculus', saint: 'Mirror Double', morel: 'Mushroom Pods' };
     const summonTag = SUMMON_HEROES[id]
-      ? `<span class="job-tag" style="background:rgba(82,190,235,0.22);color:#9ee6ff;border:1px solid rgba(110,210,250,0.45);" ${tipAttr('Summoner', `${def.name} summons ${SUMMON_HEROES[id]} onto the battlefield.`)}>✦ Summon</span>` : '';
+      ? `<span class="job-tag" style="background:rgba(20,120,160,0.14);color:#0d4f6b;border:1px solid rgba(20,120,160,0.42);" ${tipAttr('Summoner', `${def.name} summons ${SUMMON_HEROES[id]} onto the battlefield.`)}>✦ Summon</span>` : '';
     const dispAbName = isCinderFlame ? 'Living Flame' : (card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability');
     const dispAbText = isCinderFlame ? 'Ignite 1 / 1 / 2 Flame stacks (+20% attack speed each and extra Fire Bolts per attack). Spends 4 Sorcery Points to double stacks.' : (card.ability || '');
 
@@ -874,7 +881,6 @@
     const topHud = el('div', 'shop-top-hud');
     topHud.innerHTML = `
       <div class="shop-top-pill-group">
-        ${goldVaultHTML(run, true)}
         <div>
           <div class="serif" style="font-size:15px;font-weight:800;color:#231a12;">${esc(meta.short)} · Fight ${run.fight + 1}/6${run.fight === 5 ? ' (BOSS)' : ''}</div>
           <div class="small" style="color:#614d36;">Next: <b>${esc(enc.name)}</b></div>
@@ -893,7 +899,7 @@
     $('#btnDeployFight', topHud).onclick = goToDeploy;
     app.appendChild(topHud);
 
-    // 3. Vendor Plate & Enemy Scout Strip sitting just above the bottom-half window
+    // 3. Vendor Plate (left), Prominent Gold Vault (front & center), & Enemy Scout Strip (right) above bottom-half shop window
     const enemyCounts = {};
     for (const e of enc.enemies) enemyCounts[e.id] = (enemyCounts[e.id] || 0) + 1;
     const cap = el('div', 'shop-vendor-caption');
@@ -902,12 +908,20 @@
         <div class="v-place">${esc(vendor.place)} <span class="small" style="color:#7a5216;font-family:inherit;font-weight:700;">· ${esc(vendor.name)}</span></div>
         <div class="v-quip">&ldquo;${esc(vendor.quip)}&rdquo;</div>
       </div>
-      <div class="shop-top-pill-group" style="padding:6px 10px;">
+      <div class="shop-gold-center">${goldVaultHTML(run, false)}</div>
+      <div class="shop-top-pill-group shop-scout-right" style="padding:6px 10px;">
         <span class="small" style="font-weight:800;color:#6e4a14;text-transform:uppercase;letter-spacing:.06em;">Scouting:</span>
         ${Object.entries(enemyCounts).map(([eid, c]) => `<span class="enemy-pill ${ENEMIES[eid] && ENEMIES[eid].rank === 'Boss' ? 'boss' : ''}" ${tipAttr(`${ENEMIES[eid] ? ENEMIES[eid].name : eid}`, ENEMY_NOTES[eid] || '')}>${c > 1 ? c + 'x ' : ''}${esc(ENEMIES[eid] ? ENEMIES[eid].name : eid)}</span>`).join('')}
       </div>
     `;
     app.appendChild(cap);
+
+    // Ensure Homebrew offers are rolled whenever Homebrew is unlocked
+    run.houseRules = run.houseRules || [];
+    if (run.homebrewUnlocked && (!run.offers.homebrew || !run.offers.homebrew.length)) {
+      run.offers.homebrew = rollHomebrewOffers(run, 2);
+    }
+    const effectiveReroll = (hasHomebrew(run, 'hb_quartermaster') && !run.rerolled) ? 0 : run.rerollCost;
 
     // 4. Bottom-Half Vellum Shop Window (Tabs right above what is on sale)
     const win = el('div', 'shop-bottom-window');
@@ -919,27 +933,100 @@
       <div class="shop-tabs-bar">
         <div class="shop-tabs">
           <button class="shop-tab-btn ${activeTab === 'inn' ? 'active' : ''}" id="tabInn">🍺 The Inn · Heroes</button>
-          <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew</button>
+          <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew${run.homebrewUnlocked ? ' ✦' : ''}</button>
         </div>
-        <button class="btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>🎲 Reroll (${run.rerollCost}g)</button>
+        <button class="btn sm" id="btnReroll" ${run.gold < effectiveReroll ? 'disabled' : ''}>🎲 Reroll (${effectiveReroll === 0 ? 'FREE' : effectiveReroll + 'g'})</button>
       </div>
       ${activeTab === 'inn' ? '<div class="offer-row mt-8" id="heroOffers"></div>' : `
         <div class="offer-row mt-8" id="itemOffers"></div>
-        <div class="homebrew-shelf mt-12">
-          <div>
-            <div class="hb-title">✦ Homebrew &amp; House Rules</div>
-            <div class="hb-desc">Class relics, tavern brews, and table house rules — ready for your custom Homebrew expansions.</div>
-          </div>
-          <span class="pill" style="font-size:11.5px;">Coming Soon</span>
-        </div>
+        <div class="homebrew-shelf mt-12" id="hbShelf" style="display:block;"></div>
       `}
     `;
     $('#tabInn', left).onclick = () => { S.shopTab = 'inn'; render(); };
     $('#tabShop', left).onclick = () => { S.shopTab = 'shop'; render(); };
     $('#btnReroll', left).onclick = () => {
-      if (reroll(run)) render();
-      else toast('Not enough gold to reroll.');
+      if (effectiveReroll === 0) {
+        run.rerolled = true;
+        rollShop(run);
+        if (run.homebrewUnlocked) run.offers.homebrew = rollHomebrewOffers(run, 2);
+        render();
+      } else if (reroll(run)) {
+        if (run.homebrewUnlocked) run.offers.homebrew = rollHomebrewOffers(run, 2);
+        render();
+      } else toast('Not enough gold to reroll.');
     };
+
+    if (activeTab === 'shop') {
+      const hbShelf = $('#hbShelf', left);
+      if (!run.homebrewUnlocked) {
+        hbShelf.innerHTML = `
+          <div class="row between">
+            <div>
+              <div class="hb-title">✦ Homebrew &amp; House Rules (Locked)</div>
+              <div class="hb-desc">Defeat the Act 1 Boss (Nezznar) to visit the <b>Rousing Shop</b>, draft your first free Homebrew rule, and unlock permanent Homebrew wares here.</div>
+            </div>
+            <span class="pill" style="font-size:11.5px;">Unlocks at Rousing</span>
+          </div>
+        `;
+      } else {
+        hbShelf.innerHTML = `
+          <div class="row between">
+            <div class="hb-title">✦ Homebrew &amp; House Rules · Active ${run.houseRules.length}/${HOMEBREW_MAX}</div>
+            <span class="small muted">Party-wide permanent modifiers (sell active rules for 50% gold)</span>
+          </div>
+          <div class="hb-active-strip" id="hbActiveStrip"></div>
+          <div class="hb-grid" id="hbOffers"></div>
+        `;
+        const actStrip = $('#hbActiveStrip', hbShelf);
+        if (!run.houseRules.length) {
+          actStrip.innerHTML = '<span class="small muted">No active Homebrew rules yet.</span>';
+        } else {
+          run.houseRules.forEach((hk, idx) => {
+            const hr = HOMEBREW_RULES[hk];
+            if (!hr) return;
+            const refund = Math.max(1, Math.floor((HOMEBREW_RARITY[hr.rar].cost) * 0.5));
+            const chip = el('span', 'hb-active-chip', `${hr.glyph} ${esc(hr.name)} <button class="btn sm" style="padding:0 5px;font-size:11px;" data-sell-hb>&times;</button>`);
+            chip.setAttribute('data-tip-title', `${hr.name} (${hr.rar})`);
+            chip.setAttribute('data-tip-body', `${hr.text} Click × to sell for +${refund}g.`);
+            $('[data-sell-hb]', chip).onclick = () => {
+              run.houseRules.splice(idx, 1);
+              run.gold += refund;
+              toast(`Sold ${hr.name} for +${refund}g`);
+              render();
+            };
+            actStrip.appendChild(chip);
+          });
+        }
+        const hbRow = $('#hbOffers', hbShelf);
+        for (const ho of (run.offers.homebrew || [])) {
+          const hr = HOMEBREW_RULES[ho.id];
+          if (!hr) continue;
+          const cost = HOMEBREW_RARITY[hr.rar].cost;
+          const canBuyHb = !ho.sold && run.gold >= cost && run.houseRules.length < HOMEBREW_MAX && !run.houseRules.includes(ho.id);
+          const hc = el('div', `hb-card${ho.sold ? ' sold' : ''}`);
+          hc.innerHTML = `
+            <div>
+              <div class="row between">
+                <span class="rar-pill rar-${hr.rar === 'Legendary' ? 'Epic' : esc(hr.rar)}">${esc(hr.rar)}</span>
+                <span style="font-size:15px;">${hr.glyph}</span>
+              </div>
+              <div class="serif mt-8" style="font-size:14px;font-weight:800;">${esc(hr.name)}</div>
+              <div class="small muted" style="margin-top:4px;">${esc(hr.text)}</div>
+            </div>
+            <button class="btn primary sm" data-buy-hb ${canBuyHb ? '' : 'disabled'}>${ho.sold ? 'Active' : `Buy ${cost}g`}</button>
+          `;
+          $('[data-buy-hb]', hc).onclick = () => {
+            if (!canBuyHb) return;
+            run.gold -= cost;
+            ho.sold = true;
+            run.houseRules.push(ho.id);
+            toast(`Activated Homebrew: ${hr.name}!`);
+            render();
+          };
+          hbRow.appendChild(hc);
+        }
+      }
+    }
 
     if (activeTab === 'inn') {
       const hRow = $('#heroOffers', left);
@@ -1280,19 +1367,49 @@
       const u = it.data;
       const isHero = u.side === 'H';
       const uSrc = isHero ? portraitSrc(u.id) : enemyPortraitSrc(u.id);
-      const stList = [];
-      if (u.st.marked) stList.push("Hunter's Mark");
-      if (u.st.hexed) stList.push('Hex');
-      if (u.st.burnT > 0) stList.push(`Burn ${u.st.burn}`);
-      if (u.st.poison > 0) stList.push(`Poison ${u.st.poison}`);
-      if (u.st.stun > 0) stList.push(`Stun ${u.st.stun.toFixed(1)}s`);
-      if (u.st.root > 0) stList.push(`Restrained ${u.st.root.toFixed(1)}s`);
-      if (u.st.slowT > 0) stList.push(`Slow ${Math.round(u.st.slow * 100)}%`);
-      if (u.st.bond > 0) stList.push('Bonded');
-      if (u.rage2 > 0) stList.push(`Rage ${u.rage2}`);
-      if (u.ki > 0) stList.push(`Ki ${u.ki}`);
-      if (u.sp > 0) stList.push(`SP ${u.sp}`);
-      if (u.formHp > 0) stList.push(`Wild Shape ${Math.ceil(u.formHp)}`);
+      const st = u.st || {};
+      const tags = [];
+      // Buffs
+      if (u.ward > 0) tags.push(['buff', `🛡 Ward ${Math.ceil(u.ward)}`]);
+      if (u.formHp > 0) tags.push(['buff', `🌿 Wild Shape ${Math.ceil(u.formHp)}`]);
+      if (st.hasteT > 0 && st.haste > 0) tags.push(['buff', `⚡ Haste +${Math.round(st.haste * 100)}% (${st.hasteT.toFixed(1)}s)`]);
+      if (st.evaT > 0 && st.evaBuff > 0) tags.push(['buff', `💨 Evasion +${Math.round(st.evaBuff * 100)}% (${st.evaT.toFixed(1)}s)`]);
+      if (st.dodge > 0) tags.push(['buff', `🌀 Dodge (${st.dodge.toFixed(1)}s)`]);
+      if (st.stealth > 0) tags.push(['buff', `👤 Stealth (${st.stealth.toFixed(1)}s)`]);
+      if (st.invuln > 0) tags.push(['buff', `✨ Invuln (${st.invuln.toFixed(1)}s)`]);
+      if (st.acModT > 0 && st.acMod > 0) tags.push(['buff', `⛨ AC +${st.acMod} (${st.acModT.toFixed(1)}s)`]);
+      if (st.srModT > 0 && st.srMod > 0) tags.push(['buff', `◈ SR +${st.srMod} (${st.srModT.toFixed(1)}s)`]);
+      if (st.inspired > 0 || u.bardDie) tags.push(['buff', `♫ Inspired`]);
+      if (st.bond > 0) tags.push(['buff', `🔗 Bonded (${st.bond.toFixed(1)}s)`]);
+      if (st.petraAura > 0) tags.push(['buff', `★ Platinum Aura (${st.petraAura.toFixed(1)}s)`]);
+      if (st.noFizzle > 0) tags.push(['buff', `⚙ No Fizzle (${st.noFizzle.toFixed(1)}s)`]);
+      // Class Resources & Stacks
+      if (u.flameStacks > 0) tags.push(['res', `🔥 Living Flame ×${u.flameStacks}`]);
+      if (u.rage2 > 0 || u.rage > 0) tags.push(['res', `💢 Rage ${u.rage2 || u.rage}`]);
+      if (u.ki2 > 0 || u.ki > 0) tags.push(['res', `☯ Ki ${u.ki2 || u.ki}`]);
+      if (u.sp > 0) tags.push(['res', `✴ SP ${u.sp}/4`]);
+      if (u.cd > 0) tags.push(['res', `☀ Channel Divinity Ready`]);
+      // Debuffs
+      if (st.stun > 0) tags.push(['debuff', `⚡ Stunned (${st.stun.toFixed(1)}s)`]);
+      if (st.root > 0) tags.push(['debuff', `🕸 Restrained (${st.root.toFixed(1)}s)`]);
+      if (st.slowT > 0 && st.slow > 0) tags.push(['debuff', `❄ Slowed ${Math.round(st.slow * 100)}% (${st.slowT.toFixed(1)}s)`]);
+      if (st.taunt > 0) tags.push(['debuff', `🎯 Taunted (${st.taunt.toFixed(1)}s)`]);
+      if (st.burnT > 0 && st.burn > 0) tags.push(['debuff', `🔥 Burn ${st.burn}/s (${st.burnT.toFixed(1)}s)`]);
+      if (st.poison > 0) tags.push(['debuff', `☠ Poison ${st.poison}`]);
+      if (st.bleed > 0) tags.push(['debuff', `🩸 Bleed ${st.bleed}`]);
+      if (st.necrosis > 0) tags.push(['debuff', `💀 Necrosis (${st.necrosis.toFixed(1)}s)`]);
+      if (st.marked) tags.push(['debuff', `◎ Hunter's Mark`]);
+      if (st.hexed) tags.push(['debuff', `☽ Hexed`]);
+      if (st.weakenT > 0 && st.weaken > 0) tags.push(['debuff', `⬇ Weakened ${Math.round(st.weaken * 100)}%`]);
+      if (st.reverb > 0) tags.push(['debuff', `🔔 Reverberate (${st.reverb.toFixed(1)}s)`]);
+      if (st.disadv > 0) tags.push(['debuff', `🎲 Disadvantage (${st.disadv.toFixed(1)}s)`]);
+      if (st.dark > 0) tags.push(['debuff', `🌑 Darkness (${st.dark.toFixed(1)}s)`]);
+      if (st.acModT > 0 && st.acMod < 0) tags.push(['debuff', `AC ${st.acMod} (${st.acModT.toFixed(1)}s)`]);
+      if (st.srModT > 0 && st.srMod < 0) tags.push(['debuff', `SR ${st.srMod} (${st.srModT.toFixed(1)}s)`]);
+
+      const tagsHtml = tags.length
+        ? `<div class="st-tags">${tags.map(([kind, txt]) => `<span class="st-tag ${kind}">${esc(txt)}</span>`).join('')}</div>`
+        : '<div class="small muted mt-8">No active buffs or debuffs.</div>';
 
       return `
         <div class="sec-label" style="margin-bottom:8px;">Live Combatant</div>
@@ -1315,7 +1432,11 @@
             <b>Healing:</b> ${Math.round(u.stat.heal)} · <b>Ward:</b> ${Math.round(u.stat.ward)}<br/>
             <b>Taken:</b> ${Math.round(u.stat.taken)}
           </div>
-          ${stList.length ? `<div class="hc-feat">${stList.map(s => annotateKw(s)).join(' · ')}</div>` : ''}
+          <div class="hc-feat">
+            <b>Buffs &amp; Status Effects</b>
+            ${tagsHtml}
+          </div>
+          ${isHero && u.rec ? runScalingHTML(u.rec, S.run) : ''}
           ${isHero && HERO_CARDS[u.id] ? `<div class="small muted">${annotateKw(HERO_CARDS[u.id].ability)}</div>` : ''}
         </div>
       `;
@@ -2643,31 +2764,71 @@
     app.appendChild(panel);
   }
 
-  // ---------------- Act Clear / Rousing Screen (Act 1 -> 2, Act 2 -> 3) ----------------
+  // ---------------- Rousing Shop & Act Clear (Act 1 -> 2, Act 2 -> 3) ----------------
   function renderActClearScreen(app) {
     const run = S.run;
     const act = run.act || 1;
     const nextMeta = getActMeta(act + 1);
+    run.homebrewUnlocked = true;
+    run.houseRules = run.houseRules || [];
+    if (!S.rousingDraft || S.rousingDraftAct !== act) {
+      S.rousingDraft = rollHomebrewOffers(run, 3);
+      S.rousingDraftAct = act;
+      S.rousingPicked = false;
+    }
     const artKey = act === 1 ? 'event_rousing_act2' : 'event_campfire_act3';
     const artSrc = npcArtSrc(artKey);
     const panel = el('section', 'vellum-panel');
-    panel.style.maxWidth = '920px';
+    panel.style.maxWidth = '960px';
     panel.style.margin = '14px auto';
     panel.style.textAlign = 'center';
     panel.innerHTML = `
-      <div class="sec-label">Act ${act} Cleared — Rousing!</div>
+      <div class="sec-label">Act ${act} Cleared — Rousing Shop &amp; Homebrew Unlock!</div>
       <h2 class="serif mt-8" style="font-size:28px;color:var(--emerald);">
-        ${act === 1 ? 'Nezznar Falls! Onward to White Plume Mountain' : 'Blackrazor Shattered! Descend to the Nine Hells'}
+        ${act === 1 ? 'Nezznar Falls! Homebrew Rules Unlocked!' : 'Blackrazor Shattered! Descend to the Nine Hells'}
       </h2>
       ${artSrc ? `<img class="act-banner-img mt-12" src="${artSrc}" alt="${esc(nextMeta.name)}" />` : ''}
-      <p class="muted" style="max-width:640px;margin:0 auto;">
-        Your party claims <b>+15g</b> spoil bonus, mends its Piggy Bank, and unlocks <b>Tier ${nextMeta.maxTier}</b> hero rank-ups for <b>${esc(nextMeta.name)}</b>.
+      <p class="muted" style="max-width:680px;margin:0 auto;">
+        ${S.rousingPicked
+          ? `Homebrew rule claimed! Your party also receives <b>+15g</b>, a mended Piggy Bank, <b>Tier ${nextMeta.maxTier}</b> rank-ups, and permanent access to the <b>Homebrew</b> shelf in The Shop.`
+          : `Choose <b>1 of 3 Homebrew (House Rules)</b> for FREE to kick off <b>${esc(nextMeta.name)}</b>. Homebrew is now permanently unlocked in The Shop!`}
       </p>
+      <div class="hb-grid mt-12" id="rousingHbGrid" style="text-align:left;"></div>
       <div class="row mt-12" style="justify-content:center;">
-        <button class="btn primary lg" id="btnNextAct">⚔ Enter ${esc(nextMeta.name)} &rarr;</button>
+        <button class="btn primary lg" id="btnNextAct" ${S.rousingPicked ? '' : 'disabled'}>⚔ Enter ${esc(nextMeta.name)} (+15g) &rarr;</button>
       </div>
     `;
-    $('#btnNextAct', panel).onclick = advanceToNextAct;
+    const g = $('#rousingHbGrid', panel);
+    for (const ho of S.rousingDraft) {
+      const hr = HOMEBREW_RULES[ho.id];
+      if (!hr) continue;
+      const pickedThis = S.rousingPicked === ho.id;
+      const c = el('div', `hb-card${S.rousingPicked && !pickedThis ? ' sold' : ''}`);
+      c.innerHTML = `
+        <div>
+          <div class="row between">
+            <span class="rar-pill rar-${hr.rar === 'Legendary' ? 'Epic' : esc(hr.rar)}">${esc(hr.rar)}</span>
+            <span style="font-size:16px;">${hr.glyph}</span>
+          </div>
+          <div class="serif mt-8" style="font-size:15px;font-weight:800;">${esc(hr.name)}</div>
+          <div class="small muted" style="margin-top:4px;">${esc(hr.text)}</div>
+        </div>
+        <button class="btn ${pickedThis ? 'emerald' : 'primary'} sm" data-pick-hb ${S.rousingPicked ? 'disabled' : ''}>${pickedThis ? '✓ Claimed' : 'Claim Free Rule'}</button>
+      `;
+      $('[data-pick-hb]', c).onclick = () => {
+        if (S.rousingPicked) return;
+        S.rousingPicked = ho.id;
+        if (!run.houseRules.includes(ho.id) && run.houseRules.length < HOMEBREW_MAX) run.houseRules.push(ho.id);
+        toast(`Homebrew Activated: ${hr.name}!`);
+        render();
+      };
+      g.appendChild(c);
+    }
+    $('#btnNextAct', panel).onclick = () => {
+      S.rousingDraft = null;
+      S.rousingPicked = false;
+      advanceToNextAct();
+    };
     app.appendChild(panel);
   }
 

@@ -1961,3 +1961,100 @@ body {
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
+
+/* ---------- Live Combatant Status Effect Tags ---------- */
+.st-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.st-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  border: 1px solid transparent;
+}
+.st-tag.buff {
+  background: rgba(34, 132, 74, 0.14);
+  border-color: rgba(34, 132, 74, 0.45);
+  color: #145a32;
+}
+.st-tag.debuff {
+  background: rgba(176, 44, 34, 0.14);
+  border-color: rgba(176, 44, 34, 0.45);
+  color: #821b14;
+}
+.st-tag.res {
+  background: rgba(182, 122, 24, 0.15);
+  border-color: rgba(164, 108, 18, 0.45);
+  color: #6b4108;
+}
+
+/* ---------- Front & Center Gold Vault Above Shop Window ---------- */
+.shop-vendor-caption {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+}
+.shop-vendor-caption .shop-vendor-plate { justify-self: start; }
+.shop-vendor-caption .shop-gold-center { justify-self: center; }
+.shop-vendor-caption .shop-scout-right { justify-self: end; }
+.shop-gold-center .gold-vault {
+  padding: 8px 22px 8px 14px;
+  border-width: 2px;
+  box-shadow: 0 8px 26px rgba(32, 20, 6, 0.42), inset 0 1px 0 rgba(255, 238, 175, 0.45);
+}
+.shop-gold-center .gold-coin-emblem { width: 32px; height: 32px; font-size: 16px; }
+.shop-gold-center .gold-vault-val { font-size: 26px; }
+.shop-gold-center .gold-vault-int { font-size: 12px; }
+@media (max-width: 960px) {
+  .shop-vendor-caption { grid-template-columns: 1fr; justify-items: center; }
+  .shop-vendor-caption .shop-vendor-plate,
+  .shop-vendor-caption .shop-scout-right { justify-self: center; }
+}
+
+/* ---------- Homebrew Offer Cards & Active Rule Pills ---------- */
+.hb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.hb-card {
+  background: #faf4e6;
+  color: #231a12;
+  border: 1.5px solid #bfa77c;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(42, 28, 12, 0.10);
+}
+.hb-card.sold { opacity: 0.35; pointer-events: none; }
+.hb-active-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.hb-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(168, 114, 24, 0.14);
+  border: 1px solid rgba(154, 102, 18, 0.42);
+  color: #5c3806;
+  font-size: 12px;
+  font-weight: 700;
+}

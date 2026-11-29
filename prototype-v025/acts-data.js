@@ -247,3 +247,88 @@ function getRunEncounter(run) {
   if (run.fight < 5) return EXTRA_ACT_ENCOUNTERS[act][run.fight];
   return EXTRA_ACT_BOSSES[act];
 }
+
+// ---------------- Homebrew / House Rules (Unlocked at Act 1 Rousing Shop) ----------------
+const HOMEBREW_MAX = 6;
+const HOMEBREW_RARITY = {
+  Common:    { cost: 6,  col: '#5a5042' },
+  Uncommon:  { cost: 9,  col: '#226d3a' },
+  Rare:      { cost: 14, col: '#185694' },
+  Legendary: { cost: 20, col: '#9c5610' },
+};
+
+const HOMEBREW_RULES = {
+  hb_shieldwall:      { name: 'Shieldwall Doctrine',  rar: 'Uncommon',  glyph: '🛡', text: 'Every hero starts combat with a Ward equal to 30% of their Max HP.' },
+  hb_hot_dice:        { name: 'Hot Dice Rule',        rar: 'Rare',      glyph: '🎲', text: 'All heroes gain +2 to every ability d20 roll.' },
+  hb_loaded_twenty:   { name: 'Loaded Twenty',        rar: 'Legendary', glyph: '✦',  text: 'All heroes start combat with +35 ability charge and +2 to d20 ability rolls.' },
+  hb_bloodfury:       { name: 'Bloodfury Pact',       rar: 'Uncommon',  glyph: '🔥', text: 'All heroes gain +22% attack speed and +2 flat damage on basic attacks.' },
+  hb_arcane_leyline:  { name: 'Leyline Overcharge',   rar: 'Rare',      glyph: '◈',  text: 'All heroes gain +25% ability charge rate and +4 Spell Resistance.' },
+  hb_exposed_flanks:  { name: 'Exposed Flanks',       rar: 'Uncommon',  glyph: '🗡', text: 'All heroes gain +3 Armor Penetration and +3 Spell Penetration.' },
+  hb_hold_the_line:   { name: 'Hold the Line',        rar: 'Uncommon',  glyph: '⛨',  text: 'Melee heroes gain +4 AC, +3 SR, and +25% Max HP.' },
+  hb_motley_crew:     { name: 'Motley Crew',          rar: 'Common',    glyph: '★',  text: 'If all deployed heroes have different classes, the whole party gains +20% attack speed & +15% Max HP.' },
+  hb_compound_coffers:{ name: 'Compound Coffers',     rar: 'Legendary', glyph: '👑', text: 'Every 10g held (up to 40g) grants all heroes +2 flat attack damage & +6% attack speed.' },
+  hb_magic_hoard:     { name: 'Magic Item Hoard',     rar: 'Rare',      glyph: '💎', text: 'Every equipped item across your party grants all heroes +3% attack speed & +8 Max HP.' },
+  hb_gestalt:         { name: 'Gestalt Characters',   rar: 'Legendary', glyph: '✧',  text: 'Each Multiclass hero in your party grants the entire party +15% Max HP & +10% attack speed.' },
+  hb_death_saves_off: { name: 'Death Saves Off',      rar: 'Legendary', glyph: '☥',  text: 'Grants every hero Last Stand (once per fight, survive lethal damage at 1 HP with brief invulnerability).' },
+  hb_guild_treasury:  { name: 'Guild Treasury',       rar: 'Common',    glyph: '💰', text: 'Earn +3g bonus gold after every combat victory.' },
+  hb_quartermaster:   { name: "Quartermaster's Tab",  rar: 'Common',    glyph: '📜', text: 'Your first shop reroll each visit is free (0g).' },
+  hb_golden_aegis:    { name: 'Golden Aegis',         rar: 'Rare',      glyph: '🪙', text: 'Every hero starts combat with a Ward equal to 3× your current gold.' },
+  hb_bounty_board:    { name: 'Double Bounties',      rar: 'Uncommon',  glyph: '🎯', text: 'Earn +4g bonus gold after every victory.' },
+  hb_titanic_vanguard:{ name: 'Titanic Endurance',    rar: 'Rare',      glyph: '⛰', text: 'All heroes gain +30% Max HP and +3 HP/s regeneration.' },
+  hb_action_economy:  { name: 'Action Economy',       rar: 'Rare',      glyph: '♟',  text: 'All heroes gain +15% attack speed and +25 starting ability charge.' },
+};
+
+function hasHomebrew(run, key) {
+  return !!(run && Array.isArray(run.houseRules) && run.houseRules.includes(key));
+}
+
+function rollHomebrewOffers(run, count = 2) {
+  const owned = new Set((run && run.houseRules) || []);
+  const pool = Object.keys(HOMEBREW_RULES).filter(k => !owned.has(k));
+  return shuffle(pool).slice(0, count).map(id => ({ kind: 'homebrew', id, sold: false }));
+}
+
+function applyHomebrewToFight(run, F) {
+  const rules = (run && run.houseRules) || [];
+  if (!rules.length) return;
+  const heroes = F.units.filter(u => u.side === 'H' && !u.summon);
+  const allDiffClasses = new Set(heroes.map(u => u.def.cls)).size === heroes.length;
+  const totalItems = (run.roster || []).reduce((a, r) => a + (r.items ? r.items.length : 0), 0);
+  const mcCount = (run.roster || []).filter(r => r.mc).length;
+
+  for (const k of rules) {
+    if (k === 'hb_shieldwall') {
+      for (const u of heroes) addWard(F, u, u, Math.round(u.maxHp * 0.30), false);
+    } else if (k === 'hb_hot_dice') {
+      for (const u of heroes) u.rollB = (u.rollB || 0) + 2;
+    } else if (k === 'hb_loaded_twenty') {
+      for (const u of heroes) { u.charge = Math.min(u.maxCharge, u.charge + 35); u.rollB = (u.rollB || 0) + 2; }
+    } else if (k === 'hb_bloodfury') {
+      for (const u of heroes) { u.as += 0.22; u.flat = (u.flat || 0) + 2; }
+    } else if (k === 'hb_arcane_leyline') {
+      for (const u of heroes) { u.cr = (u.cr || 0) + 0.25; u.sr += 4; }
+    } else if (k === 'hb_exposed_flanks') {
+      for (const u of heroes) { u.pen = (u.pen || 0) + 3; u.spen = (u.spen || 0) + 3; }
+    } else if (k === 'hb_hold_the_line') {
+      for (const u of heroes) if (u.range <= 1) { u.ac += 4; u.sr += 3; const add = Math.round(u.maxHp * 0.25); u.maxHp += add; u.hp += add; }
+    } else if (k === 'hb_motley_crew' && allDiffClasses) {
+      for (const u of heroes) { u.as += 0.20; const add = Math.round(u.maxHp * 0.15); u.maxHp += add; u.hp += add; }
+    } else if (k === 'hb_compound_coffers') {
+      const steps = Math.min(4, Math.floor((run.gold || 0) / 10));
+      for (const u of heroes) { u.flat = (u.flat || 0) + 2 * steps; u.as += 0.06 * steps; }
+    } else if (k === 'hb_magic_hoard' && totalItems > 0) {
+      for (const u of heroes) { u.as += 0.03 * totalItems; const add = 8 * totalItems; u.maxHp += add; u.hp += add; }
+    } else if (k === 'hb_gestalt' && mcCount > 0) {
+      for (const u of heroes) { u.as += 0.10 * mcCount; const add = Math.round(u.maxHp * 0.15 * mcCount); u.maxHp += add; u.hp += add; }
+    } else if (k === 'hb_death_saves_off') {
+      for (const u of heroes) { u.def = Object.assign({}, u.def, { lastStand: true }); }
+    } else if (k === 'hb_golden_aegis') {
+      const w = Math.max(5, (run.gold || 0) * 3);
+      for (const u of heroes) addWard(F, u, u, w, false);
+    } else if (k === 'hb_titanic_vanguard') {
+      for (const u of heroes) { const add = Math.round(u.maxHp * 0.30); u.maxHp += add; u.hp += add; u.regen = (u.regen || 0) + 3; }
+    } else if (k === 'hb_action_economy') {
+      for (const u of heroes) { u.as += 0.15; u.charge = Math.min(u.maxCharge, u.charge + 25); }
+    }
+  }
+}
