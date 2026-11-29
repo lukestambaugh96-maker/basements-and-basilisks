@@ -344,6 +344,7 @@ function actionSurge(F, u, o = {}) {
   u._inSurge = true;
   u.surges = (u.surges || 0) + 1;
   ev(F, { k: 'surge', u, t });
+  if (typeof onFeatureEvent === 'function' && (F.homebrews.length || u.t3)) onFeatureEvent(F, u, 'Action Surge', { target: t });
   strike(F, u, t, { crit: !!o.crit });
   u._inSurge = false;
   return true;

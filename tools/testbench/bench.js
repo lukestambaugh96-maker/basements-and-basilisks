@@ -11,7 +11,8 @@ for (let i = 1; i < argv.length; i++) { const a = argv[i]; if (a.startsWith('--'
 
 // ---------------- config + edits ----------------
 const readJson = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-function loadConfig() { return { heroes: readJson('config/heroes.config.json'), enemies: readJson('config/enemies.config.json'), rules: readJson('config/rules.config.json'), items: readJson('config/items.config.json'), maps: readJson('config/maps.config.json') }; }
+const readJsonOpt = f => fs.existsSync(path.join(DIR, f)) ? readJson(f) : null;
+function loadConfig() { return { heroes: readJson('config/heroes.config.json'), enemies: readJson('config/enemies.config.json'), rules: readJson('config/rules.config.json'), items: readJson('config/items.config.json'), maps: readJson('config/maps.config.json'), act2: readJsonOpt('config/act2.config.json'), act3: readJsonOpt('config/act3.config.json'), progression: readJsonOpt('config/progression.config.json') }; }
 function parseValue(v) { if (v === undefined) return true; try { return JSON.parse(v); } catch (e) { return v; } }
 // "dane.ability.ward.dice=4d8, klarg.hp=110" -> { "heroes.heroes.dane.ability.ward.dice": "4d8", ... }
 function parseEdits(str, cfg) {
@@ -29,10 +30,15 @@ function resolvePath(p, cfg) {
   if (s[0] === 'rules') return s;
   if (s[0] === 'items') return s;
   if (s[0] === 'maps') return s;
+  if (s[0] === 'act2') return s;
+  if (s[0] === 'act3') return s;
+  if (s[0] === 'progression') return s;
   if (s[0] === 'bosses') { const i = cfg.enemies.bosses.findIndex(b => b.id === s[1]); if (i < 0) throw new Error('Unknown boss: ' + s[1]); return ['enemies', 'bosses', i, ...s.slice(2)]; }
   if (cfg.heroes.heroes[s[0]]) return ['heroes', 'heroes', ...s];
   if (cfg.enemies.enemies[s[0]]) return ['enemies', 'enemies', ...s];
-  throw new Error('Unknown path: ' + p + ' (start with a hero id, an enemy id, rules, items, or maps.)');
+  if (cfg.act2 && cfg.act2.enemies && cfg.act2.enemies[s[0]]) return ['act2', 'enemies', ...s];
+  if (cfg.act3 && cfg.act3.enemies && cfg.act3.enemies[s[0]]) return ['act3', 'enemies', ...s];
+  throw new Error('Unknown path: ' + p + ' (start with a hero id, an enemy id, rules, items, maps, act2, act3, or progression.)');
 }
 function applyEdits(cfg, edits) {
   for (const [p, v] of Object.entries(edits)) {
@@ -53,7 +59,10 @@ function buildConfig(extraEdits) {
 
 // ---------------- load the engine into a fresh context ----------------
 function loadGame(cfg) {
-  const src = ['engine.js', 'behaviour.js', 'run.js', 'bot.js', 'bots.js'].map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
+  const files = ['engine.js', 'behaviour.js', 'run.js', 'bot.js', 'bots.js'];
+  if (fs.existsSync(path.join(DIR, 'act2.js'))) files.push('act2.js');
+  if (fs.existsSync(path.join(DIR, 'act3.js'))) files.push('act3.js');
+  const src = files.map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
   const hook = `
 const _heal = heal; heal = function (F, src, t, amt) { const r = _heal(F, src, t, amt); if (src && t !== src && src.side === t.side) src.toOthers = (src.toOthers || 0) + (r || 0); return r; };
 const _aw = addWard; addWard = function (F, src, t, amt, rep) { const before = t.ward; _aw(F, src, t, amt, rep); if (src && t !== src && src.side === t.side) src.toOthers = (src.toOthers || 0) + Math.max(0, t.ward - before); };
@@ -61,7 +70,7 @@ const _rc = resolveCast; resolveCast = function (F, u) { u._inCast = true; try {
 const _heal2 = heal; heal = function (F, src, t, amt) { const r = _heal2(F, src, t, amt) || 0; if (src && src === t) src.selfSus = (src.selfSus || 0) + r; if (src && src._inCast) src.abVal = (src.abVal || 0) + r; return r; };
 const _aw2 = addWard; addWard = function (F, src, t, amt, rep) { const before = t.ward; _aw2(F, src, t, amt, rep); const g = Math.max(0, t.ward - before); if (src && src === t) src.selfSus = (src.selfSus || 0) + g; if (src && src._inCast) src.abVal = (src.abVal || 0) + g; };
 const _ff = finishFight; finishFight = function (run, F) { const extra = F.units.filter(u => u.side === 'H' && !u.summon).map(u => ({ id: u.id, casts: u.casts || 0 })); const r = _ff(run, F); r.extra = extra; r.t = F.t; return r; };
-this.G = { HEROES, ENEMIES, ACT1, BOSSES, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, BOTS, replayFight, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
+this.G = { HEROES, ENEMIES, ACT1, BOSSES, ACT2_BOSSES, ACT3_BOSSES, HOMEBREWS, CLASS_BOONS, EPIC_BOONS, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, runAct2From, replayAct2Fight, chooseClassBoon, runAct3From, replayAct3Fight, chooseEpicBoon, BOTS, replayFight, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
   const ctx = { console, Math, CFG: cfg }; vm.createContext(ctx);
   vm.runInContext(src + '\n' + hook, ctx);
   return ctx.G;
@@ -188,8 +197,17 @@ const COMMANDS = {
   node bench.js luck [--bots sensible,engine] [--n 60]       Each fight on average dice vs normal dice: how often the dice decide it.
     (itemoff, castoff, placement, luck: --reps 3 replays each variant from 3 seeds; --fight 3,4 limits to those fights)
   node bench.js jobs [heroes...] [--n 60] [--tier 2]  Every hero against their job and ability-size benchmark (rules.config.json), flagged LOW/HIGH.
+  node bench.js act2 [frozen sensible engine] [--n 120]  Whole Act 2 (White Plume -> Blackrazor) runs seeded from Act 1 winners.
+  node bench.js bosscheck2 [--n 80]            Act 2 Boss (Blackrazor) as Act 3 gate: A (4 heroes, 3 T3) / B (4 heroes, 1 T3) / C (Act 1 party).
+  node bench.js homebrewoff [--n 80]           Replay Act 2 fights removing 1 Homebrew at a time (and all Homebrews).
+  node bench.js boonoff [--n 80]               Replay Act 2 fights with Tier 3 Class Boons turned off.
+  node bench.js encaudit2 [--n 120]            Audit Act 2 encounters by fight, template, and map.
+  node bench.js act3 [frozen sensible engine] [--n 100]  Whole Act 3 (The Hells -> Orcus) runs seeded from Act 2 winners.
+  node bench.js bosscheck3 [--n 60]            Act 3 Boss (Orcus) check: A (5x w/ 3 T4) / B (5x w/ 1 T4) / T4 (4-Tall 4x T4) / C (Act 2 party).
+  node bench.js epicboonoff [--n 60]           Replay Act 3 fights with Tier 4 Epic Boons turned off.
+  node bench.js encaudit3 [--n 80]             Audit Act 3 encounters by fight, template, and map.
 
-  Edits: "dane.ability.ward.dice=4d8, klarg.hp=110, rules.resistance.K=25"  (start with a hero id, an enemy id, or rules.)
+  Edits: "dane.ability.ward.dice=4d8, klarg.hp=110, act3.enemyScale.damage=1.1"  (start with a hero id, enemy id, rules, items, maps, act2, act3, or progression.)
   --preset prototype2   use the numbers from playable prototype 2 (before the 24-25 Nov approved changes).
   --dice average        every damage, heal, Ward and bonus die rolls its average (the d20 ability roll stays random).
   --dice average-all    the d20 rolls its average too (10.5; Advantage 13.8, Disadvantage 7.2): no Low, crit or fizzle luck.
@@ -532,7 +550,435 @@ const COMMANDS = {
     console.log(`Fight 1 Solo Starter Check (${Object.keys(f1Hero).length} heroes × ${f1Reps} seeds): ${pc(f1TotW, f1TotN)} overall.`);
     if (badF1.length) {
       console.log(table(['Hero', 'Job', 'Win', 'HP Lost'], badF1.map(id => [G.HEROES[id].name, G.HEROES[id].cfg.benchJob, pc(f1Hero[id].w, f1Hero[id].n), pc(f1Hero[id].hp, f1Hero[id].n)])));
-    } else console.log('All 22 starter heroes cleared Fight 1 100%!');
+    } else console.log('All starter heroes cleared Fight 1 100%!');
+  },
+  act2() {
+    // Whole Act 2 runs (White Plume Mountain -> Blackrazor) seeded from Act 1 winners!
+    // frozen = enters Act 2 with its Nezznar-winning party and buys nothing (target 0%, dies F2-3)
+    // sensible / engine = play Rousing + Act 2 with T2->T3 Class Boons, Legendary items, item replacement & 4-slot Homebrew bar
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const bots = pos.length ? pos : ['frozen', 'sensible', 'engine'];
+    const N = +opt.n || 120; const seed0 = +opt.seed || 20000;
+    const labels = { frozen: 'Act 1 frozen', sensible: 'Buys sensibly', engine: 'Builds engine' };
+    const out = {};
+    for (const b of bots) {
+      const a1Bot = b === 'engine' ? 'engine' : 'sensible';
+      let a1W = 0, a2W = 0, free2 = 0, hp = 0, hpN = 0, pSz = 0, t3F5 = 0, hbF5 = 0, itF5 = 0, nF5 = 0, exitGold = 0;
+      const att = [0, 0, 0, 0, 0, 0], won = [0, 0, 0, 0, 0, 0], ends = {}, endIdx = [];
+      let s = 0, entered = 0;
+      while (entered < N && s < N * 4) {
+        const seed = seed0 + s++;
+        const a1 = G.policyRun(seed, a1Bot);
+        if (!a1.run.won) continue;
+        a1W++; entered++;
+        const { run, fights } = G.runAct2From(a1.run, seed, b);
+        if (run.won) { a2W++; exitGold += run.gold; }
+        if (run.act2FreeLossUsed) free2++;
+        const last = fights[fights.length - 1];
+        const k = run.won ? 'W' : (last.fight === 5 ? 'B' : String(last.fight + 1));
+        ends[k] = (ends[k] || 0) + 1;
+        endIdx.push(run.won ? 7 : last.fight + 1);
+        let seenF5 = false;
+        for (const f of fights) {
+          att[f.fight]++; if (f.result === 'win') won[f.fight]++;
+          if (f.fight <= 4) { hp += f.hpLostPct; hpN++; }
+          if (f.fight === 4 && !seenF5) { seenF5 = true; pSz += f.partySize; t3F5 += f.t3; hbF5 += f.hbs; itF5 += f.items; nF5++; }
+        }
+      }
+      endIdx.sort((a, c) => a - c); const med = endIdx[Math.floor((endIdx.length - 1) / 2)] || 1;
+      const order = ['1', '2', '3', '4', '5', 'B', 'W'];
+      out[b] = {
+        entered, act1Rate: 100 * a1W / s, clear: 100 * a2W / entered, cumClear: 100 * a2W / s,
+        freeLoss: 100 * free2 / entered,
+        ends: order.filter(k => ends[k]).map(k => k + ':' + ends[k]).join(' '),
+        medianEnd: med === 7 ? 'cleared' : med === 6 ? 'boss' : 'fight ' + med,
+        win: att.map((a, i) => a ? 100 * won[i] / a : null),
+        hpLost: hpN ? 100 * hp / hpN : 0,
+        partyF5: nF5 ? pSz / nF5 : NaN, t3F5: nF5 ? t3F5 / nF5 : NaN, hbF5: nF5 ? hbF5 / nF5 : NaN, itF5: nF5 ? itF5 / nF5 : NaN,
+        exitGold: a2W ? exitGold / a2W : NaN,
+      };
+    }
+    if (opt.json) return console.log(JSON.stringify(out, null, 1));
+    console.log(`Act 2 (White Plume Mountain -> Blackrazor): ${N} Act-1-winning parties per bot (seeds ${seed0}+).`);
+    console.log('Conditional clear = % of Act 2 entrants that beat Blackrazor. Targets: frozen 0% (F2-3), sensible ~52-58%, engine ~63-70%.\n');
+    const rows = bots.map(b => {
+      const r = out[b];
+      return [labels[b] || b, f0(r.clear) + '%', f0(r.cumClear) + '%', r.medianEnd, r.ends,
+        ...r.win.map(w => w == null ? '-' : f0(w) + '%'),
+        f0(r.hpLost) + '%', isNaN(r.partyF5) ? '-' : f1(r.partyF5), isNaN(r.t3F5) ? '-' : f1(r.t3F5), isNaN(r.hbF5) ? '-' : f1(r.hbF5), isNaN(r.exitGold) ? '-' : f0(r.exitGold) + 'g'];
+    });
+    console.log(table(['Bot', 'Act2 Win', 'A1+A2', 'Med End', 'Ends', 'F1', 'F2', 'F3', 'F4', 'F5', 'Blackrazor', 'HP Lost', 'Sz@F5', 'T3@F5', 'HB@F5', 'ExitGold'], rows));
+  },
+  bosscheck2() {
+    // Act 2 Boss (Blackrazor) as the Act 3 gate: rebuild real Act 2 boss parties into A / B / C tiers.
+    //   A: 4 heroes, 2+ T3 with Class Boons + Homebrews + items
+    //   B: 4 heroes, 1 T3 with Class Boon + Homebrews + items
+    //   C: Act 1 exit party (3 heroes at T2, 0 T3, 0 Homebrews)
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 80; const seed0 = +opt.seed || 25000; const reps = +opt.reps || 3;
+    const snaps = []; let s = 0;
+    while (snaps.length < N && s < N * 5) {
+      const seed = seed0 + s++;
+      const a1 = G.policyRun(seed, s % 2 === 0 ? 'engine' : 'sensible');
+      if (!a1.run.won) continue;
+      const a2 = G.runAct2From(a1.run, seed, s % 2 === 0 ? 'engine' : 'sensible');
+      const bf = a2.fights.find(f => f.fight === 5);
+      if (bf && bf.snap.recs.length >= 3) snaps.push(bf.snap);
+    }
+    const build = (snap, kind) => {
+      const c = JSON.parse(JSON.stringify(snap));
+      const order = c.recs.slice().sort((a, b) => b.tier - a.tier || b.items.length - a.items.length);
+      if (kind === 'C') {
+        c.recs = order.slice(0, 3);
+        c.recs.forEach(r => { r.tier = 2; r.t3 = null; if (r.t2 == null) r.t2 = 0; });
+        c.homebrews = [];
+      } else if (kind === 'T') {
+        c.recs = order.slice(0, 3);
+        c.recs.forEach(r => { r.tier = 3; if (!r.t3) r.t3 = G.chooseClassBoon(r, 'sensible'); if (r.t2 == null) r.t2 = 0; });
+      } else {
+        const nT3 = kind === 'A' ? 3 : 1;
+        order.forEach((r, i) => {
+          if (i < nT3) { r.tier = 3; if (!r.t3) r.t3 = G.chooseClassBoon(r, 'sensible'); }
+          else { r.tier = 2; r.t3 = null; }
+          if (r.t2 == null) r.t2 = 0;
+        });
+      }
+      return c;
+    };
+    const S = { A: 'A: 4 heroes, 3 T3 + Boons + HB', B: 'B: 4 heroes, 1 T3 + Boons + HB', T: 'T: 3-Tall (3x T3 + Boons + HB)', C: 'C: Act 1 party (3x T2, 0 T3, 0 HB)' };
+    const res = {};
+    for (const sn of snaps) {
+      for (const k of ['A', 'B', 'T', 'C']) {
+        const modSnap = build(sn, k);
+        let w = 0, hp = 0;
+        for (let j = 0; j < reps; j++) {
+          const v = G.replayAct2Fight(Object.assign({}, modSnap, { seed: sn.seed + j * 7919 }));
+          w += v.win; hp += v.hpLost;
+        }
+        const o = res[k] = res[k] || { n: 0, w: 0, hp: 0 };
+        o.n++; o.w += w / reps; o.hp += hp / reps;
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify(res, null, 1));
+    console.log(`Act 2 Boss Check (Blackrazor, ${reps} replays each, ${snaps.length} real Act 2 parties):`);
+    console.log('Targets: A ~80-85%, B ~65-75%, T (3-Tall) viable ~60%+, C (Act 1 party) struggles (<20%).\n');
+    console.log(table(['Party', 'Parties', 'Win', 'HP Lost'], ['A', 'B', 'T', 'C'].filter(k => res[k]).map(k => [S[k], res[k].n, pc(res[k].w, res[k].n), pc(res[k].hp, res[k].n)])));
+  },
+  homebrewoff() {
+    // Replay Act 2 bot fights removing 1 Homebrew at a time (and all Homebrews) to measure real lift per rule.
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 80; const seed0 = +opt.seed || 26000; const reps = +opt.reps || 2;
+    const snaps = []; let s = 0, got = 0;
+    while (got < N && s < N * 4) {
+      const seed = seed0 + s++;
+      const mode = got % 2 === 0 ? 'engine' : 'sensible';
+      const a1 = G.policyRun(seed, mode);
+      if (!a1.run.won) continue;
+      got++;
+      const a2 = G.runAct2From(a1.run, seed, mode);
+      for (const f of a2.fights) if (f.snap.homebrews && f.snap.homebrews.length) snaps.push(f.snap);
+    }
+    const avg = (sn, mod) => { let w = 0; for (let j = 0; j < reps; j++) w += G.replayAct2Fight(Object.assign({}, sn, { seed: sn.seed + j * 7919 }), mod).win; return w / reps; };
+    const byHb = {}; let totBase = 0, totOff = 0;
+    for (const sn of snaps) {
+      const base = avg(sn); const none = avg(sn, { noHomebrews: true });
+      totBase += base; totOff += none;
+      for (const h of sn.homebrews) {
+        const drop = avg(sn, { dropHomebrew: h.id });
+        const o = byHb[h.id] = byHb[h.id] || { n: 0, base: 0, drop: 0 };
+        o.n++; o.base += base; o.drop += drop;
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify({ n: snaps.length, base: totBase / snaps.length, noHb: totOff / snaps.length, byHb }, null, 1));
+    console.log(`Homebrew-off (${reps} replays, ${snaps.length} Act 2 fights with >=1 Homebrew): Full ${pc(totBase, snaps.length)} -> No Homebrews ${pc(totOff, snaps.length)} (${sg(100 * (totBase - totOff) / snaps.length)} pts)\n`);
+    const rows = Object.keys(byHb).sort((a, b) => (byHb[b].base - byHb[b].drop) / byHb[b].n - (byHb[a].base - byHb[a].drop) / byHb[a].n).map(id => {
+      const o = byHb[id], def = G.HOMEBREWS[id];
+      return [def ? def.name : id, def ? def.cat : '-', def ? def.rar : '-', o.n, pc(o.base, o.n), pc(o.drop, o.n), sg(100 * (o.base - o.drop) / o.n)];
+    });
+    console.log(table(['Homebrew', 'Cat', 'Rar', 'Fights', 'With', 'Without', 'Lift'], rows));
+  },
+  boonoff() {
+    // Replay Act 2 bot fights with T3 Class Boons turned off (all boons + per boon) to verify Class Boon impact.
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 80; const seed0 = +opt.seed || 27000; const reps = +opt.reps || 2;
+    const snaps = []; let s = 0, got = 0;
+    while (got < N && s < N * 4) {
+      const seed = seed0 + s++;
+      const mode = got % 2 === 0 ? 'engine' : 'sensible';
+      const a1 = G.policyRun(seed, mode);
+      if (!a1.run.won) continue;
+      got++;
+      const a2 = G.runAct2From(a1.run, seed, mode);
+      for (const f of a2.fights) if (f.snap.recs.some(r => r.tier >= 3 && r.t3)) snaps.push(f.snap);
+    }
+    const avg = (sn, mod) => { let w = 0; for (let j = 0; j < reps; j++) w += G.replayAct2Fight(Object.assign({}, sn, { seed: sn.seed + j * 7919 }), mod).win; return w / reps; };
+    const byBoon = {}; let totBase = 0, totOff = 0;
+    for (const sn of snaps) {
+      const base = avg(sn); const none = avg(sn, { noBoons: true });
+      totBase += base; totOff += none;
+      for (const r of sn.recs) {
+        if (r.tier < 3 || !r.t3) continue;
+        const drop = avg(sn, { dropBoonUid: r.uid });
+        const o = byBoon[r.t3] = byBoon[r.t3] || { n: 0, base: 0, drop: 0 };
+        o.n++; o.base += base; o.drop += drop;
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify({ n: snaps.length, base: totBase / snaps.length, noBoons: totOff / snaps.length, byBoon }, null, 1));
+    console.log(`Class Boon-off (${reps} replays, ${snaps.length} Act 2 fights with >=1 T3 Boon): Full ${pc(totBase, snaps.length)} -> No Boons ${pc(totOff, snaps.length)} (${sg(100 * (totBase - totOff) / snaps.length)} pts)\n`);
+    const rows = Object.keys(byBoon).sort((a, b) => (byBoon[b].base - byBoon[b].drop) / byBoon[b].n - (byBoon[a].base - byBoon[a].drop) / byBoon[a].n).map(id => {
+      const o = byBoon[id], def = G.CLASS_BOONS[id];
+      return [def ? def.name : id, def ? def.cls : '-', o.n, pc(o.base, o.n), pc(o.drop, o.n), sg(100 * (o.base - o.drop) / o.n)];
+    });
+    console.log(table(['Class Boon', 'Class', 'Fights', 'With', 'Without', 'Lift'], rows));
+  },
+  encaudit2() {
+    // Deep audit of Act 2 White Plume encounters: by fight, template, map, and enemy presence.
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 120; const seed0 = +opt.seed || 28000;
+    const byFight = {}, byTmpl = {}, byMap = {};
+    const addRec = (map, k, f, enc) => {
+      const o = map[k] = map[k] || { n: 0, w: 0, hp: 0, t: [], bud: 0, cnt: 0, fight: f.fight, name: enc.templateName || enc.name, mapName: enc.mapName || enc.name, fights: {} };
+      o.n++; if (f.result === 'win') { o.w++; o.t.push(f.t); }
+      o.hp += f.hpLostPct; o.bud += enc.budget || 0; o.cnt += (enc.enemies || []).length;
+      o.fights[f.fight] = (o.fights[f.fight] || 0) + 1;
+    };
+    for (const mode of ['sensible', 'engine']) {
+      let got = 0, s = 0;
+      while (got < N && s < N * 4) {
+        const seed = seed0 + s++;
+        const a1 = G.policyRun(seed, mode);
+        if (!a1.run.won) continue;
+        got++;
+        const a2 = G.runAct2From(a1.run, seed, mode);
+        for (const f of a2.fights) {
+          const enc = f.snap.enc;
+          addRec(byFight, f.fight, f, enc);
+          addRec(byTmpl, `${f.fight}:${enc.templateId || enc.id}`, f, enc);
+          addRec(byMap, enc.mapId || enc.id, f, enc);
+        }
+      }
+    }
+    const med = a => { if (!a.length) return '-'; const s = a.slice().sort((x, y) => x - y); return f0(s[Math.floor((s.length - 1) * 0.5)]) + 's'; };
+    const fAvg = {}; for (const k in byFight) fAvg[k] = byFight[k].w / byFight[k].n;
+    console.log(`Act 2 Encounter Audit (${N} runs × [sensible, engine]):\n`);
+    console.log('By Fight\n' + table(['Fight', 'Played', 'Budget', 'Foes', 'Win', 'HP Lost', 'Med Len'], Object.keys(byFight).map(Number).sort((a, b) => a - b).map(fi => {
+      const o = byFight[fi]; return [fi === 5 ? 'Blackrazor' : 'F' + (fi + 1), o.n, o.bud ? f1(o.bud / o.n) : '-', f1(o.cnt / o.n), pc(o.w, o.n), pc(o.hp, o.n), med(o.t)];
+    })) + '\n');
+    console.log('By Template (F1-F5)\n' + table(['Fight', 'Template', 'Played', 'Budget', 'Win', 'vs Fight', 'HP Lost', 'Med Len', 'Flag'], Object.keys(byTmpl).filter(k => byTmpl[k].fight < 5).sort((a, b) => byTmpl[a].fight - byTmpl[b].fight || byTmpl[a].w / byTmpl[a].n - byTmpl[b].w / byTmpl[b].n).map(k => {
+      const o = byTmpl[k]; const d = 100 * (o.w / o.n - fAvg[o.fight]);
+      return ['F' + (o.fight + 1), o.name, o.n, f1(o.bud / o.n), pc(o.w, o.n), sg(d), pc(o.hp, o.n), med(o.t), d <= -10 ? 'SPIKE' : d >= 10 ? 'SOFT' : ''];
+    })) + '\n');
+    console.log('By Map\n' + table(['Map', 'Played', 'Win', 'Expected', 'Delta', 'HP Lost', 'Med Len'], Object.keys(byMap).sort((a, b) => byMap[a].w / byMap[a].n - byMap[b].w / byMap[b].n).map(mk => {
+      const o = byMap[mk]; let exp = 0; for (const fi in o.fights) exp += o.fights[fi] * fAvg[fi];
+      return [o.mapName, o.n, pc(o.w, o.n), pc(exp, o.n), sg(100 * (o.w - exp) / o.n), pc(o.hp, o.n), med(o.t)];
+    })));
+  },
+  act3() {
+    // Whole Act 3 runs (The Hells -> Orcus) seeded from Act 2 (Blackrazor) winners!
+    // frozen = enters Act 3 with its Blackrazor-winning party and buys nothing (target 0%, dies F2-3)
+    // sensible / engine = play Rousing 2 (Slot 5 = 75g) + Act 3 with T3->T4 Epic Boons, Legendaries & Devil's Bargains
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const bots = pos.length ? pos : ['frozen', 'sensible', 'engine'];
+    const N = +opt.n || 100; const seed0 = +opt.seed || 20000;
+    const labels = { frozen: 'Act 2 frozen', sensible: 'Buys sensibly', engine: 'Builds engine' };
+    const out = {};
+    const a2Cache = {};
+    const getEntrants = prevBot => {
+      if (a2Cache[prevBot]) return a2Cache[prevBot];
+      const list = []; let s = 0;
+      while (list.length < N && s < N * 12) {
+        const seed = seed0 + s++;
+        const a1 = G.policyRun(seed, prevBot);
+        if (!a1.run.won) continue;
+        const a2 = G.runAct2From(a1.run, seed, prevBot);
+        if (!a2.run.won) continue;
+        list.push({ seed, run: a2.run });
+      }
+      return (a2Cache[prevBot] = { list, attempts: s });
+    };
+    for (const b of bots) {
+      const prevBot = (opt['same-entry'] || b !== 'engine') ? 'sensible' : 'engine';
+      const { list: entrants, attempts: s } = getEntrants(prevBot);
+      const entered = entrants.length;
+      let a3W = 0, free3 = 0, hp = 0, hpN = 0, pSz = 0, t4F5 = 0, hbF5 = 0, itF5 = 0, nF5 = 0, exitGold = 0, bought5 = 0;
+      const att = [0, 0, 0, 0, 0, 0], won = [0, 0, 0, 0, 0, 0], ends = {}, endIdx = [];
+      for (const ent of entrants) {
+        const { run, fights } = G.runAct3From(ent.run, ent.seed, b);
+        if (run.won) { a3W++; exitGold += run.gold; }
+        if (run.boardMax >= 5) bought5++;
+        if (run.act3FreeLossUsed) free3++;
+        const last = fights[fights.length - 1];
+        const k = run.won ? 'W' : (last.fight === 5 ? 'B' : String(last.fight + 1));
+        ends[k] = (ends[k] || 0) + 1;
+        endIdx.push(run.won ? 7 : last.fight + 1);
+        let seenF5 = false;
+        for (const f of fights) {
+          att[f.fight]++; if (f.result === 'win') won[f.fight]++;
+          if (f.fight <= 4) { hp += f.hpLostPct; hpN++; }
+          if (f.fight === 4 && !seenF5) { seenF5 = true; pSz += f.partySize; t4F5 += f.t4; hbF5 += f.hbs; itF5 += f.items; nF5++; }
+        }
+      }
+      endIdx.sort((a, c) => a - c); const med = endIdx[Math.floor((endIdx.length - 1) / 2)] || 1;
+      const order = ['1', '2', '3', '4', '5', 'B', 'W'];
+      out[b] = {
+        entered, clear: 100 * a3W / entered, cumClear: 100 * a3W / s,
+        freeLoss: 100 * free3 / entered, slot5Pct: 100 * bought5 / entered,
+        ends: order.filter(k => ends[k]).map(k => k + ':' + ends[k]).join(' '),
+        medianEnd: med === 7 ? 'cleared' : med === 6 ? 'boss' : 'fight ' + med,
+        win: att.map((a, i) => a ? 100 * won[i] / a : null),
+        hpLost: hpN ? 100 * hp / hpN : 0,
+        partyF5: nF5 ? pSz / nF5 : NaN, t4F5: nF5 ? t4F5 / nF5 : NaN, hbF5: nF5 ? hbF5 / nF5 : NaN, itF5: nF5 ? itF5 / nF5 : NaN,
+        exitGold: a3W ? exitGold / a3W : NaN,
+      };
+    }
+    if (opt.json) return console.log(JSON.stringify(out, null, 1));
+    console.log(`Act 3 (The Hells -> Orcus): ${N} Act-2-winning parties per bot (seeds ${seed0}+).`);
+    console.log('Conditional clear = % of Act 3 entrants that beat Orcus. Targets: frozen 0% (F2-3), sensible ~52-58%, engine ~60-68%.\n');
+    const rows = bots.map(b => {
+      const r = out[b];
+      return [labels[b] || b, f0(r.clear) + '%', f1(r.cumClear) + '%', r.medianEnd, r.ends,
+        ...r.win.map(w => w == null ? '-' : f0(w) + '%'),
+        f0(r.hpLost) + '%', isNaN(r.partyF5) ? '-' : f1(r.partyF5), isNaN(r.t4F5) ? '-' : f1(r.t4F5), isNaN(r.hbF5) ? '-' : f1(r.hbF5), f0(r.slot5Pct) + '%'];
+    });
+    console.log(table(['Bot', 'Act3 Win', 'A1+2+3', 'Med End', 'Ends', 'F1', 'F2', 'F3', 'F4', 'F5', 'Orcus', 'HP Lost', 'Sz@F5', 'T4@F5', 'HB@F5', 'Slot5'], rows));
+  },
+  bosscheck3() {
+    // Act 3 Boss (Orcus, Prince of Undeath) check: rebuild real Act 3 boss parties into A / B / T4 / C tiers.
+    //   A: 5 heroes, 3 T4 + Epic Boons + Class Boons + HB
+    //   B: 5 heroes, 1 T4 + Epic Boon + Class Boons + HB
+    //   T4: 4-Tall (4 heroes, all 4 at T4 + Epic Boons + HB)
+    //   C: Act 2 exit party (4 heroes at T3, 0 T4)
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 60; const seed0 = +opt.seed || 35000; const reps = +opt.reps || 3;
+    const snaps = []; let s = 0;
+    while (snaps.length < N && s < N * 16) {
+      const seed = seed0 + s++;
+      const mode = s % 2 === 0 ? 'engine' : 'sensible';
+      const a1 = G.policyRun(seed, mode); if (!a1.run.won) continue;
+      const a2 = G.runAct2From(a1.run, seed, mode); if (!a2.run.won) continue;
+      const a3 = G.runAct3From(a2.run, seed, mode);
+      const bf = a3.fights.find(f => f.fight === 5);
+      if (bf && bf.snap.recs.length >= 5) snaps.push(bf.snap);
+    }
+    const build = (snap, kind) => {
+      const c = JSON.parse(JSON.stringify(snap));
+      const order = c.recs.slice().sort((a, b) => b.tier - a.tier || b.items.length - a.items.length);
+      if (kind === 'C') {
+        c.recs = order.slice(0, 4);
+        c.recs.forEach(r => { r.tier = 3; r.t4 = null; if (!r.t3) r.t3 = G.chooseClassBoon(r, 'sensible'); if (r.t2 == null) r.t2 = 0; });
+      } else if (kind === 'T4') {
+        c.recs = order.slice(0, 4);
+        c.recs.forEach(r => { r.tier = 4; if (!r.t3) r.t3 = G.chooseClassBoon(r, 'sensible'); if (!r.t4) r.t4 = G.chooseEpicBoon(r, 'sensible'); if (r.t2 == null) r.t2 = 0; });
+      } else {
+        const nT4 = kind === 'A' ? 3 : 1;
+        order.forEach((r, i) => {
+          if (r.t2 == null) r.t2 = 0;
+          if (!r.t3) r.t3 = G.chooseClassBoon(r, 'sensible');
+          if (i < nT4) { r.tier = 4; if (!r.t4) r.t4 = G.chooseEpicBoon(r, 'sensible'); }
+          else { r.tier = 3; r.t4 = null; }
+        });
+      }
+      return c;
+    };
+    const S = {
+      A: 'A: 5 heroes, 3 T4 + Epic Boons + HB',
+      B: 'B: 5 heroes, 1 T4 + Epic Boon + HB',
+      T4: 'T4: 4-Tall (4x T4 + Epic Boons + HB)',
+      C: 'C: Act 2 party (4x T3, 0 T4)',
+    };
+    const res = {};
+    for (const sn of snaps) {
+      for (const k of ['A', 'B', 'T4', 'C']) {
+        const modSnap = build(sn, k);
+        let w = 0, hp = 0;
+        for (let j = 0; j < reps; j++) {
+          const v = G.replayAct3Fight(Object.assign({}, modSnap, { seed: sn.seed + j * 7919 }));
+          w += v.win; hp += v.hpLost;
+        }
+        const o = res[k] = res[k] || { n: 0, w: 0, hp: 0 };
+        o.n++; o.w += w / reps; o.hp += hp / reps;
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify(res, null, 1));
+    console.log(`Act 3 Boss Check (Orcus, ${reps} replays each, ${snaps.length} real Act 3 parties):`);
+    console.log('Targets: A ~85-95%, B ~65-75%, T4 (4-Tall) viable ~60-75%, C (Act 2 party) struggles (<15%).\n');
+    console.log(table(['Party', 'Parties', 'Win', 'HP Lost'], ['A', 'B', 'T4', 'C'].filter(k => res[k]).map(k => [S[k], res[k].n, pc(res[k].w, res[k].n), pc(res[k].hp, res[k].n)])));
+  },
+  epicboonoff() {
+    // Replay Act 3 bot fights with Tier 4 Epic Boons turned off (all Epic Boons + per Epic Boon).
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 60; const seed0 = +opt.seed || 36000; const reps = +opt.reps || 2;
+    const snaps = []; let s = 0, got = 0;
+    while (got < N && s < N * 12) {
+      const seed = seed0 + s++;
+      const mode = got % 2 === 0 ? 'engine' : 'sensible';
+      const a1 = G.policyRun(seed, mode); if (!a1.run.won) continue;
+      const a2 = G.runAct2From(a1.run, seed, mode); if (!a2.run.won) continue;
+      got++;
+      const a3 = G.runAct3From(a2.run, seed, mode);
+      for (const f of a3.fights) if (f.snap.recs.some(r => r.tier >= 4 && r.t4)) snaps.push(f.snap);
+    }
+    const avg = (sn, mod) => { let w = 0; for (let j = 0; j < reps; j++) w += G.replayAct3Fight(Object.assign({}, sn, { seed: sn.seed + j * 7919 }), mod).win; return w / reps; };
+    const byEb = {}; let totBase = 0, totOff = 0;
+    for (const sn of snaps) {
+      const base = avg(sn); const none = avg(sn, { noEpicBoons: true });
+      totBase += base; totOff += none;
+      for (const r of sn.recs) {
+        if (r.tier < 4 || !r.t4) continue;
+        const drop = avg(sn, { dropEpicBoonUid: r.uid });
+        const o = byEb[r.t4] = byEb[r.t4] || { n: 0, base: 0, drop: 0 };
+        o.n++; o.base += base; o.drop += drop;
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify({ n: snaps.length, base: totBase / snaps.length, noEb: totOff / snaps.length, byEb }, null, 1));
+    console.log(`Epic Boon-off (${reps} replays, ${snaps.length} Act 3 fights with >=1 T4 Epic Boon): Full ${pc(totBase, snaps.length)} -> No Epic Boons ${pc(totOff, snaps.length)} (${sg(100 * (totBase - totOff) / snaps.length)} pts)\n`);
+    const rows = Object.keys(byEb).sort((a, b) => (byEb[b].base - byEb[b].drop) / byEb[b].n - (byEb[a].base - byEb[a].drop) / byEb[a].n).map(id => {
+      const o = byEb[id], def = G.EPIC_BOONS[id];
+      return [def ? def.name : id, o.n, pc(o.base, o.n), pc(o.drop, o.n), sg(100 * (o.base - o.drop) / o.n)];
+    });
+    console.log(table(['Epic Boon', 'Fights', 'With', 'Without', 'Lift'], rows));
+  },
+  encaudit3() {
+    // Deep audit of Act 3 (The Hells) encounters: by fight, template, and map.
+    const cfg = buildConfig(opt.edits ? parseEdits(opt.edits, loadConfig()) : null); const G = loadGame(cfg);
+    const N = +opt.n || 80; const seed0 = +opt.seed || 38000;
+    const byFight = {}, byTmpl = {}, byMap = {};
+    const addRec = (map, k, f, enc) => {
+      const o = map[k] = map[k] || { n: 0, w: 0, hp: 0, t: [], bud: 0, cnt: 0, fight: f.fight, name: enc.templateName || enc.name, mapName: enc.mapName || enc.name, fights: {} };
+      o.n++; if (f.result === 'win') { o.w++; o.t.push(f.t); }
+      o.hp += f.hpLostPct; o.bud += enc.budget || 0; o.cnt += (enc.enemies || []).length;
+      o.fights[f.fight] = (o.fights[f.fight] || 0) + 1;
+    };
+    for (const mode of ['sensible', 'engine']) {
+      let got = 0, s = 0;
+      while (got < N && s < N * 12) {
+        const seed = seed0 + s++;
+        const a1 = G.policyRun(seed, mode); if (!a1.run.won) continue;
+        const a2 = G.runAct2From(a1.run, seed, mode); if (!a2.run.won) continue;
+        got++;
+        const a3 = G.runAct3From(a2.run, seed, mode);
+        for (const f of a3.fights) {
+          const enc = f.snap.enc;
+          addRec(byFight, f.fight, f, enc);
+          addRec(byTmpl, `${f.fight}:${enc.templateId || enc.id}`, f, enc);
+          addRec(byMap, enc.mapId || enc.id, f, enc);
+        }
+      }
+    }
+    const med = a => { if (!a.length) return '-'; const s = a.slice().sort((x, y) => x - y); return f0(s[Math.floor((s.length - 1) * 0.5)]) + 's'; };
+    const fAvg = {}; for (const k in byFight) fAvg[k] = byFight[k].w / byFight[k].n;
+    console.log(`Act 3 Encounter Audit (${N} runs × [sensible, engine]):\n`);
+    console.log('By Fight\n' + table(['Fight', 'Played', 'Budget', 'Foes', 'Win', 'HP Lost', 'Med Len'], Object.keys(byFight).map(Number).sort((a, b) => a - b).map(fi => {
+      const o = byFight[fi]; return [fi === 5 ? 'Orcus' : 'F' + (fi + 1), o.n, o.bud ? f1(o.bud / o.n) : '-', f1(o.cnt / o.n), pc(o.w, o.n), pc(o.hp, o.n), med(o.t)];
+    })) + '\n');
+    console.log('By Template (F1-F5)\n' + table(['Fight', 'Template', 'Played', 'Budget', 'Win', 'vs Fight', 'HP Lost', 'Med Len', 'Flag'], Object.keys(byTmpl).filter(k => byTmpl[k].fight < 5).sort((a, b) => byTmpl[a].fight - byTmpl[b].fight || byTmpl[a].w / byTmpl[a].n - byTmpl[b].w / byTmpl[b].n).map(k => {
+      const o = byTmpl[k]; const d = 100 * (o.w / o.n - fAvg[o.fight]);
+      return ['F' + (o.fight + 1), o.name, o.n, f1(o.bud / o.n), pc(o.w, o.n), sg(d), pc(o.hp, o.n), med(o.t), d <= -10 ? 'SPIKE' : d >= 10 ? 'SOFT' : ''];
+    })) + '\n');
+    console.log('By Map\n' + table(['Map', 'Played', 'Win', 'Expected', 'Delta', 'HP Lost', 'Med Len'], Object.keys(byMap).sort((a, b) => byMap[a].w / byMap[a].n - byMap[b].w / byMap[b].n).map(mk => {
+      const o = byMap[mk]; let exp = 0; for (const fi in o.fights) exp += o.fights[fi] * fAvg[fi];
+      return [o.mapName, o.n, pc(o.w, o.n), pc(exp, o.n), sg(100 * (o.w - exp) / o.n), pc(o.hp, o.n), med(o.t)];
+    })));
   },
 };
 const cfgHalf = G => G.mod(15) === 2.5;
