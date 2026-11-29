@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enemy Art Generator: Basements and Basilisks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{--bg:#efe3c6;--panel:#f4ead0;--panel2:#e9dbb6;--line:#a8946a;--ink:#2a1c12;--mute:#5e4c38;--red:#8f1d14;--display:'IM Fell English SC',Georgia,serif;--body:'EB Garamond',Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 var(--body);padding:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+h1{font-size:2rem}h1::first-letter{color:var(--red);font-size:1.4em}
+.wrap{max-width:1440px;margin:0 auto;display:grid;gap:14px}
+.lead{max-width:90ch;margin:4px 0 0;color:var(--mute)}
+.main{display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:14px;align-items:start}
+@media(max-width:1280px){.main{grid-template-columns:330px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;padding:16px;min-width:0}
+.panel>h2{font-size:1.2rem;color:var(--red);margin-bottom:8px}
+.side{display:grid;gap:14px;min-width:0}
+.grp{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.grp h3{grid-column:1/-1;font-size:1.05rem;color:var(--red)}.grp h3 small{font-family:var(--body);font-size:.72rem;color:var(--mute);font-style:italic;letter-spacing:0;margin-left:4px}
+.def{margin:0;font-size:.82rem;line-height:1.3;color:var(--mute);background:var(--panel2);padding:5px 8px;border-left:3px solid var(--line)}.def b{color:var(--ink);font-weight:600}.def span{font-variant:small-caps;color:var(--red)}
+.wide{grid-column:1/-1}
+.f{display:grid;gap:2px;font-size:.78rem;color:var(--mute);min-width:0}
+.f span{text-transform:uppercase;letter-spacing:.07em;font-size:.68rem}
+select,input[type=text],input[type=password],textarea{font:inherit;font-size:.95rem;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:4px 7px;width:100%;min-width:0}
+textarea{resize:vertical}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--red);outline-offset:0}
+.chk{display:flex;gap:6px;align-items:center;font-size:.92rem;cursor:pointer}
+.dim{opacity:.42}
+.rule{margin:2px 0 0;font-size:.84rem;color:var(--red);font-style:italic;min-height:1em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.col{display:flex;gap:7px;align-items:center;font-size:.86rem;cursor:pointer}
+.col input{width:34px;height:26px;border:1px solid var(--ink);padding:0;background:none;cursor:pointer;flex:none}
+.col span{display:grid;line-height:1.1}.col i{font-style:italic;font-size:.74rem;color:var(--mute)}
+.btn{font:inherit;font-family:var(--display);font-size:1rem;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:2px;padding:4px 11px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--red);border-color:var(--red)}.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--ink);color:var(--bg)}.btn.primary:hover{background:var(--red);border-color:var(--red);color:var(--bg)}
+.btn.sm{font-size:.9rem;padding:2px 9px}.btn.xs{font-family:var(--body);font-size:.8rem;padding:1px 7px;border-width:1px}
+.btn.on{background:var(--red);border-color:var(--red);color:var(--bg)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note{font-size:.85rem;color:var(--mute);margin:0}
+.stage{display:grid;grid-template-columns:auto minmax(230px,1fr);gap:16px;align-items:start}
+@media(max-width:1180px){.stage{grid-template-columns:minmax(0,1fr)}}
+#guide{display:block;max-width:100%;height:auto;border:2px solid var(--ink);box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--ink);margin:5px}
+.gen{display:grid;gap:10px;align-content:start}
+.gen .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#status{min-height:1.3em;color:var(--red);font-size:.92rem;margin:0}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.res{border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;overflow:hidden;min-height:120px}
+.res img{width:100%;height:auto;display:block}
+.res.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.res.bad{cursor:default;background:var(--panel2)}.res.bad p{font-size:.8rem;color:var(--red);padding:8px;margin:0;overflow:auto;max-height:240px}
+.res.pend{cursor:default;background:var(--panel2);aspect-ratio:1}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+#pick{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2);padding:10px;border-left:3px solid var(--red)}
+#pick canvas{display:block;max-width:100%;height:auto}
+#pick figure{margin:0;text-align:center;font-size:.74rem;color:var(--mute)}
+#anchors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.anc{border:1px solid var(--line);background:#fff;padding:4px;display:grid;gap:4px}.anc img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.anc.off img{opacity:.35}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#prompt{font:12px/1.35 ui-monospace,monospace;height:220px}
+#rules{font-size:.86rem;height:150px}
+#lib{display:grid;gap:8px;max-height:560px;overflow:auto}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:start;background:var(--panel2);padding:6px}
+.li img{width:72px;height:72px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.lb{display:grid;gap:3px;min-width:0}.lb b{font-family:var(--display);font-weight:400;font-size:1.02rem}
+#check{margin:2px 0 0;font-size:.88rem}#check.ok{color:#2d6a3a}#check.bad{color:#fff;background:#8f1d14;padding:3px 8px;display:inline-block}
+details summary{cursor:pointer;font-family:var(--display);color:var(--red);font-size:1.05rem}
+.brushes{display:flex;flex-wrap:wrap;gap:4px}
+.brushes .btn i{display:inline-block;width:10px;height:10px;border:1px solid var(--ink);margin-right:4px;vertical-align:-1px}
+
+</style></head><body>
+<div class="wrap">
+<header>
+<h1>Enemy Art Generator</h1>
+<p id="check"></p>
+<p class="lead">Build an enemy, check the body-plan guide, then ask Gemini for finished art in the same style as the heroes. Creature type, body plan and size set the anatomy; the chassis (its job in a fight) sets the action and silhouette; rank sets how much presence it has; affix and faction add the details. Enemies always face left, toward the heroes. Approved art is saved with the exact settings and prompt that made it, keyed by the enemy-table key.</p>
+</header>
+<div class="main">
+<section class="panel" id="form"></section>
+<section class="panel">
+<h2>Body-plan guide and generation</h2>
+<div class="stage">
+<div><canvas id="guide"></canvas><div id="guideTools" class="row" style="margin:6px 0 0 5px"></div></div>
+<div class="gen">
+<p class="note" id="guideNote">The guide fixes the body plan, facing (left, toward the heroes) and framing, so the bestiary comes out consistent. Its pose is neutral on purpose: the final art is always mid-attack.</p>
+<label class="chk"><input type="checkbox" id="useGuide" checked> Send the body-plan guide with each request</label>
+<div class="r2">
+<label class="f"><span>Model</span><input type="text" id="model" value="gemini-3.1-flash-image"></label>
+<label class="f"><span>Variations</span><select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+</div>
+<label class="f"><span>API key (leave blank inside Gemini Canvas)</span><input type="password" id="key" autocomplete="off" placeholder="Stored only in this browser"></label>
+<div class="row"><button class="btn primary" id="go">Generate art</button></div>
+<p id="status" role="status"></p>
+</div>
+</div>
+<div id="results" style="margin-top:12px"></div>
+<div id="pick" hidden style="margin-top:10px">
+<button class="btn primary sm" id="approve">Approve</button>
+<button class="btn sm" id="anchorPick">Use as style reference</button>
+<div id="previews" class="row" style="gap:14px"></div>
+</div>
+</section>
+<aside class="side">
+<section class="panel"><h2>Style references</h2>
+<p class="note">Approved heroes or enemies you are happy with. Sent with every request so enemies match the cast. Two or three is plenty.</p>
+<div id="anchors"></div>
+<span class="btn sm file">Add images<input type="file" id="anchorFile" accept="image/*" multiple></span>
+</section>
+<section class="panel"><h2>Library</h2><div id="lib"></div></section>
+<section class="panel">
+<details><summary>Style rules</summary>
+<p class="note" style="margin:6px 0">Sent first in every prompt. Edits are kept in this browser.</p>
+<textarea id="rules"></textarea><div class="row" style="margin-top:6px"><button class="btn xs" id="resetRules">Reset to default</button></div></details>
+<details style="margin-top:10px"><summary>Full prompt</summary>
+<p class="note" style="margin:6px 0">Exactly what is sent, updated as you change settings.</p>
+<textarea id="prompt" readonly></textarea><div class="row" style="margin-top:6px"><button class="btn xs" id="copyPrompt">Copy prompt</button></div></details>
+</section>
+</aside>
+</div>
+</div>
+<script>
+/* ================= shared core (Enemy and Scene art generators) =================
+   Each tool defines APP before this core runs: its tables, controls, prompt and guide. */
+
+/* colour names for the prompt (image models follow names better than hex codes); same table as the Character Art Generator */
+const CNAMES=[['black','#1a1a1a'],['charcoal','#36393d'],['slate grey','#6c7480'],['steel grey','#a9aeb3'],['silver','#c8ccd0'],['white','#f4f4f2'],['ivory','#e9e1cf'],['bone','#d9cfb4'],['sand','#d8c08a'],['ochre','#b07a35'],['gold','#d6a531'],['brass','#b8923a'],['orange','#d97a2b'],['rust','#b0542a'],['copper red','#c9562a'],['vermilion red','#b5341f'],['crimson','#9b1b2a'],['wine red','#6e1f2f'],['maroon','#5a1a1a'],['pink','#e08aa0'],['magenta','#a8326e'],['plum','#6b3a6b'],['violet','#5a3f8f'],['dusky purple','#4b3a6b'],['indigo','#2e2a6b'],['navy','#1f2f5a'],['lapis blue','#2c4f8f'],['royal blue','#2f5fbf'],['sky blue','#7fb3e0'],['teal','#2f7f7f'],['verdigris green','#3f7f6b'],['emerald','#2f8a4a'],['forest green','#2f5a2f'],['olive','#6b6f2f'],['moss green','#5d6e2f'],['sage','#8a9a6a'],['grey-green','#7d8a5a'],['brown','#6b4a2c'],['dark brown','#3a2a1e'],['tan','#b08a5e'],['chestnut','#8a4a22'],
+ ['pale','#f1d3b3'],['fair','#e8c4a0'],['light tan','#e2b48c'],['golden tan','#d9a982'],['warm brown','#c68b5e'],['medium brown','#9c6440'],['deep brown','#6e442c'],['very dark brown','#4a2e20'],['ash grey','#8f8a86'],['lavender grey','#8a7f9c'],['deep red','#8e2a3b'],
+ ['acid green','#8fdc3a'],['sickly yellow-green','#b9c24a'],['mustard','#c9a227'],['ghostly green','#7fe0a0'],['ember orange','#f08a24'],['night blue','#1b2238'],['stone grey','#8c877c'],['cave brown','#4f4033'],['bright violet','#a07ad0'],['ice blue','#bfe6f7'],['sea green','#48c4a0']];
+function rgb(h){h=String(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)}
+function cname(h){const [r,g,b]=rgb(h);let best='',bd=1e9;CNAMES.forEach(([n,c])=>{const [R,G,B]=rgb(c);const d=(r-R)**2*2+(g-G)**2*3+(b-B)**2*2;if(d<bd){bd=d;best=n}});return best}
+const an=w=>/^[AEIOU]/i.test(w)?'an':'a';
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const lc1=s=>s?s[0].toLowerCase()+s.slice(1):s;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const KEY_OK=k=>/^[a-z0-9][a-z0-9_-]*$/.test(k||'');
+const slug=s=>String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function hash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16)}
+
+/* ================= storage (IndexedDB, with an in-memory fallback) ================= */
+function makeDB(name){return{db:null,
+  async open(){if(this.db!==null)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('lib',{keyPath:'id'});r.result.createObjectStore('anchors',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=false}return this.db},
+  async all(st){const d=await this.open();if(!d)return[];return new Promise(res=>{try{const q=d.transaction(st).objectStore(st).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}})},
+  async put(st,v,k){const d=await this.open();if(!d)return;try{d.transaction(st,'readwrite').objectStore(st).put(v,k)}catch(e){}},
+  async del(st,k){const d=await this.open();if(!d)return;try{d.transaction(st,'readwrite').objectStore(st).delete(k)}catch(e){}}}}
+const ls={get(k){try{return localStorage.getItem(APP.id+'-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(APP.id+'-'+k,v)}catch(e){}},del(k){try{localStorage.removeItem(APP.id+'-'+k)}catch(e){}}};
+
+/* ================= images ================= */
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function loadImg(url){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=url})}
+async function shrink(url,max=1024){const img=await loadImg(url);if(!img)return url;
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}
+function prepC(c,w,h){const d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.aspectRatio=w+'/'+h;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g}
+/* round icon crop. mode: 'top' (a standing figure: head at the top centre), 'left' (a creature whose head faces left), 'center' (a compact or floating shape) */
+function iconCrop(g,img,D,mode,ring){
+  const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,w,h).data,st=Math.max(1,Math.round(w/400));let x0=w,x1=0,y0=h,y1=0;
+  const ink=(i,y)=>{const p=(Math.round(y)*w+Math.round(i))*4;return 765-(d[p]+d[p+1]+d[p+2])>90};
+  for(let y=0;y<h;y+=st)for(let i=0;i<w;i+=st)if(ink(i,y)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<x0){x0=0;y0=0;x1=w;y1=h}
+  const mean=(ya,yb,xa,xb)=>{let s=0,n=0;for(let y=Math.max(0,ya);y<Math.min(h,yb);y+=st)for(let i=Math.max(0,xa);i<=Math.min(w-1,xb);i+=st)if(ink(i,y)){s+=i;n++}return n?s/n:null};
+  const H=y1-y0,W=x1-x0;let cx,cy,side;
+  if(mode==='top'){const bx=mean(y0+H*.6,y0+H*.92,x0,x1)??(x0+x1)/2,hw=Math.max(3,H*.035);let ht=y0;
+    find:for(let y=y0;y<y0+H*.5;y+=st)for(let i=Math.max(0,bx-hw);i<=Math.min(w-1,bx+hw);i+=st)if(ink(i,y)){ht=y;break find}
+    side=H*.34;cx=mean(ht,ht+H*.07,bx-H*.06,bx+H*.06)??bx;cy=ht+side*.48}
+  else if(mode==='left'){const fx=x0+W*.34;let top=y1;for(let y=y0;y<y1;y+=st){let hit=false;for(let i=x0;i<=fx;i+=st)if(ink(i,y)){hit=true;break}if(hit){top=y;break}}
+    side=Math.max(W,H)*.42;cx=Math.max(x0+side*.4,mean(top,top+side*.5,x0,fx)??fx);cy=top+side*.46}
+  else{side=Math.max(W,H)*.9;cx=(x0+x1)/2;cy=(y0+y1)/2}
+  g.save();g.beginPath();g.arc(D/2,D/2,D/2-1,0,7);g.clip();g.fillStyle='#e6d6ad';g.fillRect(0,0,D,D);g.globalCompositeOperation='multiply';
+  g.drawImage(img,cx-side/2,cy-side/2,side,side,0,0,D,D);g.restore();
+  g.lineWidth=2;g.strokeStyle=ring||'#2a1c12';g.beginPath();g.arc(D/2,D/2,D/2-1,0,7);g.stroke();
+}
+function previewFig(label,w,h){const f=document.createElement('figure');const c=document.createElement('canvas');f.appendChild(c);f.appendChild(document.createTextNode(label));document.getElementById('previews').appendChild(f);return prepC(c,w,h)}
+
+/* ================= Gemini ================= */
+function b64(url){return{mimeType:url.slice(5,url.indexOf(';')),data:url.slice(url.indexOf(',')+1)}}
+async function generateOne(parts,aspect){
+  const model=document.getElementById('model').value.trim()||'gemini-3.1-flash-image',key=document.getElementById('key').value.trim();
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+  const body={contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:aspect||'1:1'}}};
+  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){throw new Error('The request could not reach Google. This page has to run where it can call the Gemini API, such as Gemini Canvas or your own computer, not inside a Claude artifact.')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+  const p=ps.find(x=>x.inlineData||x.inline_data);
+  if(!p){const why=(j.promptFeedback&&j.promptFeedback.blockReason)||(j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||'';const txt=ps.map(x=>x.text).filter(Boolean).join(' ');
+    throw new Error('No image came back'+(why?' ('+why+')':'')+(txt?': '+txt.slice(0,200):'.'))}
+  const d=p.inlineData||p.inline_data;return`data:${d.mimeType||d.mime_type||'image/png'};base64,${d.data}`;
+}
+
+/* ================= state ================= */
+let SP=null,RESULTS=[],ANCHORS=[],LIB=[],PICK=-1,DB=null;
+function status(t){document.getElementById('status').textContent=t}
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);status(okMsg)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();status(ok?okMsg:'Copy was blocked. Select the text and copy it yourself.')}}
+function rulesText(rules){return((rules??(document.getElementById('rules')||{}).value)||'').trim()}
+function refsNow(){return{guide:APP.guideUsable(SP)&&document.getElementById('useGuide').checked,anchors:ANCHORS.filter(a=>a.on!==false).length}}
+function refLines(L,i,refs,what){if(refs.anchors>0){const n=refs.anchors,j=i+n-1;L.push(`${n>1?`IMAGES ${i} to ${j}`:`IMAGE ${i}`}: style reference${n>1?'s':''} from the same game. Match ${n>1?'their':'its'} rendering style, faceting, shading and level of detail. Do not copy ${n>1?'their':'its'} ${what}.`)}}
+
+/* ================= flow ================= */
+function renderGuide(){const c=document.getElementById('guide');const [w,h]=APP.guideSize(SP);const g=prepC(c,w,h);APP.drawGuide(g,w,h,SP,false)}
+function guidePNG(){const [w,h]=APP.guideSize(SP),S=1024/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*S);c.height=Math.round(h*S);const g=c.getContext('2d');g.scale(S,S);APP.drawGuide(g,w,h,SP,true);return c.toDataURL('image/png')}
+function updatePrompt(){document.getElementById('prompt').value=APP.buildPrompt(SP,refsNow())}
+function change(){APP.sync();APP.defs();renderGuide();updatePrompt();ls.set('draft',JSON.stringify(SP))}
+async function generate(){
+  const n=+document.getElementById('count').value||3,btn=document.getElementById('go'),refs=refsNow(),prompt=APP.buildPrompt(SP,refs),aspect=APP.aspect(SP);
+  const parts=[{text:prompt}];if(refs.guide)parts.push({inlineData:b64(guidePNG())});
+  ANCHORS.filter(a=>a.on!==false).forEach(a=>parts.push({inlineData:b64(a.url)}));
+  btn.disabled=true;status(`Generating ${n} variation${n>1?'s':''} (${aspect})…`);
+  RESULTS=Array.from({length:n},()=>({pending:true}));PICK=-1;renderResults();
+  ls.set('model',document.getElementById('model').value);ls.set('key',document.getElementById('key').value);
+  const out=await Promise.allSettled(Array.from({length:n},()=>generateOne(parts,aspect)));
+  RESULTS=out.map(o=>o.status==='fulfilled'?{url:o.value,spec:clone(SP),prompt,aspect}:{err:o.reason&&o.reason.message||String(o.reason)});
+  const ok=RESULTS.filter(r=>r.url).length;
+  status(ok?`${ok} of ${n} came back. Approve the ones you like.`:'Nothing came back. '+(RESULTS[0]&&RESULTS[0].err||''));
+  if(ok)PICK=RESULTS.findIndex(r=>r.url);btn.disabled=false;renderResults();
+}
+function renderResults(){
+  document.getElementById('results').innerHTML=RESULTS.map((r,i)=>r.pending?`<div class="res pend"><div class="spin"></div></div>`:r.url?`<div class="res${i===PICK?' on':''}" data-pick="${i}"><img src="${r.url}" alt="Variation ${i+1}"></div>`:`<div class="res bad"><p>${esc(r.err)}</p></div>`).join('');
+  renderPick();
+}
+async function renderPick(){const box=document.getElementById('pick'),r=RESULTS[PICK];if(!r||!r.url){box.hidden=true;return}box.hidden=false;
+  document.getElementById('approve').textContent='Approve as '+(APP.entryFor(r.spec).hero||'…');
+  document.getElementById('previews').innerHTML='';const img=await loadImg(r.url);if(img)APP.previews(img,r.spec)}
+async function approve(){const r=RESULTS[PICK];if(!r||!r.url)return;const base=APP.entryFor(r.spec);
+  if(!KEY_OK(base.hero)){status('Set an art key first (lower case, digits, hyphens or underscores).');return}
+  const e={id:uid(),...base,date:new Date().toISOString(),tool:APP.id,aspect:r.aspect,spec:r.spec,prompt:r.prompt,url:r.url};
+  LIB.unshift(e);await DB.put('lib',e);renderLib();status('Saved to the library as '+e.hero+'. Download the image and copy its recipe to bring it into Claude.')}
+function recipe(e){const {url,...rest}=e;return JSON.stringify(rest,null,2)}
+function renderLib(){const el=document.getElementById('lib');
+  if(!LIB.length){el.innerHTML='<p class="note">Approved art lands here with the exact settings and prompt that made it.</p>';return}
+  el.innerHTML=LIB.map(e=>`<div class="li"><img src="${e.url}" alt="${esc(e.name)}"><div class="lb"><b>${esc(e.name)}</b><span class="note">${esc(APP.libLine(e))} · ${esc(e.hero)} · ${new Date(e.date).toLocaleString()}</span>
+    <div class="row"><button class="btn xs" data-load="${e.id}">Load settings</button><button class="btn xs" data-anchor="${e.id}">Use as style reference</button><a class="btn xs" download="${esc(e.hero)}.png" href="${e.url}">Download</a><button class="btn xs" data-copy="${e.id}">Copy recipe</button><button class="btn xs" data-del="${e.id}">Delete</button></div></div></div>`).join('')}
+
+/* ================= style references ================= */
+async function addAnchor(url){if(ANCHORS.length>=4){status('Four style references at most. Remove one first.');return}
+  const a={id:uid(),url:await shrink(url),on:true};ANCHORS.push(a);DB.put('anchors',a);renderAnchors();updatePrompt()}
+function renderAnchors(){document.getElementById('anchors').innerHTML=ANCHORS.map(a=>`<div class="anc${a.on===false?' off':''}"><img src="${a.url}" alt="Style reference"><div class="row"><button class="btn xs" data-tog="${a.id}">${a.on===false?'Use':'Skip'}</button><button class="btn xs" data-rm="${a.id}">Remove</button></div></div>`).join('')||`<p class="note" style="grid-column:1/-1">${APP.anchorsEmpty}</p>`}
+
+/* ================= self-check ================= */
+function fingerprint(){return hash(APP.fingerprintText())}
+function selfCheck(){const el=document.getElementById('check');const ok=fingerprint()===APP.expected;
+  el.textContent=APP.version+(ok?'. Self-check passed: matches the project master.':'. Self-check FAILED: this copy has been changed from the project master, so prompts may differ.');el.className=ok?'ok':'bad'}
+
+/* ================= wiring ================= */
+async function init(){
+  DB=makeDB(APP.id);SP=APP.normalize({});
+  APP.buildControls();
+  try{const d=ls.get('draft');if(d)SP=APP.normalize(JSON.parse(d))}catch(e){}
+  const m=ls.get('model'),k=ls.get('key');if(m)document.getElementById('model').value=m;if(k)document.getElementById('key').value=k;
+  const R=document.getElementById('rules');let saved=ls.get('rules');if(saved&&APP.migrateRules){saved=APP.migrateRules(saved);if(!saved)ls.del('rules')}R.value=saved||APP.defaultRules;
+  R.oninput=e=>{ls.set('rules',e.target.value);updatePrompt()};
+  document.getElementById('resetRules').onclick=()=>{R.value=APP.defaultRules;ls.del('rules');updatePrompt()};
+  document.getElementById('useGuide').onchange=updatePrompt;
+  document.getElementById('go').onclick=generate;document.getElementById('approve').onclick=approve;
+  document.getElementById('anchorPick').onclick=()=>{const r=RESULTS[PICK];if(r&&r.url)addAnchor(r.url)};
+  document.getElementById('copyPrompt').onclick=()=>copyText(document.getElementById('prompt').value,'Prompt copied.');
+  document.getElementById('anchorFile').onchange=async e=>{for(const f of e.target.files){if(f.type.startsWith('image/'))await addAnchor(await readFile(f))}e.target.value=''};
+  document.getElementById('anchors').onclick=e=>{const t=e.target.dataset;if(t.rm){ANCHORS=ANCHORS.filter(a=>a.id!==t.rm);DB.del('anchors',t.rm)}if(t.tog){const a=ANCHORS.find(a=>a.id===t.tog);a.on=a.on===false;DB.put('anchors',a)}renderAnchors();updatePrompt()};
+  document.getElementById('results').onclick=e=>{const d=e.target.closest('[data-pick]');if(d){PICK=+d.dataset.pick;renderResults()}};
+  document.getElementById('lib').onclick=e=>{const t=e.target.dataset;const en=LIB.find(x=>x.id===(t.load||t.anchor||t.copy||t.del));if(!en)return;
+    if(t.load){SP=APP.normalize(en.spec);change();status('Settings loaded from '+en.name+'.')}
+    if(t.anchor)addAnchor(en.url);if(t.copy)copyText(recipe(en),'Recipe copied.');
+    if(t.del){LIB=LIB.filter(x=>x!==en);DB.del('lib',en.id);renderLib()}};
+  if(APP.afterInit)APP.afterInit();
+  ANCHORS=await DB.all('anchors');LIB=(await DB.all('lib')).sort((a,b)=>b.date.localeCompare(a.date));
+  change();renderAnchors();renderLib();renderResults();selfCheck();
+}
+
+/* ================= Enemy Art Generator: tables =================
+   Enemies use the heroes' style rules with a menace layer on top. They face LEFT, toward the heroes,
+   who start on the left half of the 6 x 8 battlefield. Art keys are the enemy-table keys in enemies.config.json. */
+const TYPES={
+ Humanoid:{plan:'Biped',t:'a person, drawn with the same exaggerated proportions as the heroes: a tiny head, a broad chest, tapered stick-like limbs'},
+ Goblinoid:{plan:'Biped',t:'a goblinoid: long pointed ears jutting out sideways, a jutting nose and an underbite with small fangs, coarse skin, long arms and big flat feet; goblins small and wiry, bugbears huge, shaggy and long-armed'},
+ Beast:{plan:'Quadruped',t:'a natural animal, its anatomy exaggerated for a bold silhouette: big shoulders, a strong head, a clear tail'},
+ Monstrosity:{plan:'Quadruped',t:'an unnatural predator: an animal body pushed into something wrong, with oversized fangs, claws, spines or extra limbs'},
+ Undead:{plan:'Biped',t:'an undead thing: gaunt, bony and rotting, torn rags, jagged bone shapes, faint grave-light, but never gory; a skull’s sockets are flat, deep shadow with nothing in them'},
+ Plant:{plan:'Rooted',t:'a plant creature: a body of twisted wood, bark, vines and thorns, roots for feet, branches for arms'},
+ Dragon:{plan:'Winged',t:'a dragon: a long horned head, a long neck, four clawed legs, a long tail and great bat-like wings, scaled with a plated belly'},
+ Fiend:{plan:'Biped',t:'a fiend: horns, a whip tail, hooves or talons, and hellish fire or smoke'},
+ Aberration:{plan:'Blob',t:'an aberration: wrong, alien geometry, tentacles, mouths and impossible angles'},
+ Elemental:{plan:'Floating',t:'a living element: a body made entirely of its element, no clothes or flesh'},
+ Construct:{plan:'Biped',t:'a construct: built from stone, metal or wood, with seams, rivets and glowing runes'},
+ Ooze:{plan:'Blob',t:'an ooze: a heaving, faceted mass of jelly with things half-dissolved inside it'},
+ Giant:{plan:'Biped',t:'a giant: a huge person, crude and heavy, drawn with the heroes’ exaggerated proportions'},
+ Fey:{plan:'Biped',t:'a fey creature: uncanny and beautiful, thorns, moth wings or antlers, shimmering colour'},
+};
+const PLANS={
+ Biped:{icon:'top',t:'stands and moves on two legs',frame:'the whole figure from the top of the head to the feet'},
+ Hunched:{icon:'top',t:'a hunched biped: crouched low on bent legs, long arms hanging forward, the head thrust ahead of the shoulders',frame:'the whole figure from the top of the head to the feet'},
+ Quadruped:{icon:'left',t:'moves on four legs, the head leading on the left and the tail trailing on the right',frame:'the whole body from the snout to the tip of the tail'},
+ Winged:{icon:'left',t:'four legs, a long neck and tail, and two great wings spread up and back',frame:'the whole body including the wingtips and the tip of the tail'},
+ 'Winged Biped':{icon:'top',t:'stands on two legs with two great wings spread wide behind the shoulders',frame:'the whole figure from the wingtips and head to the feet'},
+ Arachnid:{icon:'center',t:'eight long jointed legs splayed wide around a small front body and a big round abdomen',frame:'the whole body including the tips of all eight legs'},
+ Floating:{icon:'center',t:'has no legs and hovers above the ground, trailing flame, smoke or mist beneath it',frame:'the whole shape, hovering clear of its shadow'},
+ Rooted:{icon:'top',t:'a tall tangled mass that drags itself on roots, branch-like arms reaching out',frame:'the whole shape from its top branches to its roots'},
+ Serpent:{icon:'left',t:'a long serpentine body coiled in an S-curve, the head raised high on the left',frame:'the whole body, every coil inside the frame'},
+ Blob:{icon:'center',t:'a heaving, lumpy mass with no fixed limbs, pseudopods or tentacles reaching out',frame:'the whole mass'},
+};
+const SIZES={Tiny:'tiny: a critter no taller than a person’s knee; compact, light shapes',Small:'small: about half a person’s height; quick, light shapes',Medium:'person-sized',Large:'large: twice a person’s height or bulk; massive, heavy proportions and thick limbs',Huge:'huge: towering, with enormous weight in every shape',Gargantuan:'gargantuan: colossal, a walking landscape of mass'};
+const CHASSIS={
+ Swarmer:{e:3,does:'Comes in numbers: cheap, fast and nasty.',shape:'a small, scrappy, spiky shape that reads as one of many',pose:'scurrying forward in a low, eager rush toward the left, weapon or claws raised to stab, leaning so far forward it is almost falling',cues:'crude, mismatched gear, one simple weapon, ragged edges'},
+ Skirmisher:{e:3,does:'Slips past the front line to ambush vulnerable targets.',shape:'a sleek, darting diagonal: crouched low with twin blades and a streaming cloak or trail of smoke',pose:'darting forward in a low, fluid lunge toward the left, twin weapons or claws angled to strike, cloak whipping behind',cues:'light dark gear, twin curved blades or daggers, hood or cowl, streaming motion'},
+ Shooter:{e:2,does:'Keeps its distance and shoots.',shape:'a lean vertical crossed by one long horizontal line: the bow, crossbow, wand or launcher',pose:'drawing and aiming toward the left, braced and steady, the shot about to fly',cues:'a ranged weapon or casting focus that dominates the silhouette, a quiver or ammunition'},
+ Brute:{e:3,does:'Hits hard up close.',shape:'a heavy, top-heavy wedge: huge shoulders and arms, with the weapon or claws as the biggest shape',pose:'winding up a massive swing or lunging toward the left, weight thrown forward, the weapon or claws raised high',cues:'an oversized weapon or claws, scars, thick hide or plates'},
+ Bulwark:{e:2,does:'Holds the line and soaks up hits.',shape:'a squat, wide wall of armour with a low centre of gravity',pose:'advancing toward the left behind a raised guard, braced and shoving forward',cues:'heavy armour or plating, a shield or armoured forearm'},
+ Controller:{e:2,does:'Pins heroes down with webs, vines or curses.',shape:'reaching tendrils, hooks and long outstretched lines',pose:'flinging webs, vines or a curse that snakes off toward the left, one limb still extended, another gathering more',cues:'webs, vines, chains or tendrils; long trailing lines'},
+ Artillery:{e:2,does:'Bombards from the back line.',shape:'a compact core with one bright, gathered focal point',pose:'gathering a ball of power and hurling it in an arc toward the left, recoiling from the force',cues:'a glowing core or focus, sparks and smoke, a dangerous accent glow'},
+};
+const RANKS={
+ Regular:'RANK, regular: rank and file. Plain, mass-produced or crude gear and no unique trophies: it should look like one of a crowd, with a lean silhouette so a group of them reads clearly on the battlefield.',
+ Elite:'RANK, elite: a named lieutenant. One signature piece no regular has (a trophy, a unique weapon, a badge of rank), richer ornament, a stronger accent colour and a more confident, dangerous pose. Clearly a step above the rank and file of its kind.',
+ Boss:'RANK, boss: the most dramatic and imposing version of its kind. Unique regalia (a crown, a mantle, a staff of office) or a monstrous mutation, an aura of power in its accent colour, the most dynamic and menacing pose, and the strongest silhouette in the game. It must look like the fight of the act.',
+};
+const AFFIXES={None:'',Warded:'surrounded by a faceted, translucent shell of arcane shield planes in its accent colour',Stunning:'its blows land with concussive force: impact cracks and shockwave shards around the weapon or fists',Pack:'pack markings (a painted stripe, a notched ear) that every member of its pack shares, calling to the others as it moves',
+ Venomous:'dripping venom in acid green from its fangs, blades or barbs',Burning:'trailing faceted embers and flames',Frozen:'rimed with pale blue ice crystals, cold mist curling off it',Shadowed:'wreathed in wisps of dark purple shadow',Armoured:'extra plates of heavy armour bolted on over its usual gear',Swift:'caught mid-dash, trailing cloth and motion streaks'};
+const FACE_T='A featureless face, exactly like the heroes: no eyes, nose or mouth, just blank skin, deep geometric shadow, or covered. Monsters too: a snout, jaw, beak, horns or fangs may show as simple angular shapes, but never eyes, and no glowing eye points.';
+const FACTIONS={None:'',
+ 'Cragmaw tribe':'the Cragmaw goblinoid tribe: crude scavenged armour, filthy red-brown rags, crow-skull and claw fetishes, and a crude painted claw-mark sigil',
+ Redbrands:'the Redbrand ruffians of Phandalin: every one wears a grimy scarlet cloak over practical leather and chain, with a thug’s swagger',
+ 'Thundertree blights':'the blights of the ruined village of Thundertree: twisted dead wood, dark bark and a sickly yellow-green glow in the knots',
+ 'Wave Echo dead':'the haunted mine of Wave Echo Cave: grave-green light, rusted mining gear and cracked stone dust',
+ 'The Black Spider':'the Black Spider’s brood: black and deep violet, spider motifs, webs and silver-white accents',
+ 'Green dragon':'a green dragon’s lair: poison green, swampy browns and drifting toxic mist',
+ 'White Plume volcanic':'the volcanic chambers of White Plume Mountain: weathered volcanic stone, glowing ember cracks, billowing steam and burnished brass fittings',
+ 'White Plume grotto':'the flooded subterranean grottoes of White Plume Mountain: dripping dark kelp, mossy stone, foaming water crests and eerie sea-green bioluminescence',
+ 'White Plume vaults':'Keraptis’s trap-filled vaults in White Plume Mountain: riveted dungeon iron, barbed chains, alchemical bolts and arcane sigils',
+ 'White Plume crypt':'the Shadow Crypt of White Plume Mountain: corroded dark burial plate, curling ink-black shadow, cold grave mist and pale violet or green soul-light',
+ 'Nine Hells legion':'the infernal legions of the Nine Hells: crimson hide, spiked black-iron plate, obsidian horns, furnace embers and jagged hell-forged weapons',
+ 'Stygian frost':'the frozen depths of Stygia in the Nine Hells: pale glacial ice, crystalline frost armour and biting cold mist',
+ 'Orcus’s court':'Orcus’s undead host in the Hells: blackened bone plate, tattered burial shrouds, skull trophies and eerie violet-green soulfire'};
+const ECOLS=[['skin','Skin, hide or bark'],['cloth','Cloth, rags or fur'],['accent','Accent and trim'],['metal','Metal and bone'],['glow','Magic glow']];
+const EBASE={key:'',name:'',type:'Goblinoid',plan:'Biped',size:'Small',chassis:'Swarmer',rank:'Regular',affix:'None',faction:'None',attack:'',sig:'',desc:'',
+ col:{skin:'#8a9a6a',cloth:'#6b4a2c',accent:'#b0542a',metal:'#8c877c',glow:'#f2c230'}};
+const ACT_LABELS={1:'Act 1 — Lost Mine of Phandelver',2:'Act 2 — White Plume Mountain',3:'Act 3 — The Hells'};
+/* Full 3-act enemy roster, keyed as in enemies.config.json (Act 1) and enemies/manifest.json (Acts 2 & 3) */
+const PRESETS={
+ /* ---------- Act 1: Lost Mine of Phandelver (18) ---------- */
+ goblin:{act:1,name:'Goblin',type:'Goblinoid',plan:'Biped',size:'Small',chassis:'Swarmer',rank:'Regular',faction:'Cragmaw tribe',attack:'a notched scimitar',desc:'A Cragmaw goblin: small, wiry and gleeful about it.',col:{skin:'#8a9a6a',cloth:'#6b4a2c',accent:'#b0542a',metal:'#8c877c',glow:'#f2c230'}},
+ goblin_archer:{act:1,name:'Goblin Archer',type:'Goblinoid',plan:'Biped',size:'Small',chassis:'Shooter',rank:'Regular',faction:'Cragmaw tribe',attack:'a crude shortbow, arrow drawn',desc:'A Cragmaw goblin who shoots from behind the bigger ones.',col:{skin:'#8a9a6a',cloth:'#5a3d26',accent:'#b0542a',metal:'#8c877c',glow:'#f2c230'}},
+ ripper:{act:1,name:'Ripper',type:'Beast',plan:'Quadruped',size:'Medium',chassis:'Brute',rank:'Regular',faction:'Cragmaw tribe',attack:'snapping jaws and raking claws',desc:'Klarg’s wolf: a scarred, half-starved brute of a wolf with a spiked collar. It leaps for the back line.',col:{skin:'#4a4440',cloth:'#6c7480',accent:'#b0542a',metal:'#8c877c',glow:'#f2c230'}},
+ klarg:{act:1,name:'Klarg',type:'Goblinoid',plan:'Hunched',size:'Medium',chassis:'Brute',rank:'Elite',faction:'Cragmaw tribe',attack:'a huge spiked morningstar',sig:'A crown-like circlet of crow skulls and a cloak of stitched wolf pelt: he thinks he is a king',desc:'The bugbear chief of Cragmaw Hideout: huge, shaggy, vain and violent.',col:{skin:'#9c6440',cloth:'#4a4440',accent:'#c9a227',metal:'#6c7480',glow:'#f2c230'}},
+ bugbear:{act:1,name:'Bugbear',type:'Goblinoid',plan:'Hunched',size:'Medium',chassis:'Brute',rank:'Elite',faction:'Cragmaw tribe',attack:'a heavy morningstar',desc:'A Cragmaw bugbear: a shaggy, long-armed brute who moves more quietly than anything that size should.',col:{skin:'#9c6440',cloth:'#5a3d26',accent:'#b0542a',metal:'#6c7480',glow:'#f2c230'}},
+ grol:{act:1,name:'King Grol',type:'Goblinoid',plan:'Hunched',size:'Large',chassis:'Brute',rank:'Boss',faction:'Cragmaw tribe',attack:'a massive flail',sig:'A grey-streaked mane, a battered iron crown and a royal cloak made from a dire wolf',desc:'The ageing bugbear king of Cragmaw Castle: old, scarred and still the most dangerous thing in the castle. Flanked by his wolves.',col:{skin:'#8a6a44',cloth:'#6e1f2f',accent:'#c9a227',metal:'#6c7480',glow:'#f08a24'}},
+ wolf:{act:1,name:'Cragmaw Wolf',type:'Beast',plan:'Quadruped',size:'Medium',chassis:'Swarmer',rank:'Regular',affix:'Pack',faction:'Cragmaw tribe',attack:'snapping jaws',desc:'A lean grey wolf of the Cragmaw packs, fast and hungry.',col:{skin:'#6c7480',cloth:'#8f8a86',accent:'#b0542a',metal:'#8c877c',glow:'#f2c230'}},
+ redbrand:{act:1,name:'Redbrand Ruffian',type:'Humanoid',plan:'Biped',size:'Medium',chassis:'Bulwark',rank:'Regular',faction:'Redbrands',attack:'a shortsword and a buckler',desc:'A Phandalin thug in a scarlet cloak, standing his ground in the hideout.',col:{skin:'#c68b5e',cloth:'#9b1b2a',accent:'#36393d',metal:'#a9aeb3',glow:'#f2c230'}},
+ glasstaff:{act:1,name:'Glasstaff',type:'Humanoid',plan:'Biped',size:'Medium',chassis:'Shooter',rank:'Elite',affix:'Warded',faction:'Redbrands',attack:'magic missiles fired from a staff of glass',sig:'A tall staff made entirely of clear faceted glass, glowing at the tip',desc:'Iarno Albrek, the Redbrands’ wizard leader: a traitor in fine robes and a scarlet cloak, smug and cowardly.',col:{skin:'#e8c4a0',cloth:'#2e2a6b',accent:'#9b1b2a',metal:'#c8ccd0',glow:'#7fb3e0'}},
+ vine:{act:1,name:'Vine Blight',type:'Plant',plan:'Rooted',size:'Medium',chassis:'Controller',rank:'Elite',faction:'Thundertree blights',attack:'lashing, grasping vines',desc:'A shambling heap of creeping vines that drags heroes in and binds them.',col:{skin:'#2f5a2f',cloth:'#5d6e2f',accent:'#b9c24a',metal:'#3a2a1e',glow:'#b9c24a'}},
+ twig:{act:1,name:'Twig Blight',type:'Plant',plan:'Hunched',size:'Small',chassis:'Swarmer',rank:'Regular',faction:'Thundertree blights',attack:'sharp twig claws',desc:'A small, brittle bundle of dead sticks that scuttles like a spider-crab.',col:{skin:'#6b4a2c',cloth:'#3a2a1e',accent:'#b9c24a',metal:'#3a2a1e',glow:'#b9c24a'}},
+ needle:{act:1,name:'Needle Blight',type:'Plant',plan:'Biped',size:'Medium',chassis:'Shooter',rank:'Regular',faction:'Thundertree blights',attack:'a volley of conifer needles flung from its arms',desc:'A gaunt, pine-needled blight that shoots needles from a distance.',col:{skin:'#3a2a1e',cloth:'#2f5a2f',accent:'#b9c24a',metal:'#3a2a1e',glow:'#b9c24a'}},
+ flameskull:{act:1,name:'Flameskull',type:'Undead',plan:'Floating',size:'Tiny',chassis:'Artillery',rank:'Elite',faction:'Wave Echo dead',attack:'fire bolts and a fireball',sig:'A grinning human skull wreathed in green flame, a faint arcane rune burned into its brow',desc:'A wizard’s skull that guards the Forge of Spells, cackling as it throws fire.',col:{skin:'#d9cfb4',cloth:'#2f8a4a',accent:'#7fe0a0',metal:'#d9cfb4',glow:'#7fe0a0'}},
+ lesser_skull:{act:1,name:'Lesser Flameskull',type:'Undead',plan:'Floating',size:'Tiny',chassis:'Artillery',rank:'Regular',faction:'Wave Echo dead',attack:'fire bolts',desc:'A smaller, cracked skull with weaker green flame.',col:{skin:'#bfb59a',cloth:'#2f8a4a',accent:'#7fe0a0',metal:'#bfb59a',glow:'#7fe0a0'}},
+ ghoul:{act:1,name:'Ghoul',type:'Undead',plan:'Hunched',size:'Medium',chassis:'Brute',rank:'Regular',affix:'Stunning',faction:'Wave Echo dead',attack:'paralysing claws',desc:'A gaunt dead miner in rotten rags, all long claws and hunger. Never gory.',col:{skin:'#8a9a6a',cloth:'#4f4033',accent:'#7fe0a0',metal:'#6b4a2c',glow:'#7fe0a0'}},
+ nezznar:{act:1,name:'Nezznar',type:'Humanoid',plan:'Biped',size:'Medium',chassis:'Controller',rank:'Boss',faction:'The Black Spider',attack:'webs and darkness cast from a spider staff',sig:'A black staff crowned with a spider of silver and obsidian, its legs clutching a violet gem',desc:'Nezznar, the Black Spider: a drow mage with dark slate skin and white hair, in black and violet robes, cold and scheming. The boss of Act 1.',col:{skin:'#36393d',cloth:'#2a2433',accent:'#5a3f8f',metal:'#c8ccd0',glow:'#a07ad0'}},
+ giant_spider:{act:1,name:'Giant Spider',type:'Beast',plan:'Arachnid',size:'Large',chassis:'Brute',rank:'Regular',faction:'The Black Spider',attack:'venomous fangs',desc:'One of the Black Spider’s giant spiders: glossy black with violet markings.',col:{skin:'#1a1a1a',cloth:'#4b3a6b',accent:'#5a3f8f',metal:'#c8ccd0',glow:'#a07ad0'}},
+ venomfang:{act:1,name:'Venomfang',type:'Dragon',plan:'Winged',size:'Large',chassis:'Brute',rank:'Boss',faction:'Green dragon',attack:'a bite and a cloud of poison breath',sig:'Poison mist curling from its jaws and a crest of jagged horns',desc:'A young green dragon lairing in Thundertree’s ruined tower: arrogant, cunning and vicious.',col:{skin:'#2f8a4a',cloth:'#6b6f2f',accent:'#8fdc3a',metal:'#d9cfb4',glow:'#8fdc3a'}},
+
+ /* ---------- Act 2: White Plume Mountain (13) ---------- */
+ gargoyle:{act:2,name:'Gargoyle Sentinel',type:'Elemental',plan:'Winged Biped',size:'Medium',chassis:'Bulwark',rank:'Regular',faction:'White Plume volcanic',attack:'heavy clawed stone fists and hunched stone wings raised as a shield',sig:'Weathered volcanic-stone hide cracked with glowing ember orange veins, angular stone horns and jagged stone wings braced forward',desc:'A living volcanic-stone guardian of White Plume Mountain: squat, heavy and unyielding, with a blank angular stone brow and no eyes.',col:{skin:'#6c7480',cloth:'#36393d',accent:'#f08a24',metal:'#8c877c',glow:'#f08a24'}},
+ steam_mephit:{act:2,name:'Steam Mephit',type:'Elemental',plan:'Floating',size:'Small',chassis:'Artillery',rank:'Regular',faction:'White Plume volcanic',attack:'a scalding jet of boiling white steam and ember sparks hurled from clawed hands',sig:'Small ragged angular vapor wings and billowing faceted clouds of white boiling steam curling from a narrow impish torso, blank shadowed face with a jagged angular grin and no eyes',desc:'An impish scalding-vapor elemental from White Plume’s boiling vents, hovering in a swirl of hot mist. Featureless face with no eyes and no cavern background.',col:{skin:'#a9aeb3',cloth:'#f4f4f2',accent:'#f08a24',metal:'#6c7480',glow:'#f08a24'}},
+ mire_stalker:{act:2,name:'Mire Stalker',type:'Monstrosity',plan:'Hunched',size:'Medium',chassis:'Brute',rank:'Regular',faction:'White Plume grotto',attack:'heavy webbed claws and jagged angular fangs',sig:'A broad mossy shell carapace draped in hanging strips of wet dark kelp, with murky sea-green bioluminescent streaks along its back and claws',desc:'A dripping subterranean bog predator lurking in White Plume’s flooded grottoes: crouched, heavy-shouldered and hungry, with a blank featureless snout and no eyes.',col:{skin:'#2f5a2f',cloth:'#3a2a1e',accent:'#2f7f7f',metal:'#e9e1cf',glow:'#48c4a0'}},
+ manticore:{act:2,name:'Manticore',type:'Monstrosity',plan:'Winged',size:'Large',chassis:'Shooter',rank:'Regular',faction:'White Plume vaults',attack:'a volley of iron-dark barbed tail quills whipped forward from a fanned scorpion-like tail',sig:'A jagged leonine mane, leathery bat-like wings, and a long muscular tail arched over its back with a spiky fan of dark iron quills cocked to launch',desc:'A fierce winged predator of White Plume Mountain: muscular tawny lion body, dark wings, wide angular jaw of sharp teeth, featureless brow with no eyes.',col:{skin:'#b07a35',cloth:'#6b4a2c',accent:'#b0542a',metal:'#36393d',glow:'#f08a24'}},
+ wight:{act:2,name:'Crypt Wight',type:'Undead',plan:'Biped',size:'Medium',chassis:'Bulwark',rank:'Regular',affix:'Frozen',faction:'White Plume crypt',attack:'a frost-rimmed iron longsword and a battered tomb kite shield',sig:'Corroded ancient tomb plate rimed with pale ice shards, a tarnished crown-helm hiding its featureless shadowed face with no eyes, and pale ghostly green wisps along its chilled blade',desc:'An undead tomb sentinel guarding White Plume’s Shadow Crypt: stiff, armoured and relentless. Never gory; blank deep shadow under its helm with no eyes.',col:{skin:'#8f8a86',cloth:'#36393d',accent:'#7fe0a0',metal:'#6c7480',glow:'#bfe6f7'}},
+ shadow_assassin:{act:2,name:'Shadow Assassin',type:'Humanoid',plan:'Hunched',size:'Medium',chassis:'Skirmisher',rank:'Regular',affix:'Shadowed',faction:'White Plume crypt',attack:'twin curved obsidian shadow daggers trailing bright violet wisps',sig:'A deep pointed hood concealing a completely blank dark shadow face with no eyes, a tattered black cloak dissolving into sharp geometric ribbons of curling ink-black smoke, and twin curved daggers',desc:'A silent backline killer lurking in White Plume’s Shadow Crypt: lean, crouched low and darting forward in a whirlwind of dark ink-smoke. Featureless shadowed hood with no eyes.',col:{skin:'#1a1a1a',cloth:'#1b2238',accent:'#5a3f8f',metal:'#36393d',glow:'#a07ad0'}},
+ chain_devil:{act:2,name:'Chain Warden',type:'Fiend',plan:'Biped',size:'Medium',chassis:'Controller',rank:'Regular',faction:'White Plume vaults',attack:'writhing barbed iron chains and jagged dungeon hooks lashed out toward the left',sig:'A smooth, featureless faceted iron executioner mask with curved horns, and heavy coils of animated spiked chains and shackles rattling outward from its shoulders like iron tendrils',desc:'A gaunt iron-masked fiendish jailer bound to Keraptis’s dungeon vaults, draped in animated barbed chains.',col:{skin:'#6e1f2f',cloth:'#36393d',accent:'#b0542a',metal:'#6c7480',glow:'#f08a24'}},
+ kelpie:{act:2,name:'Kelpie',type:'Plant',plan:'Quadruped',size:'Large',chassis:'Controller',rank:'Elite',faction:'White Plume grotto',attack:'lashing bioluminescent sea-green kelp tendrils and surging ribbons of dark foaming water',sig:'An eerie equine silhouette woven from layered dark wet kelp fronds and angular foaming water crests, crowned with a blank bone-pale horse-skull crest and glowing sea-green lure tendrils streaming ahead',desc:'An elite aquatic predator haunting White Plume’s flooded grottoes: half drowned charger, half tangled kelp, luring heroes into the deep. Featureless skull with no eyes.',col:{skin:'#2f5a2f',cloth:'#2f7f7f',accent:'#48c4a0',metal:'#e9e1cf',glow:'#48c4a0'}},
+ flesh_golem:{act:2,name:'Flesh Golem',type:'Construct',plan:'Biped',size:'Large',chassis:'Brute',rank:'Elite',affix:'Stunning',faction:'White Plume vaults',attack:'massive chained fists crackling with jagged sky-blue alchemical lightning',sig:'A towering, broad-shouldered patchwork construct of pale ash-grey and sage slabs joined by bold geometric stitches, heavy iron neck bolts and chained wrist cuffs, with crackling sky-blue lightning arcs across its shoulders',desc:'An elite alchemical dungeon construct built by Keraptis: huge, top-heavy and stitched like a giant figure of stone and hide, never gory, with a blank featureless face.',col:{skin:'#8f8a86',cloth:'#4f4033',accent:'#7fb3e0',metal:'#6c7480',glow:'#7fb3e0'}},
+ efreeti:{act:2,name:'Efreeti Guard',type:'Elemental',plan:'Floating',size:'Large',chassis:'Artillery',rank:'Elite',affix:'Burning',faction:'White Plume volcanic',attack:'a roaring flame-wreathed curved brass scimitar and a hurled sphere of faceted orange fire',sig:'A regal broad-shouldered crimson fire genie in burnished brass pauldrons and a horned brass crown, a sharp faceted beard of roaring orange flame, and a lower body tapering into a swirling pillar of embers and smoke',desc:'An elite noble fire genie bound to guard White Plume’s volcanic vaults: arrogant, towering and blazing with heat, with a smooth featureless crimson face.',col:{skin:'#9b1b2a',cloth:'#36393d',accent:'#b8923a',metal:'#d6a531',glow:'#f08a24'}},
+ ogre_mage:{act:2,name:'Ogre Mage',type:'Giant',plan:'Biped',size:'Large',chassis:'Artillery',rank:'Elite',affix:'Frozen',faction:'White Plume vaults',attack:'a swirling faceted blizzard orb of ice blue frost in one hand and an ornate curved glaive in the other',sig:'A hulking lapis-blue horned oni sorcerer with two ivory horns, sweeping white hair, ornate lacquered navy-and-gold pauldrons over dark silk robes, conjuring a radiant crystalline frost orb',desc:'An elite horned oni sorcerer enforcing Keraptis’s halls: massive, regal and deadly, blending giant strength with freezing magic. Featureless blue face with no eyes.',col:{skin:'#2c4f8f',cloth:'#1f2f5a',accent:'#d6a531',metal:'#c8ccd0',glow:'#bfe6f7'}},
+ ctenmiir:{act:2,name:'Ctenmiir the Vampire',type:'Undead',plan:'Biped',size:'Medium',chassis:'Brute',rank:'Elite',faction:'White Plume crypt',attack:'a heavy rune-etched dwarven warhammer trailing vermilion necrotic sparks',sig:'A stocky, broad-shouldered ancient dwarf vampire lord with a sharp geometric braided beard, high-collared crimson-trimmed charcoal crypt plate, tattered maroon mantle, and a colossal octagonal warhammer',desc:'An ancient dwarven vampire lord entombed in White Plume’s Shadow Crypt: squat, wide and ferociously strong. Pale featureless face with angular fangs and no eyes; never gory.',col:{skin:'#e9e1cf',cloth:'#5a1a1a',accent:'#9b1b2a',metal:'#36393d',glow:'#b5341f'}},
+ blackrazor:{act:2,name:'Blackrazor, Soul Drinker',type:'Undead',plan:'Biped',size:'Large',chassis:'Brute',rank:'Boss',affix:'Shadowed',faction:'White Plume crypt',attack:'the colossal star-speckled obsidian greatsword Blackrazor swinging in a devastating soul-draining arc',sig:'An oversized faceted obsidian greatsword speckled with tiny white stars and rimmed in bright violet light, pulling sharp ribbons of ghostly violet-white soul wisps into its blade, wielded by a spectral dark-armoured hollow champion with a horned crown helm',desc:'The Boss of Act 2 (White Plume Mountain): a towering spectral champion consumed by the sentient soul-drinking greatsword Blackrazor. Blank shadowed visor with no eyes.',col:{skin:'#1a1a1a',cloth:'#2e2a6b',accent:'#a07ad0',metal:'#36393d',glow:'#a07ad0'}},
+
+ /* ---------- Act 3: The Hells (12) ---------- */
+ bearded_devil:{act:3,name:'Bearded Devil',type:'Fiend',plan:'Biped',size:'Medium',chassis:'Bulwark',rank:'Regular',faction:'Nine Hells legion',attack:'a jagged serrated black-iron hell-glaive braced forward',sig:'A thick cascading beard of sharp angular barbed tendrils hanging from its chin, swept-back horns, and dark spiked shoulder guards over muscular crimson hide',desc:'A disciplined crimson infernal soldier of the Nine Hells phalanx: broad, sturdy and menacing, with a featureless horned brow and no eyes.',col:{skin:'#9b1b2a',cloth:'#36393d',accent:'#b0542a',metal:'#6c7480',glow:'#f08a24'}},
+ hell_hound:{act:3,name:'Hell Hound',type:'Monstrosity',plan:'Quadruped',size:'Medium',chassis:'Swarmer',rank:'Regular',affix:'Burning',faction:'Nine Hells legion',attack:'snapping ember-wreathed jaws and charred claws',sig:'A heavy angular obsidian mastiff body cracked with glowing ember orange molten veins, a jagged ruff of faceted fire for a mane, and fiery embers trailing from its jaws',desc:'A ferocious infernal hunting mastiff of Avernus: charred black hide, blazing orange mane and molten cracks, blank angular snout with no eyes.',col:{skin:'#1a1a1a',cloth:'#5a1a1a',accent:'#f08a24',metal:'#36393d',glow:'#f08a24'}},
+ spined_devil:{act:3,name:'Spined Devil',type:'Fiend',plan:'Winged Biped',size:'Small',chassis:'Shooter',rank:'Regular',affix:'Burning',faction:'Nine Hells legion',attack:'a fistful of flaming needle-like spines plucked from its bristling tail and hurled forward',sig:'Wiry ragged leathery bat wings, bristling clusters of sharp orange-hot spines along its back and curved forked tail, hunched and ready to fling fire-barbed darts',desc:'A wiry, spiteful lesser devil of the Nine Hells: small, spiky and nimble, with a blank horned face and no eyes.',col:{skin:'#b0542a',cloth:'#3a2a1e',accent:'#f08a24',metal:'#36393d',glow:'#f08a24'}},
+ cambion:{act:3,name:'Cambion Hexer',type:'Fiend',plan:'Winged Biped',size:'Medium',chassis:'Artillery',rank:'Regular',faction:'Nine Hells legion',attack:'a swirling ring of glowing ember orange hex runes and scorching hellfire bolts launched from one outstretched palm',sig:'Swept-back obsidian horns, sleek angled leathery wings, dark gilded infernal robes trimmed in gold, and sharp ember orange hex runes orbiting its casting hand',desc:'An arrogant winged half-fiend warlock of the Hells: tall, lean and imperious, wearing tasteful high-collared infernal robes and a blank featureless face.',col:{skin:'#9b1b2a',cloth:'#1a1a1a',accent:'#d6a531',metal:'#36393d',glow:'#f08a24'}},
+ bone_devil:{act:3,name:'Bone Devil',type:'Fiend',plan:'Biped',size:'Large',chassis:'Controller',rank:'Regular',affix:'Venomous',faction:'Nine Hells legion',attack:'a long hooked bone polearm and a curling segmented scorpion-like bone tail dripping acid green venom',sig:'A towering, gaunt skeletal osyluth frame of jagged bone plates and taut dark parchment wraps, an angular insectoid horned skull with empty shadow sockets, and a huge arching bone scorpion tail poised over its shoulder',desc:'A sinister bony enforcer of the Nine Hells: tall, spindly and razor-sharp. Stylized angular bone shapes, never gory, no eyes.',col:{skin:'#d9cfb4',cloth:'#4f4033',accent:'#8fdc3a',metal:'#8c877c',glow:'#8fdc3a'}},
+ narzugon:{act:3,name:'Narzugon Rider',type:'Fiend',plan:'Biped',size:'Medium',chassis:'Brute',rank:'Regular',affix:'Burning',faction:'Nine Hells legion',attack:'a massive blazing black-iron hellfire lance couched to charge',sig:'Heavy angular black-iron spiked plate armour seamed with glowing furnace orange heat, a horned closed greathelm with a blank featureless visor, tattered wine-red cape, and an oversized flaming infernal lance',desc:'An infernal black-iron hell paladin charging across Avernus: heavy, imposing and wreathed in furnace sparks.',col:{skin:'#1a1a1a',cloth:'#6e1f2f',accent:'#f08a24',metal:'#36393d',glow:'#f08a24'}},
+ erinyes:{act:3,name:'Erinyes Executioner',type:'Fiend',plan:'Winged Biped',size:'Medium',chassis:'Shooter',rank:'Elite',affix:'Venomous',faction:'Nine Hells legion',attack:'a wicked recurve bronze longbow drawn taut with an acid green poisoned arrow',sig:'Great angular feathered wings of glossy black, full tasteful sculpted bronze-and-crimson battle plate with a sharp horned diadem helm, and a huge recurve longbow nocked with a glowing venom-tipped arrow',desc:'An elite fallen-angel devil archer of the Nine Hells: fierce, regal and fully clad in sculpted bronze plate armour. Blank featureless face with no eyes.',col:{skin:'#9b1b2a',cloth:'#1a1a1a',accent:'#b8923a',metal:'#b8923a',glow:'#8fdc3a'}},
+ horned_devil:{act:3,name:'Horned Devil',type:'Fiend',plan:'Winged Biped',size:'Large',chassis:'Brute',rank:'Elite',faction:'Nine Hells legion',attack:'a heavy three-pronged black-iron infernal fork swung with crushing force',sig:'Massive curled ram-like horns framing a blank angular head, hulking broad shoulders with huge leathery bat wings, a spiked barbed tail, and a towering three-pronged hell-fork',desc:'An elite malebranche shock-brute of the Nine Hells: colossal shoulders, thick vermilion hide and relentless infernal might.',col:{skin:'#b5341f',cloth:'#3a2a1e',accent:'#d6a531',metal:'#36393d',glow:'#f08a24'}},
+ ice_devil:{act:3,name:'Ice Devil (Gelugon)',type:'Fiend',plan:'Biped',size:'Large',chassis:'Controller',rank:'Elite',affix:'Frozen',faction:'Stygian frost',attack:'a jagged translucent glacial spear sweeping out shards of razor ice',sig:'A towering pale-blue insectoid fiend clad in sharp faceted frost-rimed carapace with crystalline mandibles, angled antennae, a thick segmented tail, and a massive jagged spear of solid ice',desc:'An elite Gelugon warden from the frozen depths of Stygia: tall, mantis-like and crystalline, wreathed in sharp ice planes. Featureless angular head with no eyes.',col:{skin:'#7fb3e0',cloth:'#2c4f8f',accent:'#bfe6f7',metal:'#c8ccd0',glow:'#bfe6f7'}},
+ pit_fiend:{act:3,name:'Pit Fiend Enforcer',type:'Fiend',plan:'Winged Biped',size:'Huge',chassis:'Brute',rank:'Elite',affix:'Burning',faction:'Nine Hells legion',attack:'a colossal jagged molten-iron mace blazing with orange fire and a sweeping barbed tail',sig:'A gargantuan crimson-scaled Hell general with roaring furnace-lit angular jaws, enormous tattered fire-lit bat wings, spiked blackened war-pauldrons, and a giant flanged molten mace',desc:'An apex general of the Nine Hells: immense, terrifying and heavily armoured, radiating furnace heat. Featureless horned brow with no eyes.',col:{skin:'#8e2a3b',cloth:'#1a1a1a',accent:'#f08a24',metal:'#36393d',glow:'#f08a24'}},
+ risen_thrall:{act:3,name:'Risen Death Thrall',type:'Undead',plan:'Biped',size:'Medium',chassis:'Brute',rank:'Regular',faction:'Orcus’s court',attack:'a jagged notched blackened-iron cleaver wreathed in ghostly soulfire',sig:'Blackened bone plate armour with sharp rib-like chest plates cradling a faceted core of ghostly green and bright violet soulfire, and a bare horned skull with deep empty shadow sockets',desc:'One of Orcus’s freshly raised skeletal hell-warriors: jagged, brittle and relentless. Stylized angular bone and armour, never gory, no eyes.',col:{skin:'#d9cfb4',cloth:'#2a2433',accent:'#7fe0a0',metal:'#36393d',glow:'#a07ad0'}},
+ orcus:{act:3,name:'Orcus, Prince of Undeath',type:'Fiend',plan:'Winged Biped',size:'Huge',chassis:'Artillery',rank:'Boss',affix:'Shadowed',faction:'Orcus’s court',attack:'the obsidian Wand of Orcus unleashing a catastrophic wave of bright violet and ghostly green necrotic soulfire',sig:'A colossal barrel-chested Demon Prince with massive spiralling goat horns, a jagged skull-crowned brow, enormous tattered bat wings, hooved legs, and the towering obsidian Wand of Orcus topped with a blazing faceted skull',desc:'The Final Boss of Act 3 (The Hells): Orcus, Demon Prince of Undeath, commanding legions of the dead from the Ninth Throne. Imposing low-poly geometry, blank horned face with no eyes, never gory.',col:{skin:'#4b3a6b',cloth:'#1a1a1a',accent:'#7fe0a0',metal:'#e9e1cf',glow:'#a07ad0'}},
+};
+const DEFAULT_RULES='Art style rules: Low-poly, vector-style geometry with flat, sharp-edged polygonal shapes; a few simple curves are fine. Exaggerated proportions: tiny heads, broad chests, tapered stick-like limbs ending in simple points or blocks. Featureless faces: no eyes, nose or mouth, just blank skin, deep geometric shadow, or covered. Flat colour and harsh shading: unblended blocks of colour with a faceted 3D look. Sharp A-frame silhouettes. Dynamic poses that always show movement or action, full of personality, that still read clearly as a silhouette at small sizes. Outfits are always tasteful and never revealing. Simple grounding: a flat grey polygonal drop shadow on a pure white background. Enemies: exactly the same style as the heroes. Monsters exaggerate their own anatomy the same way, and their faces are featureless too: no eyes on any creature. Never gory: no blood, gore or exposed organs.';
+const ENERGY_T=['','Restrained but alive: a small, deliberate, threatening movement caught part-way through.','Clear, purposeful movement: a full step, swing, cast or shot in progress, with cloth and gear responding to it.','Explosive, full-body movement: lunging, leaping or swinging hard, with cloth, fur and effects whipping with the motion.'];
+
+/* ================= prompt ================= */
+function energyOf(sp){return Math.min(3,(CHASSIS[sp.chassis]||CHASSIS.Brute).e+(sp.rank==='Boss'?1:0)+(sp.affix==='Swift'?1:0))}
+function buildPrompt(sp,refs,rules){
+  const T=TYPES[sp.type]||TYPES.Humanoid,P=PLANS[sp.plan]||PLANS.Biped,CH=CHASSIS[sp.chassis]||CHASSIS.Brute,C=sp.col,L=[];
+  L.push(rulesText(rules));
+  L.push(`FRAMING (always): exactly one creature, ${P.frame}, centred and filling about 85% of the image, facing toward the LEFT of the image (toward the heroes, who stand on the left of the battlefield), seen with a slight three-quarter turn. Plain pure white background, a flat grey polygonal drop shadow underneath. Square image. No text, no frame, no border, no scenery, no other creatures.`);
+  L.push(`ENEMY: ${sp.name?sp.name+', ':''}${an(sp.size)} ${sp.size.toLowerCase()} ${sp.type.toLowerCase()}. Anatomy: ${T.t}. Body plan: ${P.t}. Size: ${SIZES[sp.size]}. Fill the frame whatever its size: size reads through proportion and weight, not through how much of the image it fills.`);
+  const p=[`POSE AND ACTION: never static. Caught mid-attack or mid-advance, aimed toward the left, so what it does in a fight reads at a glance: ${CH.does.toLowerCase().replace(/\.$/,'')}.`,`Action: ${CH.pose}.`,`Silhouette: ${CH.shape}.`,'Energy: '+ENERGY_T[energyOf(sp)],'Keep the whole creature and everything it holds inside the frame.'];
+  L.push(p.join('\n'));
+  L.push(RANKS[sp.rank]||RANKS.Regular);
+  const d=[`DESIGN: ${CH.cues}.`];
+  if(FACTIONS[sp.faction])d.push(`It belongs to ${FACTIONS[sp.faction]}.`);
+  if(AFFIXES[sp.affix])d.push(`Special trait: ${AFFIXES[sp.affix]}; make it visible at a glance.`);
+  L.push(d.join(' '));
+  L.push('FACE: '+FACE_T);
+  if(sp.attack&&sp.attack.trim())L.push(`ATTACK: it fights with ${sp.attack.trim().replace(/\.$/,'')}, shown in use.`);
+  if(sp.sig&&sp.sig.trim())L.push(`SIGNATURE: ${sp.sig.trim().replace(/\.$/,'')}. This is what makes it unique: make it prominent and unmistakable, even at a small icon size, and let it shape the silhouette where it can. Where it conflicts with anything above, the signature wins.`);
+  L.push(`PALETTE: skin, hide or bark ${cname(C.skin)}, cloth, rags or fur ${cname(C.cloth)}, accents and trim ${cname(C.accent)}, metal and bone ${cname(C.metal)}, magic glow ${cname(C.glow)}. Keep to these colours.`);
+  let i=1;
+  if(refs.guide){L.push(`IMAGE ${i}: a crude guide built from flat shapes for the body plan, facing and framing. Match its body plan, facing and scale in the frame. Do not copy its stiff pose: pose the creature as described above. Do not copy its crude rendering, flat colours or lack of detail.`);i++}
+  refLines(L,i,refs,'characters, outfits or colours');
+  if(sp.desc&&sp.desc.trim())L.push('NOTES: '+sp.desc.trim());
+  return L.filter(Boolean).join('\n\n');
+}
+
+/* ================= body-plan guide (flat shapes, facing left) ================= */
+function shade(h,k){const [r,g,b]=rgb(h);const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
+function poly(g,pts,fill){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()}
+function limb(g,a,b,wa,wb,fill){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;poly(g,[[a[0]+nx*wa,a[1]+ny*wa],[b[0]+nx*wb,b[1]+ny*wb],[b[0]-nx*wb,b[1]-ny*wb],[a[0]-nx*wa,a[1]-ny*wa]],fill)}
+function ngon(g,cx,cy,r,n,fill,rot=0,sy=1){const p=[];for(let i=0;i<n;i++){const a=rot+i/n*Math.PI*2;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*sy])}poly(g,p,fill)}
+const SZK={Tiny:.78,Small:.86,Medium:1,Large:1,Huge:1,Gargantuan:1};
+function drawEnemyGuide(g,W,H,sp){
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const C=sp.col,sk=C.skin,cl=C.cloth,mt=C.metal,gl=C.glow,GY=H*.9,cx=W/2,heavy=['Large','Huge','Gargantuan'].includes(sp.size)||sp.chassis==='Brute'||sp.chassis==='Bulwark';
+  const floating=sp.plan==='Floating';
+  ngon(g,cx,GY,W*(sp.plan==='Biped'||sp.plan==='Hunched'||sp.plan==='Rooted'?.26:sp.plan==='Winged Biped'?.3:.4),8,'#d8d8d8',Math.PI/8,.16);
+  const PF={Hunched:[.86,22],Quadruped:[.84,6],Winged:[.74,4],'Winged Biped':[.84,8],Arachnid:[.92,0]}[sp.plan]||[1,0];
+  g.save();g.translate(cx+PF[1],GY);const k=(SZK[sp.size]||1)*PF[0];g.scale(k,k);g.translate(-cx,-GY);
+  const eye=()=>{};
+  if(sp.plan==='Biped'||sp.plan==='Hunched'||sp.plan==='Rooted'||sp.plan==='Winged Biped'){
+    const hun=sp.plan==='Hunched',root=sp.plan==='Rooted',wb=sp.plan==='Winged Biped',sh=heavy?62:46,top=H*(hun?.32:.2),hip=H*.58,lean=hun?-26:-8;
+    if(wb){
+      poly(g,[[cx+10,top+16],[cx+64,top-62],[cx+142,top-20],[cx+108,top+66],[cx+30,top+50]],shade(cl,-.22));
+      poly(g,[[cx-12,top+14],[cx-68,top-54],[cx-108,top-4],[cx-76,top+58],[cx-20,top+44]],shade(cl,-.1));
+    }
+    if(sp.type==='Fiend'){limb(g,[cx+18,hip],[cx+74,hip+28],6,2,shade(sk,-.2))}
+    if(root){for(let i=0;i<5;i++)limb(g,[cx-14+i*7,hip],[cx-60+i*30,GY+2],8,2,shade(sk,-.25))}
+    else{limb(g,[cx-12,hip],[cx-34,GY],heavy?13:10,5,shade(cl,-.2));limb(g,[cx+12,hip],[cx+30,GY],heavy?13:10,5,shade(cl,-.35))}
+    poly(g,[[cx-sh+lean,top],[cx+sh+lean*.4,top+6],[cx+20,hip],[cx-20,hip]],root?shade(sk,-.1):cl);
+    poly(g,[[cx-sh+lean,top],[cx+lean*.2,top-4],[cx,hip-20],[cx-24,hip]],root?sk:shade(cl,.18));
+    const hx=cx+lean-6,hy=top-(hun?6:18);ngon(g,hx,hy,hun?13:12,6,root?shade(sk,-.2):sk);eye(hx-6,hy-1,2.6);eye(hx-12,hy-1,2.2);
+    if(sp.type==='Goblinoid'){poly(g,[[hx-8,hy-4],[hx-34,hy-14],[hx-10,hy+2]],sk);poly(g,[[hx+8,hy-4],[hx+30,hy-16],[hx+10,hy+2]],shade(sk,-.15))}
+    else if(sp.type==='Fiend'){poly(g,[[hx-6,hy-8],[hx-24,hy-28],[hx-1,hy-11]],mt);poly(g,[[hx+6,hy-8],[hx+24,hy-28],[hx+10,hy-10]],shade(mt,-.2))}
+    const sx=cx-sh+lean+8,sy=top+8,arm=hun?110:84;
+    limb(g,[sx,sy],[sx-arm*.55,sy+arm*.5],heavy?12:9,4,sk);
+    limb(g,[cx+sh+lean*.4-6,sy+2],[cx+sh+20,sy+arm*.6],heavy?11:8,4,shade(sk,-.2));
+    if(sp.chassis==='Shooter'){limb(g,[sx-arm*.55-6,sy+arm*.5-60],[sx-arm*.55-6,sy+arm*.5+40],3,3,shade(mt,-.3))}
+    else if(sp.chassis==='Bulwark'){ngon(g,sx-arm*.5,sy+arm*.45,28,6,mt,0,1.3)}
+    else if(sp.chassis==='Skirmisher'){limb(g,[sx-arm*.55,sy+arm*.5],[sx-arm*.55-36,sy+arm*.5-18],4,2,mt);limb(g,[cx+sh+20,sy+arm*.6],[cx+sh+44,sy+arm*.6+22],4,2,shade(mt,-.2))}
+    else if(sp.chassis==='Brute'||sp.chassis==='Swarmer'){limb(g,[sx-arm*.55,sy+arm*.5],[sx-arm*.55-30,sy-40],4,heavy?12:6,mt)}
+    else{ngon(g,sx-arm*.55-10,sy+arm*.5-6,10,5,gl)}
+  }else if(sp.plan==='Quadruped'||sp.plan==='Winged'){
+    const wing=sp.plan==='Winged',by=H*.55,bl=wing?96:110,bh=heavy?42:32;
+    if(wing){poly(g,[[cx-10,by-20],[cx+20,H*.06],[cx+120,H*.14],[cx+70,by-10]],shade(cl,-.1));poly(g,[[cx+10,by-24],[cx+70,H*.1],[cx+140,H*.3],[cx+90,by-6]],shade(cl,-.3))}
+    [[-bl*.6,1],[-bl*.35,.7],[bl*.45,1],[bl*.7,.7]].forEach(([dx,s],i)=>limb(g,[cx+dx,by+bh*.4],[cx+dx-10,GY],10*s+3,4,shade(sk,i%2?-.3:-.1)));
+    poly(g,[[cx-bl,by-bh*.6],[cx+bl*.6,by-bh*.8],[cx+bl,by],[cx+bl*.6,by+bh*.7],[cx-bl*.8,by+bh*.6]],sk);
+    poly(g,[[cx-bl,by-bh*.6],[cx+bl*.2,by-bh*.9],[cx,by]],shade(sk,.15));
+    limb(g,[cx+bl*.9,by-4],[cx+bl+(wing?70:50),by-(wing?40:26)],wing?12:7,2,shade(sk,-.15));
+    const nx=cx-bl-(wing?30:10),ny=by-bh*(wing?1.9:1.1);if(wing)limb(g,[cx-bl+10,by-bh*.3],[nx+10,ny+6],18,10,sk);
+    poly(g,[[nx+20,ny-16],[nx-36,ny+2],[nx-30,ny+14],[nx+24,ny+18]],shade(sk,-.05));eye(nx-6,ny,3);
+    if(wing||sp.type==='Monstrosity'){poly(g,[[nx+12,ny-14],[nx+34,ny-34],[nx+22,ny-10]],mt)}else poly(g,[[nx+10,ny-14],[nx+16,ny-30],[nx+22,ny-12]],shade(sk,-.25));
+  }else if(sp.plan==='Arachnid'){
+    const by=H*.6,bx=cx-24;for(let i=0;i<4;i++){[-1,1].forEach(s=>{const kx=bx+s*(56+i*12),ky=by-64+i*14;limb(g,[bx,by],[kx,ky],6,4,shade(sk,s<0?.1:-.2));limb(g,[kx,ky],[kx+s*(26+i*8),GY-4],4,2,shade(sk,s<0?.1:-.2))})}
+    ngon(g,cx+44,by-14,40,7,sk,.3,.85);ngon(g,cx+44,by-20,16,4,cl,Math.PI/4);ngon(g,bx-14,by+2,24,6,shade(sk,.12));eye(bx-30,by-2,3);eye(bx-24,by-9,2.4);eye(bx-36,by-8,2);
+  }else if(sp.plan==='Serpent'){
+    const pts=[[cx+110,GY-14],[cx+40,GY-40],[cx+70,H*.5],[cx-10,H*.42],[cx-40,H*.24]];for(let i=0;i<pts.length-1;i++)limb(g,pts[i],pts[i+1],i?22-i*2:10,20-i*2,i%2?shade(sk,-.15):sk);
+    const [hx,hy]=pts[4];poly(g,[[hx+20,hy-14],[hx-40,hy],[hx+18,hy+16]],sk);eye(hx-8,hy-2,3);
+  }else if(floating){
+    if(sp.type==='Undead'){
+      const fy=H*.42;for(let i=0;i<6;i++)poly(g,[[cx-40+i*16,fy-10],[cx-30+i*16+(i%2?6:-6),fy-70-(i%3)*18],[cx-22+i*16,fy-10]],i%2?gl:shade(gl,-.2));
+      ngon(g,cx,fy+6,46,7,sk,0,1.05);poly(g,[[cx-30,fy+40],[cx+28,fy+40],[cx+16,fy+66],[cx-18,fy+66]],shade(sk,-.15));
+      ngon(g,cx-16,fy+8,11,5,shade(sk,-.45));ngon(g,cx+14,fy+8,11,5,shade(sk,-.45));eye(cx-16,fy+8,4);eye(cx+14,fy+8,4);
+      for(let i=0;i<3;i++)poly(g,[[cx-24+i*16,fy+70],[cx-16+i*16,fy+110+i*6],[cx-8+i*16,fy+70]],shade(gl,.3));
+    }else{
+      const sh=heavy?58:42,top=H*.22,hip=H*.56,lean=-8;
+      if(sp.size==='Small'||sp.size==='Tiny'){
+        poly(g,[[cx+6,top+14],[cx+58,top-38],[cx+96,top-6],[cx+68,top+44],[cx+20,top+36]],shade(cl,-.18));
+        poly(g,[[cx-12,top+14],[cx-56,top-34],[cx-86,top+4],[cx-56,top+42],[cx-16,top+34]],shade(cl,-.08));
+      }
+      poly(g,[[cx-22,hip],[cx+22,hip],[cx+34,GY-42],[cx+4,GY-12],[cx-26,GY-46]],gl);
+      poly(g,[[cx-14,hip+8],[cx+14,hip+8],[cx+18,GY-34],[cx-4,GY-16]],shade(gl,.25));
+      poly(g,[[cx-sh+lean,top],[cx+sh+lean*.4,top+6],[cx+22,hip],[cx-22,hip]],sk);
+      poly(g,[[cx-sh+lean,top],[cx+lean*.2,top-4],[cx,hip-16],[cx-24,hip]],shade(sk,.16));
+      const hx=cx+lean-6,hy=top-18;ngon(g,hx,hy,13,6,sk);
+      if(heavy){poly(g,[[hx-6,hy-8],[hx-20,hy-26],[hx-1,hy-11]],mt);poly(g,[[hx+6,hy-8],[hx+20,hy-26],[hx+10,hy-10]],shade(mt,-.2))}
+      const sx=cx-sh+lean+8,sy=top+8,arm=82;
+      limb(g,[sx,sy],[sx-arm*.55,sy+arm*.45],heavy?12:8,4,sk);
+      limb(g,[cx+sh+lean*.4-6,sy+2],[cx+sh+18,sy+arm*.55],heavy?11:8,4,shade(sk,-.2));
+      ngon(g,sx-arm*.55-14,sy+arm*.45-6,13,6,gl);
+    }
+  }else{/* Blob */
+    const by=GY-10;poly(g,[[cx-110,by],[cx-90,by-70],[cx-40,by-120],[cx+20,by-130],[cx+80,by-90],[cx+110,by-20],[cx+100,by]],sk);
+    poly(g,[[cx-90,by-70],[cx-40,by-120],[cx-10,by-60]],shade(sk,.2));limb(g,[cx-80,by-60],[cx-140,by-110],14,4,shade(sk,-.15));eye(cx-40,by-80,3);eye(cx-24,by-90,2.6);eye(cx-50,by-96,2.2);
+  }
+  g.restore();
+}
+
+/* ================= controls ================= */
+const OPT={type:Object.keys(TYPES),plan:Object.keys(PLANS),size:Object.keys(SIZES),chassis:Object.keys(CHASSIS),rank:Object.keys(RANKS),affix:Object.keys(AFFIXES),faction:Object.keys(FACTIONS)};
+const LAB={type:'Creature type',plan:'Body plan',size:'Size',chassis:'Chassis (its job)',rank:'Rank',affix:'Affix',faction:'Faction'};
+const APP={
+ id:'bb-enemy-gen',version:'Enemy Art Generator, version 3, 29 November 2026',expected:'8b017746',defaultRules:DEFAULT_RULES,
+ migrateRules:r=>/eyes are simple flat glowing/.test(r)?null:r,
+ anchorsEmpty:'None yet. Add two or three approved heroes or enemies; every request sends them so the bestiary matches the cast.',
+ normalize(sp){sp={...clone(EBASE),...(sp||{})};sp.col={...EBASE.col,...(sp.col||{})};
+   ['type','plan','size','chassis','rank','affix','faction'].forEach(k=>{if(!OPT[k].includes(sp[k]))sp[k]=EBASE[k]});delete sp.eyes;delete sp.act;return sp},
+ guideUsable:()=>true,guideSize:()=>[320,320],
+ drawGuide(g,W,H,sp){drawEnemyGuide(g,W,H,sp)},
+ buildPrompt,aspect:()=>'1:1',
+ entryFor:sp=>({hero:sp.key,name:sp.name||sp.key,kind:'enemy',chassis:sp.chassis,rank:sp.rank,affix:sp.affix==='None'?null:sp.affix}),
+ libLine:e=>`${e.rank||''} ${e.chassis||''}`.trim(),
+ previews(img,sp){const m=(PLANS[sp.plan]||PLANS.Biped).icon;[[48,'48 px token'],[32,'32 px']].forEach(([D,l])=>iconCrop(previewFig(l,D,D),img,D,m,'#8f1d14'))},
+ buildControls(){
+  const sel=k=>`<label class="f"><span>${LAB[k]}</span><select data-k="${k}">${OPT[k].map(v=>`<option>${v}</option>`).join('')}</select></label>`;
+  const presetOpts=[1,2,3].map(a=>{const ks=Object.keys(PRESETS).filter(k=>PRESETS[k].act===a);
+    return `<optgroup label="${esc(ACT_LABELS[a])} (${ks.length})">${ks.map(k=>`<option value="${k}">${esc(PRESETS[k].name)} (${k})</option>`).join('')}</optgroup>`}).join('');
+  document.getElementById('form').innerHTML=`
+   <div class="grp"><h3>Enemy</h3>
+    <label class="f wide"><span>Start from</span><select id="preset"><option value="new">A new enemy</option>${presetOpts}</select></label>
+    <label class="f"><span>Art key</span><input type="text" data-k="key" placeholder="goblin"></label>
+    <label class="f"><span>Name</span><input type="text" data-k="name" placeholder="Goblin"></label>
+    <p class="def wide" id="keyDef"></p></div>
+   <div class="grp"><h3>Body <small>drawn in the guide</small></h3>
+    ${sel('type')}${sel('plan')}${sel('size')}
+    <p class="def wide" id="bodyDef"></p></div>
+   <div class="grp"><h3>In the fight <small>final art only</small></h3>
+    ${sel('chassis')}${sel('rank')}<p class="def wide" id="fightDef"></p>
+    ${sel('affix')}${sel('faction')}<p class="def wide" id="facDef"></p></div>
+   <div class="grp"><h3>Attack and signature</h3>
+    <label class="f wide"><span>How it attacks</span><input type="text" data-k="attack" placeholder="a notched scimitar"></label>
+    <label class="f wide"><span>Signature (optional)</span><textarea data-k="sig" rows="2" placeholder="A crown of crow skulls he made himself"></textarea></label>
+    <p class="def wide">The one thing the options don’t cover. The prompt makes it prominent at icon size and lets it win any conflict. Elites and bosses should nearly always have one.</p></div>
+   <div class="grp"><h3>Palette</h3><div class="cols wide">${ECOLS.map(([k,l])=>`<label class="col"><input type="color" data-c="${k}"><span>${l}<i id="cn-${k}"></i></span></label>`).join('')}</div></div>
+   <div class="grp"><h3>Notes</h3><label class="f wide"><span>Who or what it is (optional)</span><textarea data-k="desc" rows="3"></textarea></label></div>`;
+  const form=document.getElementById('form');
+  const onEdit=e=>{const t=e.target;if(t.dataset.k){SP[t.dataset.k]=t.value;
+     if(t.dataset.k==='type'&&e.type==='change')SP.plan=TYPES[t.value].plan;change()}
+    if(t.dataset.c){SP.col[t.dataset.c]=t.value;change()}};
+  form.addEventListener('input',onEdit);form.addEventListener('change',onEdit);
+  document.getElementById('preset').onchange=e=>{const k=e.target.value,p=PRESETS[k];SP=APP.normalize(p?{...clone(p),key:k}:{});change()};
+ },
+ sync(){document.querySelectorAll('#form [data-k]').forEach(el=>{if(document.activeElement!==el)el.value=SP[el.dataset.k]??''});
+   document.querySelectorAll('#form [data-c]').forEach(el=>el.value=SP.col[el.dataset.c]);
+   document.getElementById('preset').value=PRESETS[SP.key]?SP.key:'new'},
+ defs(){const T=TYPES[SP.type],P=PLANS[SP.plan],CH=CHASSIS[SP.chassis];
+   ECOLS.forEach(([k])=>document.getElementById('cn-'+k).textContent=cname(SP.col[k]));
+   document.getElementById('keyDef').innerHTML=KEY_OK(SP.key)?`Saved as <b>${esc(SP.key)}</b>. Use the enemy’s key from <i>enemies.config.json</i> or <i>enemies/manifest.json</i>, so the game finds it.`:'<b>Set an art key</b> (the enemy-table key, like goblin or orcus) before you approve.';
+   document.getElementById('bodyDef').innerHTML=`<span>Anatomy:</span> ${esc(T.t)}. <span>Plan:</span> ${esc(P.t)}. <span>Size:</span> ${esc(SIZES[SP.size])}. <span>Face:</span> featureless, like the heroes.`;
+   document.getElementById('fightDef').innerHTML=`<b>${esc(CH.does)}</b> <span>Silhouette:</span> ${esc(CH.shape)}. <span>Action:</span> ${esc(CH.pose)}. <span>Energy:</span> ${energyOf(SP)} of 3. ${esc(RANKS[SP.rank].replace(/^RANK, \w+: /,''))}`;
+   document.getElementById('facDef').innerHTML=(AFFIXES[SP.affix]?`<span>Affix:</span> ${esc(AFFIXES[SP.affix])}. `:'No affix. ')+(FACTIONS[SP.faction]?`<span>Faction:</span> ${esc(FACTIONS[SP.faction])}.`:'No faction.')},
+ fingerprintText(){let t=JSON.stringify([TYPES,PLANS,SIZES,CHASSIS,RANKS,AFFIXES,FACE_T,FACTIONS,ENERGY_T,EBASE]);
+   for(const k of Object.keys(PRESETS))t+=buildPrompt(APP.normalize({...PRESETS[k],key:k}),{guide:true,anchors:2},DEFAULT_RULES);return t},
+};
+
+if(typeof document!=='undefined'&&document.getElementById('form'))init();
+
+</script>
+</body></html>
