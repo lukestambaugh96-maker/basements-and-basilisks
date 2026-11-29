@@ -600,6 +600,13 @@
   }
 
   function resolveHeroFx(unitOrId) {
+    if (unitOrId && typeof unitOrId === 'object' && unitOrId.minionTag === 'spiritual_weapon') {
+      return {
+        col: '#ffe268',
+        atk: { shape: 'slash', col: '#ffe268', col2: '#ffffff', sfx: 'radiantChime', lunge: 12 },
+        ab:  { shape: 'slash', col: '#ffe268', col2: '#ffffff', sfx: 'radiantChime', label: 'Spiritual Weapon', dur: 0.42 }
+      };
+    }
     const id = typeof unitOrId === 'string' ? unitOrId : (unitOrId && unitOrId.id);
     if (!id) return null;
     if (HERO_FX[id]) return HERO_FX[id];
@@ -704,18 +711,23 @@
         return null;
       }
 
-      const ab = hfx.ab;
+      let ab = hfx.ab;
+      let targetPos = t;
+      if (caster.id === 'cinder' && caster.t2 === 1) {
+        ab = { shape: 'livingFlame', col: '#ff7828', col2: '#fff080', sfx: 'fireBurst', label: 'Living Flame', dur: 0.58, shake: 3 };
+        targetPos = { x: caster.x, y: caster.y };
+      }
       const groundShapes = new Set([
         'vineRing', 'bladeVortex', 'sporeBloom', 'conquestAura', 'rallyHorn',
         'sunbeam', 'fireCone', 'beeCone', 'abyssalWave', 'deathKnell',
-        'monumentShock', 'hellfireCurse', 'duelStar', 'chordWave', 'mirrorSplit'
+        'monumentShock', 'hellfireCurse', 'duelStar', 'chordWave', 'mirrorSplit', 'livingFlame'
       ]);
 
       this.fx.push({
         layer: groundShapes.has(ab.shape) ? 'ground' : 'air',
         shape: ab.shape,
         sx: caster.x, sy: caster.y,
-        tx: t.x, ty: t.y,
+        tx: targetPos.x, ty: targetPos.y,
         col: ab.col, col2: ab.col2,
         big: isCrit,
         t: 0, dur: ab.dur || 0.6,
@@ -724,8 +736,8 @@
 
       // Signature burst particles
       this.burstParticles(
-        groundShapes.has(ab.shape) ? t.x : caster.x,
-        groundShapes.has(ab.shape) ? t.y : caster.y,
+        groundShapes.has(ab.shape) ? targetPos.x : caster.x,
+        groundShapes.has(ab.shape) ? targetPos.y : caster.y,
         ab.col, ab.col2, isCrit ? 16 : 9, isCrit ? 2.4 : 1.7, 0.52, 'diamond'
       );
 
@@ -736,6 +748,37 @@
         SFX.play('nat20', { ability: true, big: true });
       }
       return ab;
+    }
+
+    spawnSecondaryHit(src, tgt, opts = {}) {
+      if (!tgt) return;
+      const hfx = src && src.side === 'H' ? resolveHeroFx(src) : null;
+      const isCrit = !!opts.crit;
+      const col = opts.type === 'radiant' ? '#ffe268' : opts.type === 'magic' ? (hfx ? hfx.col : '#7ce8ff') : (hfx ? hfx.col : '#ff9a68');
+      const col2 = '#ffffff';
+      if (opts.ability && src && src !== tgt) {
+        // Staggered multi-ray / multi-missile / multi-hit ability instance
+        const shape = (hfx && hfx.atk && ['fireOrb', 'orb', 'arrow', 'yumiArrow', 'twinBolt', 'dagger', 'chaosBolt', 'soundBolt'].includes(hfx.atk.shape))
+          ? hfx.atk.shape
+          : (opts.type === 'radiant' ? 'sunRay' : 'orb');
+        this.fx.push({
+          layer: 'air', shape,
+          sx: src.x, sy: src.y, tx: tgt.x, ty: tgt.y,
+          col, col2, big: isCrit, t: 0, dur: 0.22, seed: Math.random() * 100
+        });
+        this.burstParticles(tgt.x, tgt.y, col, col2, isCrit ? 8 : 5, 1.4, 0.3, 'diamond');
+        SFX.play((hfx && hfx.atk && hfx.atk.sfx) || 'arcaneSpark', { big: isCrit, gainScale: 0.55 });
+      } else {
+        // Distinct secondary proc / Smite / Sneak Attack / Splash / Mark burst
+        this.fx.push({
+          layer: 'air', shape: 'procFlash',
+          sx: tgt.x, sy: tgt.y, tx: tgt.x, ty: tgt.y,
+          col, col2, big: isCrit, t: 0, dur: 0.34, seed: Math.random() * 100
+        });
+        this.burstParticles(tgt.x, tgt.y, col, col2, isCrit ? 9 : 6, 1.5, 0.32, 'diamond');
+        if (opts.type === 'radiant') SFX.play('radiantChime', { gainScale: 0.45 });
+        else SFX.play('arcaneSpark', { gainScale: 0.38 });
+      }
     }
 
     spawnFizzle(caster) {
@@ -1740,6 +1783,19 @@
         poly(ctx, ngon(a.cx, a.cy, r, 6, p * 2), 'rgba(227,93,68,0.24)', fx.col, 3);
         break;
       }
+      case 'livingFlame': {
+        const r = T * (0.28 + easeOutCubic(p) * 0.85);
+        ctx.globalAlpha = fadeOut;
+        poly(ctx, starPts(a.cx, a.cy, r, r * 0.55, 8, p * 2.2), 'rgba(255,112,32,0.28)', fx.col, 3);
+        poly(ctx, ngon(a.cx, a.cy, r * 0.65, 6, -p * 3), 'rgba(255,232,110,0.22)', fx.col2, 2);
+        break;
+      }
+      case 'procFlash': {
+        const r = T * (0.18 + easeOutCubic(p) * 0.44);
+        ctx.globalAlpha = fadeOut;
+        poly(ctx, starPts(b.cx, b.cy, r, r * 0.35, 4, Math.PI / 4 + p * 0.8), fx.col + '55', fx.col2, 2.2);
+        break;
+      }
     }
   }
 
@@ -1956,6 +2012,39 @@
       ctx.save();
       ctx.globalAlpha = 0.85;
       poly(ctx, starPts(cx, cy, r + 7, r + 3, 6, t * 2), 'rgba(255,224,102,0.16)', '#ffe066', 2.4);
+      ctx.restore();
+    }
+
+    // 6b. Cinder Living Flame stacks — escalating fiery aura + orbiting embers
+    if (u.flameStacks > 0) {
+      ctx.save();
+      const cnt = Math.min(6, u.flameStacks);
+      ctx.globalAlpha = 0.72 + Math.sin(t * 7) * 0.14;
+      poly(ctx, starPts(cx, cy, r + 5 + Math.min(4, cnt), r + 1.5, 8, t * 1.8), 'rgba(255,112,32,0.16)', '#ff8c32', 2);
+      for (let i = 0; i < cnt; i++) {
+        const ang = t * 3.4 + (i * Math.PI * 2) / cnt;
+        const ox = cx + Math.cos(ang) * (r + 7);
+        const oy = cy + Math.sin(ang) * (r + 7);
+        poly(ctx, ngon(ox, oy, 3.2, 4, ang), '#ffe266', '#ff6420', 1);
+      }
+      ctx.restore();
+    }
+
+    // 6c. Spiritual Weapon floating radiant aura & Mirror Double holographic ring
+    if (u.minionTag === 'spiritual_weapon') {
+      ctx.save();
+      ctx.globalAlpha = 0.7 + Math.sin(t * 5) * 0.15;
+      poly(ctx, starPts(cx, cy, r + 6, r + 2, 6, t * 1.4), 'rgba(255,226,104,0.16)', '#ffe268', 2);
+      ctx.restore();
+    } else if (u.isDouble) {
+      ctx.save();
+      ctx.globalAlpha = 0.65 + Math.sin(t * 6) * 0.18;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#7ce8ff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 

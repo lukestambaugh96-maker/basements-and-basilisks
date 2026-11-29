@@ -53,6 +53,10 @@ function buildPortraits() {
       wanted.push({ group: 'npc', key, abs: path.join(npcDir, fname), maxDim: 512 });
     }
   }
+  const titleArt = path.join(root, 'assets', 'scenes', 'title.png');
+  if (fs.existsSync(titleArt)) {
+    wanted.push({ group: 'npc', key: 'title', abs: titleArt, maxDim: 1280 });
+  }
 
   const out = {};
   const enemyOut = {};

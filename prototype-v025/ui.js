@@ -99,6 +99,7 @@
   function heroImgKey(id, u) {
     if (u && u.side === 'H') {
       if (u.minionTag === 'homunculus' && IMG_CACHE.flesh_homunculus) return 'flesh_homunculus';
+      if (u.minionTag === 'spiritual_weapon' && IMG_CACHE.spiritual_weapon) return 'spiritual_weapon';
       if (id === 'kaska' && u.form && IMG_CACHE.kaska_form) return 'kaska_form';
       if (id === 'morel' && u.form && IMG_CACHE.morel_form) return 'morel_form';
       if (id === 'thia' && u.form && IMG_CACHE.thia_form) return 'thia_form';
@@ -179,6 +180,11 @@
     visFx: [], // legacy fallback
     combatFx: (typeof window !== 'undefined' && window.BB_CombatFX) ? new window.BB_CombatFX() : null,
     floaters: [],
+    delayedEvs: [],
+    shopTab: 'inn',
+    showInspector: false,
+    showLog: false,
+    boardCache: null,
     evCursor: 0,
     fxCursor: 0,
     toastTimer: 0,
@@ -309,9 +315,9 @@
         setTimeout(() => {
           wipeEl.classList.remove('wipe-out');
           S.wiping = false;
-        }, 250);
-      }, 95);
-    }, 240);
+        }, 370);
+      }, 880);
+    }, 360);
   }
 
   // ---------------- Dismissible Event Pop-Up Queue ----------------
@@ -465,6 +471,7 @@
     S.visFx = [];
     if (S.combatFx) S.combatFx.reset();
     S.floaters = [];
+    S.delayedEvs = [];
     S.evCursor = 0;
     S.fxCursor = 0;
     S.paused = false;
@@ -590,9 +597,17 @@
     const acTip = tipAttr(`Armor Class: ${st.ac} (${resistPct(st.ac)}%)`, `Reduces incoming physical damage by ${resistPct(st.ac)}% using AC / (AC + ${RESIST_K}). Radiant damage ignores AC.`);
     const srTip = tipAttr(`Spell Resistance: ${st.sr} (${resistPct(st.sr)}%)`, `Reduces incoming magic damage and enemy control durations by ${resistPct(st.sr)}% using SR / (SR + ${RESIST_K}). Radiant damage ignores SR.`);
     const atkName = (def.atk && def.atk.name) || 'Basic Attack';
-    const atkTip = tipAttr(`${atkName} (${st.type})`, `Deals ${st.atkDice}${st.flat ? fmtMod(st.flat) : ''} ${st.type} damage every ${st.iv.toFixed(2)}s. Gains +1 weapon die per tier.`);
+    const isCinderFlame = id === 'cinder' && rec.tier >= 2 && rec.t2 === 1;
+    const dispAtkDice = isCinderFlame ? `${rec.tier}d6` : st.atkDice;
+    const dispAtkFlat = isCinderFlame ? mod(st.stats.CHA) : st.flat;
+    const atkTip = tipAttr(`${atkName} (${st.type})`, `Deals ${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''} ${st.type} damage every ${st.iv.toFixed(2)}s.${isCinderFlame ? ' Upgraded by Living Flame (1d6/tier + CHA).' : ' Gains +1 weapon die per tier.'}`);
     const chgTip = tipAttr(`Ability Charge: ${st.maxCharge}`, `Starts fight with ${st.sc} charge (${def.job === 'hit' ? 'gains charge when hit' : def.job === 'attack' ? 'gains charge on basic attacks' : 'gains charge over time, faster with INT'}). Casts roll d20 + ${def.key} mod.`);
     const rngTip = tipAttr(`Attack Range: ${st.range}`, `Can target enemies up to ${st.range} square${st.range > 1 ? 's' : ''} away${st.range > 1 ? ' (requires line of sight)' : ' (melee)'}.`);
+    const SUMMON_HEROES = { toot: 'Coin Soldiers', father_gorr: 'Spiritual Weapon', tova: 'Falcon', bellin: 'Flesh Homunculus', saint: 'Mirror Double', morel: 'Mushroom Pods' };
+    const summonTag = SUMMON_HEROES[id]
+      ? `<span class="job-tag" style="background:rgba(82,190,235,0.22);color:#9ee6ff;border:1px solid rgba(110,210,250,0.45);" ${tipAttr('Summoner', `${def.name} summons ${SUMMON_HEROES[id]} onto the battlefield.`)}>✦ Summon</span>` : '';
+    const dispAbName = isCinderFlame ? 'Living Flame' : (card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability');
+    const dispAbText = isCinderFlame ? 'Ignite 1 / 1 / 2 Flame stacks (+20% attack speed each and extra Fire Bolts per attack). Spends 4 Sorcery Points to double stacks.' : (card.ability || '');
 
     return `
       <div class="hc-stage">
@@ -607,6 +622,7 @@
           <div class="hc-meta">
             <span class="cls-tag" style="background:${clsColor}">${esc(def.cls)}</span>
             <span class="job-tag">${esc(def.cfg.benchJob || '')}</span>
+            ${summonTag}
             <span ${rngTip}>Range ${st.range}</span>${evaChip}
           </div>
         </div>
@@ -614,13 +630,27 @@
           <div class="stat-cell" ${hpTip}><b>${st.hp}</b><span>HP</span></div>
           <div class="stat-cell" ${acTip}><b>${st.ac}</b><span>AC (${resistPct(st.ac)}%)</span></div>
           <div class="stat-cell" ${srTip}><b>${st.sr}</b><span>SR (${resistPct(st.sr)}%)</span></div>
-          <div class="stat-cell" ${atkTip}><b>${st.atkDice}${st.flat ? fmtMod(st.flat) : ''}</b><span>${st.iv.toFixed(2)}s</span></div>
+          <div class="stat-cell" ${atkTip}><b>${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}</b><span>${st.iv.toFixed(2)}s</span></div>
         </div>
         <div class="hc-scores">${scoresHtml}</div>
-        <div class="hc-box"><b ${chgTip}>${esc(card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability')} (${st.maxCharge} chg):</b> ${annotateKw(card.ability || '')}</div>
+        <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${annotateKw(dispAbText)}</div>
         ${card.feature ? `<div class="hc-feat">${annotateKw(card.feature)}</div>` : ''}
         ${pathInfo ? `<div class="row">${pathInfo}</div>` : ''}
         ${mcBox}
+      </div>
+    `;
+  }
+
+  function goldVaultHTML(run, compact = false) {
+    const interest = Math.floor(Math.min(run.gold, ECON.interestCap) / ECON.interestPer);
+    const goldTip = tipAttr(`Gold & Interest (+${interest}g)`, `After winning a fight, earn +1g interest for every ${ECON.interestPer}g you hold (counts up to ${ECON.interestCap}g for max +${ECON.interestCap / ECON.interestPer}g).`);
+    return `
+      <div class="gold-vault${compact ? ' compact' : ''}" ${goldTip}>
+        <span class="gold-coin-emblem">G</span>
+        <div>
+          <div class="gold-vault-val">${run.gold}g</div>
+          <div class="gold-vault-int">+${interest}g int</div>
+        </div>
       </div>
     `;
   }
@@ -630,14 +660,16 @@
     if (tipEl) tipEl.hidden = true;
     const app = $('#app');
     app.innerHTML = '';
+    const isArena = S.screen === 'deploy' || S.screen === 'fight';
+    app.classList.toggle('arena-mode', isArena || S.screen === 'title');
 
     if (S.screen === 'title') { renderTitle(app); return; }
 
-    app.appendChild(renderTopbar());
+    if (!isArena) app.appendChild(renderTopbar());
 
     if (S.screen === 'starter') renderStarter(app);
     else if (S.screen === 'shop') renderShop(app);
-    else if (S.screen === 'deploy' || S.screen === 'fight') renderBattleScreen(app);
+    else if (isArena) renderBattleScreen(app);
     else if (S.screen === 'choice') renderChoiceScreen(app);
     else if (S.screen === 'campfire') renderCampfireScreen(app);
     else if (S.screen === 'victory' || S.screen === 'defeat') renderEndScreen(app);
@@ -646,21 +678,21 @@
   }
 
   function renderTitle(app) {
-    const wrap = el('div', 'title-screen');
-    const paradeIds = Object.keys(HEROES);
+    const wrap = el('div', 'title-hero-stage');
+    const titleSrc = npcArtSrc('title');
     wrap.innerHTML = `
-      <div class="title-sub">Version 0.25 · Act 1 Playable Prototype · Lost Mine of Phandelver</div>
-      <h1 class="title-h1">Basements <span class="amp">&amp;</span> Basilisks</h1>
-      <p class="title-summary">
-        Draft from 22 reworked D&amp;D heroes, build around 31 three-tier stat items, counter-position South-vs-North on 8&times;8 procedural Phandelver battlefields, and clear Nezznar the Black Spider.
-      </p>
-      <div class="parade">
-        ${paradeIds.map(id => `<div class="parade-chip" title="${esc(HEROES[id].name)} (${esc(HEROES[id].cls)})"><img src="${portraitSrc(id)}" alt="${esc(HEROES[id].name)}" /></div>`).join('')}
+      ${titleSrc ? `<img class="title-hero-bg" src="${titleSrc}" alt="Basements & Basilisks" />` : ''}
+      <div class="title-hero-scrim"></div>
+      <div class="title-hero-top">
+        <div class="title-sub">Version 0.25 · Act 1: Lost Mine of Phandelver</div>
+        <h1 class="title-h1">Basements <span class="amp">&amp;</span> Basilisks</h1>
       </div>
-      <div class="title-actions">
-        <button class="btn primary lg" id="btnNewRun">Start New Act 1 Run</button>
-        <input class="seed-input" id="seedInput" placeholder="Seed (optional)" value="" />
-        <button class="btn lg" id="btnRules">v0.25 Rules</button>
+      <div class="title-hero-bottom">
+        <div class="title-actions-dock">
+          <button class="btn primary lg" id="btnNewRun">⚔ Start New Act 1 Run</button>
+          <input class="seed-input" id="seedInput" placeholder="Seed (optional)" value="" />
+          <button class="btn lg" id="btnRules">v0.25 Rules</button>
+        </div>
       </div>
     `;
     app.appendChild(wrap);
@@ -673,22 +705,19 @@
     const bar = el('header', 'topbar');
     const fightNum = Math.min(6, run.fight + 1);
     const enc = encOf(run);
-    const interest = Math.floor(Math.min(run.gold, ECON.interestCap) / ECON.interestPer);
     const piggyCls = run.piggy.broken ? 'pill broken' : 'pill piggy';
-    const piggyTxt = run.piggy.broken ? 'Piggy Broken' : `Piggy: ${run.piggy.amt}g (Free Loss)`;
-    const goldTip = tipAttr(`Gold & Interest (+${interest}g)`, `After winning a fight, earn +1g interest for every ${ECON.interestPer}g you hold (counts up to ${ECON.interestCap}g for max +${ECON.interestCap / ECON.interestPer}g).`);
+    const piggyTxt = run.piggy.broken ? 'Piggy Broken' : `Piggy: ${run.piggy.amt}g`;
     const piggyTip = tipAttr('Piggy Bank (Safety Net)', run.piggy.broken ? 'Already broken! Your next defeat ends the run (can be mended at the Campfire).' : `Grows by +${ECON.piggyPerWin}g each win. On your first defeat, it breaks, pays out ${run.piggy.amt}g, and lets you shop and retry the fight.`);
 
     bar.innerHTML = `
       <div class="top-brand">
         <h2>Basements &amp; Basilisks</h2>
-        <span class="ver">v0.25 · Seed #${S.seed}</span>
+        <span class="ver">v0.25 · Fight ${fightNum}/6 · Seed #${S.seed}</span>
       </div>
       <div class="top-pills">
-        <span class="pill">Fight ${fightNum}/6: ${esc(enc ? enc.name : 'Complete')}</span>
-        <span class="pill gold" ${goldTip}>Gold: ${run.gold}g (+${interest}g int)</span>
+        ${goldVaultHTML(run, false)}
         <span class="${piggyCls}" ${piggyTip}>${piggyTxt}</span>
-        ${run.bargainElite ? '<span class="pill elite">Bargain: +1 Elite (2x Gold)</span>' : ''}
+        ${run.bargainElite ? '<span class="pill elite">+1 Elite (2x Gold)</span>' : ''}
         <button class="btn sm" id="btnTopRules">Rules</button>
         <button class="btn sm" id="btnTopRestart">New Run</button>
       </div>
@@ -718,19 +747,19 @@
   function renderShop(app) {
     const run = S.run;
     const enc = encOf(run);
-    const scout = el('div', 'scout-box');
+    const scout = el('div', 'shop-scout-bar');
     const enemyCounts = {};
     for (const e of enc.enemies) enemyCounts[e.id] = (enemyCounts[e.id] || 0) + 1;
     const terrTypes = [...new Set((enc.terrain || []).map(t => t[0]))];
     scout.innerHTML = `
       <div>
         <div class="small" style="color:var(--brass-hi);font-weight:700;text-transform:uppercase;letter-spacing:.08em;">
-          Upcoming Encounter — Fight ${run.fight + 1}/6${run.fight === 5 ? ' (ACT 1 BOSS)' : ''}${enc.biome ? ` · ${esc(enc.biome)}` : ''}
+          Next Encounter · Fight ${run.fight + 1}/6${run.fight === 5 ? ' (ACT 1 BOSS)' : ''}${enc.biome ? ` · ${esc(enc.biome)}` : ''}
         </div>
-        <div class="serif" style="font-size:19px;color:#fff2d6;">${esc(enc.name)}</div>
+        <div class="serif" style="font-size:18px;color:#fff2d6;">${esc(enc.name)}</div>
         <div class="scout-enemies">
           ${Object.entries(enemyCounts).map(([eid, c]) => `<span class="enemy-pill ${ENEMIES[eid].rank === 'Boss' ? 'boss' : ''}" ${tipAttr(`${ENEMIES[eid].name} (${ENEMIES[eid].rank})`, ENEMY_NOTES[eid] || '')}>${c > 1 ? c + 'x ' : ''}${esc(ENEMIES[eid].name)}</span>`).join('')}
-          ${terrTypes.map(t => { const ti = TERRAIN_INFO[t]; return `<span class="pill" style="font-size:11.5px;padding:2px 7px;" ${ti ? tipAttr(ti.name, ti.desc) : ''}>Terrain: ${esc(ti ? ti.name : t)}</span>`; }).join('')}
+          ${terrTypes.map(t => { const ti = TERRAIN_INFO[t]; return `<span class="pill" style="font-size:11.5px;padding:2px 7px;" ${ti ? tipAttr(ti.name, ti.desc) : ''}>${esc(ti ? ti.name : t)}</span>`; }).join('')}
         </div>
       </div>
       <div class="row">
@@ -752,129 +781,133 @@
     ];
     const inn = INNKEEPERS[(S.seed + run.fight * 13) % INNKEEPERS.length];
     const shop = SHOPKEEPERS[(S.seed + run.fight * 17) % SHOPKEEPERS.length];
-    const innSrc = npcArtSrc(inn.key);
-    const shopSrc = npcArtSrc(shop.key);
+    const activeTab = S.shopTab === 'shop' ? 'shop' : 'inn';
+    const vendor = activeTab === 'inn' ? inn : shop;
+    const bgSrc = npcArtSrc(vendor.key);
 
-    // Left column: Shop offers
-    const left = el('div', 'vellum-panel');
+    // Left column: Tabbed Shopkeeper Backdrop Stage
+    const left = el('div', 'vendor-stage');
     left.innerHTML = `
-      <div class="vendor-strip">
-        <div class="vendor-id">
-          ${innSrc ? `<img class="vendor-thumb" src="${innSrc}" alt="${esc(inn.name)}" />` : ''}
-          <div>
-            <div class="sec-label" style="margin-bottom:2px;">Tavern Recruits · ${esc(inn.place)}</div>
-            <div class="vendor-name">${esc(inn.name)}</div>
-            <div class="vendor-quip">&ldquo;${esc(inn.quip)}&rdquo;</div>
+      ${bgSrc ? `<img class="vendor-bg-img" src="${bgSrc}" alt="${esc(vendor.name)}" />` : ''}
+      <div class="vendor-bg-scrim"></div>
+      <div class="vendor-stage-inner">
+        <div class="shop-tabs-bar">
+          <div class="shop-tabs">
+            <button class="shop-tab-btn ${activeTab === 'inn' ? 'active' : ''}" id="tabInn">🍺 The Inn · Heroes</button>
+            <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew</button>
           </div>
+          <button class="btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>🎲 Reroll (${run.rerollCost}g)</button>
         </div>
-        <div class="row">
-          <button class="btn vellum-btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>Reroll Shop (${run.rerollCost}g)</button>
+        <div class="vendor-header-line">
+          <div class="vendor-title">${esc(vendor.place)} <span class="small" style="color:var(--brass-hi);font-family:inherit;font-weight:700;">· ${esc(vendor.name)}</span></div>
+          <div class="vendor-quote">&ldquo;${esc(vendor.quip)}&rdquo;</div>
         </div>
-      </div>
-      <div class="offer-row" id="heroOffers"></div>
-      <div class="vendor-strip mt-12">
-        <div class="vendor-id">
-          ${shopSrc ? `<img class="vendor-thumb" src="${shopSrc}" alt="${esc(shop.name)}" />` : ''}
-          <div>
-            <div class="sec-label" style="margin-bottom:2px;">Quartermaster Wares · ${esc(shop.place)}</div>
-            <div class="vendor-name">${esc(shop.name)}</div>
-            <div class="vendor-quip">&ldquo;${esc(shop.quip)}&rdquo;</div>
+        ${activeTab === 'inn' ? '<div class="offer-row" id="heroOffers"></div>' : `
+          <div class="offer-row" id="itemOffers"></div>
+          <div class="homebrew-shelf">
+            <div>
+              <div class="hb-title">✦ Homebrew &amp; House Rules</div>
+              <div class="hb-desc">Class relics, tavern brews, and table house rules are locked for Act 1 prototype — this shelf will host Homebrew wares in the next build.</div>
+            </div>
+            <span class="pill" style="font-size:11.5px;color:#c9b48a;">Coming Soon</span>
           </div>
-        </div>
-        <span class="small muted" style="white-space:nowrap;">Uncommon 8g · Rare 15g · Epic 24g</span>
+        `}
       </div>
-      <div class="offer-row" id="itemOffers"></div>
     `;
+    $('#tabInn', left).onclick = () => { S.shopTab = 'inn'; render(); };
+    $('#tabShop', left).onclick = () => { S.shopTab = 'shop'; render(); };
     $('#btnReroll', left).onclick = () => {
       if (reroll(run)) render();
       else toast('Not enough gold to reroll.');
     };
 
-    const hRow = $('#heroOffers', left);
-    for (const o of run.offers.heroes) {
-      const def = HEROES[o.id];
-      const price = offerPrice(run, o);
-      const owned = run.roster.find(r => r.id === o.id);
-      const isRankUp = owned && owned.tier < 2;
-      const offerTier = isRankUp ? Math.min(4, owned.tier + 1) : 1;
-      const canBuy = !o.sold && run.gold >= price && canBuyHero(run, o.id);
-      const c = el('div', heroCardClass(offerTier, `${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
-      c.innerHTML = `
-        ${heroCardHTML(o.id, { compact: true, displayTier: offerTier, rankUp: isRankUp })}
-        <div class="hc-actions">
-          <div class="row between">
-            <button class="btn vellum-btn sm" data-inspect>Inspect</button>
-            <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" data-buy ${canBuy ? '' : 'disabled'}>
-              ${o.sold ? 'Sold' : `Buy ${price}g`}${o.sale && !o.sold ? ' <span class="sale-badge">-25%</span>' : ''}
-            </button>
+    if (activeTab === 'inn') {
+      const hRow = $('#heroOffers', left);
+      for (const o of run.offers.heroes) {
+        const def = HEROES[o.id];
+        const price = offerPrice(run, o);
+        const owned = run.roster.find(r => r.id === o.id);
+        const isRankUp = owned && owned.tier < 2;
+        const offerTier = isRankUp ? Math.min(4, owned.tier + 1) : 1;
+        const canBuy = !o.sold && run.gold >= price && canBuyHero(run, o.id);
+        const c = el('div', heroCardClass(offerTier, `${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
+        c.innerHTML = `
+          ${heroCardHTML(o.id, { compact: true, displayTier: offerTier, rankUp: isRankUp })}
+          <div class="hc-actions">
+            <div class="row between">
+              <button class="btn vellum-btn sm" data-inspect>Inspect</button>
+              <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" data-buy ${canBuy ? '' : 'disabled'}>
+                ${o.sold ? 'Sold' : `Buy ${price}g`}${o.sale && !o.sold ? ' <span class="sale-badge">-25%</span>' : ''}
+              </button>
+            </div>
           </div>
-        </div>
-      `;
-      $('[data-inspect]', c).onclick = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
-      $('[data-buy]', c).onclick = () => {
-        const res = buyOffer(run, o);
-        if (!res.ok) return toast(res.why);
-        if (res.rankUp) {
-          openPathPicker(res.rankUp, () => render());
-        } else {
+        `;
+        $('[data-inspect]', c).onclick = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
+        $('[data-buy]', c).onclick = () => {
+          const res = buyOffer(run, o);
+          if (!res.ok) return toast(res.why);
+          if (res.rankUp) {
+            openPathPicker(res.rankUp, () => render());
+          } else {
+            render();
+            showEventPopup({
+              img: portraitSrc(o.id),
+              eyebrow: 'Tavern Recruit',
+              title: `${def.name} Joined Your Party!`,
+              body: `${def.name} (${def.cls}) is ready on your roster.`,
+              tone: 'emerald',
+              cta: 'Awesome',
+            });
+          }
+        };
+        hRow.appendChild(c);
+      }
+    } else {
+      const iRow = $('#itemOffers', left);
+      for (const o of run.offers.items) {
+        const it = ITEMS[o.id];
+        const price = offerPrice(run, o);
+        const canBuy = !o.sold && run.gold >= price;
+        const c = el('div', `item-card${o.sold ? ' sold' : ''}`);
+        c.innerHTML = `
+          <div>
+            <div class="row between">
+              <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar)}</span>
+              ${o.sale && !o.sold ? '<span class="sale-badge">SALE -25%</span>' : ''}
+            </div>
+            <div class="item-head">
+              <div class="item-ico-box rar-${esc(it.rar)}">${itemIconSVG(it.id, it.rar, 32)}</div>
+              <div class="serif" style="font-size:15px;font-weight:700;line-height:1.2;">${esc(it.name)}</div>
+            </div>
+            <div class="small muted mt-8">${annotateKw(it.text)}</div>
+          </div>
+          <button class="btn primary sm mt-8" data-buy ${canBuy ? '' : 'disabled'}>${o.sold ? 'Sold' : `Buy ${price}g`}</button>
+        `;
+        $('[data-buy]', c).onclick = () => {
+          const res = buyOffer(run, o);
+          if (!res.ok) return toast(res.why);
+          S.selectedStashIdx = run.stash.length - 1;
           render();
+          const tone = it.rar === 'Epic' ? 'purple' : it.rar === 'Rare' ? 'cobalt' : 'emerald';
           showEventPopup({
-            img: portraitSrc(o.id),
-            eyebrow: 'Tavern Recruit',
-            title: `${def.name} Joined Your Party!`,
-            body: `${def.name} (${def.cls}) is ready on your roster.`,
-            tone: 'emerald',
-            cta: 'Awesome',
+            svg: itemIconSVG(it.id, it.rar, 52),
+            eyebrow: `${it.rar} Item Acquired`,
+            title: it.name,
+            html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash — click a hero on the right to equip!</span>`,
+            tone,
+            cta: 'Got It',
           });
-        }
-      };
-      hRow.appendChild(c);
+        };
+        iRow.appendChild(c);
+      }
     }
 
-    const iRow = $('#itemOffers', left);
-    for (const o of run.offers.items) {
-      const it = ITEMS[o.id];
-      const price = offerPrice(run, o);
-      const canBuy = !o.sold && run.gold >= price;
-      const c = el('div', `item-card${o.sold ? ' sold' : ''}`);
-      c.innerHTML = `
-        <div>
-          <div class="row between">
-            <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar)}</span>
-            ${o.sale && !o.sold ? '<span class="sale-badge">SALE -25%</span>' : ''}
-          </div>
-          <div class="item-head">
-            <div class="item-ico-box rar-${esc(it.rar)}">${itemIconSVG(it.id, it.rar, 32)}</div>
-            <div class="serif" style="font-size:15px;font-weight:700;line-height:1.2;">${esc(it.name)}</div>
-          </div>
-          <div class="small muted mt-8">${annotateKw(it.text)}</div>
-        </div>
-        <button class="btn primary sm mt-8" data-buy ${canBuy ? '' : 'disabled'}>${o.sold ? 'Sold' : `Buy ${price}g`}</button>
-      `;
-      $('[data-buy]', c).onclick = () => {
-        const res = buyOffer(run, o);
-        if (!res.ok) return toast(res.why);
-        S.selectedStashIdx = run.stash.length - 1;
-        render();
-        const tone = it.rar === 'Epic' ? 'purple' : it.rar === 'Rare' ? 'cobalt' : 'emerald';
-        showEventPopup({
-          svg: itemIconSVG(it.id, it.rar, 52),
-          eyebrow: `${it.rar} Item Acquired`,
-          title: it.name,
-          html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash — click a hero on the right to equip!</span>`,
-          tone,
-          cta: 'Got It',
-        });
-      };
-      iRow.appendChild(c);
-    }
-
-    // Right column: Stash & Party
-    const right = el('div', 'vellum-panel');
+    // Right column: Unified Dark Stash & Party Panel
+    const right = el('div', 'party-panel');
     right.innerHTML = `
       <div class="sec-head">
         <span class="sec-label">Item Stash (${run.stash.length})</span>
-        <span class="small muted">${S.selectedStashIdx >= 0 ? 'Click a hero below to equip!' : 'Click item to equip'}</span>
+        <span class="small" style="color:${S.selectedStashIdx >= 0 ? '#6df09b' : '#b2a38a'};">${S.selectedStashIdx >= 0 ? 'Click a hero below to equip!' : 'Click item to equip'}</span>
       </div>
       <div class="stash-list" id="stashList"></div>
       <div class="sec-head mt-12">
@@ -885,14 +918,14 @@
 
     const stashList = $('#stashList', right);
     if (!run.stash.length) {
-      stashList.innerHTML = '<span class="small muted">No items in stash. Buy wares on the left.</span>';
+      stashList.innerHTML = '<span class="small" style="color:#8f806b;">No items in stash. Switch to The Shop tab to browse wares.</span>';
     } else {
       run.stash.forEach((ir, idx) => {
         const it = ITEMS[ir.id];
         const chip = el('div', `stash-chip${S.selectedStashIdx === idx ? ' selected' : ''}`);
         chip.setAttribute('data-tip-title', `${it.name} (${it.rar})`);
         chip.setAttribute('data-tip-body', `${it.text} Click to select, then click a hero to equip.`);
-        chip.innerHTML = `<span class="item-ico-inline">${itemIconSVG(it.id, it.rar, 18)}</span> <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar[0])}</span> <span>${esc(it.name)}</span> <button class="btn sm vellum-btn" style="padding:1px 5px;" data-sell ${tipAttr('Sell Item', `Sell for +${Math.max(1, Math.floor((ir.paid || it.price) * ECON.sellBack))}g (66% refund).`)}>&times;</button>`;
+        chip.innerHTML = `<span class="item-ico-inline">${itemIconSVG(it.id, it.rar, 18)}</span> <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar[0])}</span> <span>${esc(it.name)}</span> <button class="btn sm" style="padding:1px 5px;" data-sell ${tipAttr('Sell Item', `Sell for +${Math.max(1, Math.floor((ir.paid || it.price) * ECON.sellBack))}g (66% refund).`)}>&times;</button>`;
         chip.onclick = e => {
           if (e.target.closest('[data-sell]')) return;
           S.selectedStashIdx = S.selectedStashIdx === idx ? -1 : idx;
@@ -920,18 +953,18 @@
             <span class="tier-pip">T${rec.tier}</span>
           </div>
           <div class="hc-title">
-            <div class="hc-name" style="font-size:14.5px;">${esc(def.name)}</div>
+            <div class="hc-name" style="font-size:14.5px;color:#f6ebd4;">${esc(def.name)}</div>
             <div class="small muted">${rec.pos ? `Board (${rec.pos.x + 1},${rec.pos.y + 1})` : 'Bench'} · ${st.hp} HP · AC ${st.ac} · SR ${st.sr}</div>
             ${pathObj ? `<div class="hc-path-tag" ${tipAttr(`Path: ${pathObj.name}`, pathObj.text)}>${esc(pathObj.name)}</div>` : ''}
-            ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(44,98,156,0.14);color:#1d4e85;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
+            ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(68,140,220,0.22);color:#98ccf8;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
           </div>
         </div>
         <div class="item-slots" id="slots_${rec.uid}"></div>
         <div class="row between">
-          <button class="btn vellum-btn sm" data-insp>Card</button>
+          <button class="btn sm" data-insp>Card</button>
           <div class="row" style="gap:4px;">
-            <button class="btn vellum-btn sm" data-move>${rec.pos ? 'Bench' : 'Board'}</button>
-            <button class="btn vellum-btn sm" data-sell ${tipAttr('Sell Hero', `Sell ${def.name} for +${Math.max(1, Math.floor((rec.spent || heroCost(rec.tier)) * ECON.sellBack))}g (equipped items return to stash).`)}>Sell</button>
+            <button class="btn sm" data-move>${rec.pos ? 'Bench' : 'Board'}</button>
+            <button class="btn sm" data-sell ${tipAttr('Sell Hero', `Sell ${def.name} for +${Math.max(1, Math.floor((rec.spent || heroCost(rec.tier)) * ECON.sellBack))}g (equipped items return to stash).`)}>Sell</button>
           </div>
         </div>
       `;
@@ -976,81 +1009,98 @@
   // ---------------- Deployment & Live Battle Screen ----------------
   function renderBattleScreen(app) {
     const isFight = S.screen === 'fight';
-    const enc = (isFight && S.fight) ? S.fight.enc : encOf(S.run);
-    const layout = el('div', 'battle-layout');
+    const run = S.run;
+    const enc = (isFight && S.fight) ? S.fight.enc : encOf(run);
+    const fightNum = Math.min(6, run.fight + 1);
 
-    const left = el('div', 'canvas-shell');
-    const bar = el('div', 'battle-bar');
+    const stage = el('div', 'arena-stage');
+
+    // Maximal full-height combat board canvas
+    const wrap = el('div', 'arena-canvas-wrap');
+    const canvas = el('canvas');
+    canvas.id = 'battleCanvas';
+    canvas.width = SOUTH_NORTH ? 960 : 1040;
+    canvas.height = SOUTH_NORTH ? 960 : 680;
+    wrap.appendChild(canvas);
+    stage.appendChild(wrap);
+
+    // Top-Left Floating HUD: Encounter + Clock + Prominent Gold Vault
+    const hudTL = el('div', 'hud-float hud-top-left');
+    hudTL.innerHTML = `
+      ${goldVaultHTML(run, true)}
+      <div>
+        <div class="hud-enc-title">${esc(enc.name)}</div>
+        <div class="hud-enc-sub">
+          <span>Fight ${fightNum}/6${run.fight === 5 ? ' · BOSS' : ''}</span>
+          ${isFight ? `<span>·</span><span id="fightClock" class="hud-clock">${S.fight ? S.fight.t.toFixed(1) : '0.0'}s</span>` : '<span>· Deploy Phase</span>'}
+        </div>
+      </div>
+    `;
+    stage.appendChild(hudTL);
+
+    // Top-Right Floating HUD: Action / Speed Controls + Drawers
+    const hudTR = el('div', 'hud-float hud-top-right');
     if (!isFight) {
-      bar.innerHTML = `
-        <div>
-          <div class="serif" style="font-size:18px;color:#f7ebd2;">Deploy Party — ${esc(enc.name)}</div>
-          <div class="small" style="color:var(--ink-muted);">Click or drag heroes across ${SOUTH_NORTH ? 'your South deployment zone (rows 6–8)' : 'columns 1–4'}. Click any enemy to scout its stats.</div>
-        </div>
-        <div class="row">
-          <button class="btn" id="btnBackShop">&larr; Back to Shop</button>
-          <button class="btn primary lg" id="btnStartFight">Start Fight!</button>
-        </div>
+      hudTR.innerHTML = `
+        <button class="btn sm" id="btnBackShop">&larr; Shop</button>
+        <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
+        <button class="btn primary" id="btnStartFight">⚔ Start Fight!</button>
       `;
-      $('#btnBackShop', bar).onclick = () => { S.screen = 'shop'; render(); };
-      $('#btnStartFight', bar).onclick = launchFight;
+      $('#btnBackShop', hudTR).onclick = () => { S.screen = 'shop'; render(); };
+      $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
+      $('#btnStartFight', hudTR).onclick = launchFight;
     } else {
-      bar.innerHTML = `
-        <div>
-          <div class="serif" style="font-size:18px;color:#f7ebd2;">${esc(enc.name)} <span id="fightClock" class="small" style="color:var(--brass-hi);margin-left:8px;">${S.fight ? S.fight.t.toFixed(1) : '0.0'}s</span></div>
-          <div class="small" style="color:var(--ink-muted);">Click any hero or enemy on the board to inspect live stats.</div>
+      hudTR.innerHTML = `
+        <div class="speed-group">
+          <button class="btn sm ${S.paused ? 'active' : ''}" id="btnPause">${S.paused ? '▶' : '⏸'}</button>
+          <button class="btn sm ${!S.paused && S.speed === 1 ? 'active' : ''}" data-spd="1">1&times;</button>
+          <button class="btn sm ${!S.paused && S.speed === 2 ? 'active' : ''}" data-spd="2">2&times;</button>
+          <button class="btn sm ${!S.paused && S.speed === 4 ? 'active' : ''}" data-spd="4">4&times;</button>
         </div>
-        <div class="row">
-          <div class="speed-group">
-            <button class="btn sm ${S.paused ? 'active' : ''}" id="btnPause">${S.paused ? 'Resume' : 'Pause'}</button>
-            <button class="btn sm ${!S.paused && S.speed === 1 ? 'active' : ''}" data-spd="1">1&times;</button>
-            <button class="btn sm ${!S.paused && S.speed === 2 ? 'active' : ''}" data-spd="2">2&times;</button>
-            <button class="btn sm ${!S.paused && S.speed === 4 ? 'active' : ''}" data-spd="4">4&times;</button>
-          </div>
-          <button class="btn sm" id="btnSound">${window.BB_SFX && !window.BB_SFX.enabled ? '🔇 Muted' : '🔊 SFX'}</button>
-          <button class="btn sm" id="btnSkip">Skip</button>
-        </div>
+        <button class="btn sm" id="btnSound" title="Toggle SFX">${window.BB_SFX && !window.BB_SFX.enabled ? '🔇' : '🔊'}</button>
+        <button class="btn sm ${S.showLog ? 'primary' : ''}" id="btnToggleLog">Log</button>
+        <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
+        <button class="btn sm" id="btnSkip">Skip</button>
       `;
-      $('#btnPause', bar).onclick = () => { S.paused = !S.paused; render(); if (!S.paused && S.fight && !S.fight.over) drawFightCanvas(0); };
-      bar.querySelectorAll('[data-spd]').forEach(b => {
+      $('#btnPause', hudTR).onclick = () => { S.paused = !S.paused; render(); if (!S.paused && S.fight && !S.fight.over) drawFightCanvas(0); };
+      hudTR.querySelectorAll('[data-spd]').forEach(b => {
         b.onclick = () => { S.paused = false; S.speed = Number(b.dataset.spd); render(); };
       });
-      $('#btnSound', bar).onclick = () => {
+      $('#btnSound', hudTR).onclick = () => {
         if (!window.BB_SFX) return;
         window.BB_SFX.setEnabled(!window.BB_SFX.enabled);
         if (window.BB_SFX.enabled) { window.BB_SFX.unlock(); window.BB_SFX.play('radiantChime', { ui: true, gainScale: 0.7 }); }
         render();
       };
-      $('#btnSkip', bar).onclick = () => {
+      $('#btnToggleLog', hudTR).onclick = () => { S.showLog = !S.showLog; render(); };
+      $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
+      $('#btnSkip', hudTR).onclick = () => {
         if (!S.fight || S.fight.over) return;
         while (!S.fight.over) stepFight(S.fight);
         finishLiveFight();
       };
     }
+    stage.appendChild(hudTR);
 
-    const canvas = el('canvas');
-    canvas.id = 'battleCanvas';
-    canvas.width = SOUTH_NORTH ? 720 : 880;
-    canvas.height = SOUTH_NORTH ? 680 : 540;
-    left.appendChild(bar);
-    left.appendChild(canvas);
-
-    if (isFight) {
-      const logHead = el('div', 'sec-head mt-8', '<span class="sec-label" style="color:var(--brass-hi);">Combat Log</span>');
-      const logBox = el('div', 'combat-log');
-      logBox.id = 'combatLog';
-      left.appendChild(logHead);
-      left.appendChild(logBox);
+    if (!isFight) {
+      const hint = el('div', 'hud-deploy-hint', `Drag or click heroes in your South zone (rows 6–8) · Click any unit to inspect`);
+      stage.appendChild(hint);
     }
 
-    // Right column: Inspector
-    const right = el('aside', 'dark-panel');
-    right.id = 'inspectorPane';
-    right.innerHTML = renderInspectorHTML();
+    // Floating Collapsible Inspector Drawer (Overlaps Right Margin)
+    const insp = el('aside', `hud-inspector${S.showInspector ? '' : ' collapsed'}`);
+    insp.id = 'inspectorPane';
+    insp.innerHTML = renderInspectorHTML();
+    stage.appendChild(insp);
 
-    layout.appendChild(left);
-    layout.appendChild(right);
-    app.appendChild(layout);
+    // Floating Collapsible Combat Log Drawer (Bottom-Left)
+    if (isFight) {
+      const logDrawer = el('div', `hud-log-drawer${S.showLog ? '' : ' collapsed'}`);
+      logDrawer.innerHTML = `<div class="sec-head" style="margin-bottom:2px;"><span class="sec-label" style="color:var(--brass-hi);font-size:11px;">Combat Log</span></div><div class="combat-log" id="combatLog"></div>`;
+      stage.appendChild(logDrawer);
+    }
+
+    app.appendChild(stage);
 
     bindCanvasEvents(canvas);
     if (!isFight) drawDeployCanvas();
@@ -1145,7 +1195,7 @@
   }
 
   // ---------------- Canvas Geometry & Rendering ----------------
-  const PAD_X = 28, PAD_Y = 26;
+  const PAD_X = 14, PAD_Y = 14;
   function cellMetrics(canvas) {
     const cw = (canvas.width - PAD_X * 2) / COLS;
     const ch = (canvas.height - PAD_Y * 2) / ROWS;
@@ -1165,6 +1215,15 @@
     return inb(gx, gy) ? { x: gx, y: gy } : null;
   }
 
+  function revealInspector() {
+    S.showInspector = true;
+    const pane = $('#inspectorPane');
+    if (pane) pane.classList.remove('collapsed');
+    const btn = $('#btnToggleInsp');
+    if (btn) btn.classList.add('primary');
+    refreshInspector();
+  }
+
   function bindCanvasEvents(canvas) {
     canvas.onpointerdown = e => {
       const cell = pointerToCell(canvas, e);
@@ -1177,11 +1236,11 @@
           S.selectedDeployUid = heroAt.uid;
           S.draggingUid = heroAt.uid;
           S.inspectTarget = { kind: 'rec', data: heroAt };
-          refreshInspector();
+          revealInspector();
           drawDeployCanvas();
         } else if (enemyAt) {
           S.inspectTarget = { kind: 'enemy', data: enemyAt };
-          refreshInspector();
+          revealInspector();
           drawDeployCanvas();
         } else if (S.selectedDeployUid && cellOpenForHero(S.run, cell.x, cell.y)) {
           const rec = onBoard(S.run).find(r => r.uid === S.selectedDeployUid);
@@ -1192,7 +1251,7 @@
         }
       } else if (S.screen === 'fight' && S.fight) {
         const u = S.fight.units.find(o => o.alive && o.x === cell.x && o.y === cell.y);
-        if (u) { S.inspectTarget = { kind: 'unit', data: u }; refreshInspector(); }
+        if (u) { S.inspectTarget = { kind: 'unit', data: u }; revealInspector(); }
       }
     };
 
@@ -1214,17 +1273,29 @@
     };
   }
 
-  function drawBoardBase(ctx, canvas, enc, fireTiles, deployHighlight) {
-    const m = cellMetrics(canvas);
-    ctx.fillStyle = '#1b1610';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const BIOME_PALETTES = {
+    forest:  { bg: '#121811', hA: '#263021', hB: '#20291c', eA: '#23291e', eB: '#1d2219', grid: 'rgba(186,214,158,0.10)', accent: '#628a46', frame: '#6e8c4e' },
+    cave:    { bg: '#121418', hA: '#252930', hB: '#1f2329', eA: '#222228', eB: '#1c1d22', grid: 'rgba(166,184,212,0.10)', accent: '#5f7696', frame: '#6a7c94' },
+    dungeon: { bg: '#14110e', hA: '#2b241d', hB: '#241e18', eA: '#261e1a', eB: '#201916', grid: 'rgba(224,194,142,0.10)', accent: '#b8843c', frame: '#9e7538' },
+    ruins:   { bg: '#151513', hA: '#2e2c26', hB: '#272520', eA: '#292622', eB: '#22201c', grid: 'rgba(216,208,184,0.11)', accent: '#8c9c6b', frame: '#8a8268' },
+    boss:    { bg: '#100c12', hA: '#231b29', hB: '#1c1522', eA: '#211524', eB: '#1a101d', grid: 'rgba(212,168,92,0.13)', accent: '#c9973e', frame: '#c9973e' },
+  };
+  function tileHash(x, y, s = 0) {
+    const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
 
-    // Subtle board frame
-    ctx.strokeStyle = 'rgba(194,142,54,0.4)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(m.ox - 2, m.oy - 2, COLS * m.cw + 4, ROWS * m.ch + 4);
+  function renderStaticBoard(w, h, enc, deployHighlight) {
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const ctx = off.getContext('2d');
+    const m = cellMetrics(off);
+    const pal = BIOME_PALETTES[enc && enc.biome] || BIOME_PALETTES.dungeon;
 
-    // Build terrain map
+    // Deep atmospheric tabletop background
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
     const terr = {};
     for (const [k, tx, ty] of (enc.terrain || [])) terr[`${tx},${ty}`] = k;
 
@@ -1234,37 +1305,83 @@
         const py = m.oy + y * m.ch;
         const isHeroZone = SOUTH_NORTH ? (y >= 5) : (x <= 3);
         const alt = (x + y) % 2 === 0;
-        ctx.fillStyle = isHeroZone
-          ? (alt ? '#2d261c' : '#262018')
-          : (alt ? '#271e1a' : '#211915');
+        const baseCol = isHeroZone ? (alt ? pal.hA : pal.hB) : (alt ? pal.eA : pal.eB);
+
+        // Tile fill + subtle top-to-bottom bevel lighting
+        ctx.fillStyle = baseCol;
+        ctx.fillRect(px, py, m.cw, m.ch);
+        const grad = ctx.createLinearGradient(px, py, px, py + m.ch);
+        grad.addColorStop(0, 'rgba(255,244,218,0.045)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.12)');
+        ctx.fillStyle = grad;
         ctx.fillRect(px, py, m.cw, m.ch);
 
-        if (deployHighlight && isHeroZone) {
-          ctx.fillStyle = 'rgba(194, 142, 54, 0.07)';
-          ctx.fillRect(px + 1, py + 1, m.cw - 2, m.ch - 2);
+        // Deterministic biome micro-details (pebbles, tufts, stone seams, boss runes)
+        const h1 = tileHash(x, y, 1), h2 = tileHash(x, y, 2), h3 = tileHash(x, y, 3);
+        if (enc.biome === 'forest') {
+          if (h1 > 0.45) {
+            ctx.fillStyle = 'rgba(118,164,82,0.16)';
+            ctx.beginPath();
+            ctx.arc(px + m.cw * (0.2 + h2 * 0.6), py + m.ch * (0.2 + h3 * 0.6), m.cw * (0.06 + h1 * 0.08), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (h2 > 0.6) {
+            ctx.fillStyle = 'rgba(180,164,132,0.14)';
+            ctx.fillRect(px + m.cw * h3 * 0.7 + 8, py + m.ch * h1 * 0.7 + 8, 5, 3);
+          }
+        } else if (enc.biome === 'dungeon' || enc.biome === 'ruins') {
+          ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 3, py + 3, m.cw - 6, m.ch - 6);
+          if (h1 > 0.68) {
+            ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.moveTo(px + m.cw * 0.2, py + m.ch * h2);
+            ctx.lineTo(px + m.cw * 0.55, py + m.ch * (h2 * 0.7 + 0.15));
+            ctx.stroke();
+          }
+          if (enc.biome === 'ruins' && h2 > 0.65) {
+            ctx.fillStyle = 'rgba(116,148,84,0.18)';
+            ctx.beginPath();
+            ctx.arc(px + m.cw * 0.18, py + m.ch * 0.82, m.cw * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (enc.biome === 'boss') {
+          ctx.strokeStyle = 'rgba(212,164,74,0.09)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 5, py + 5, m.cw - 10, m.ch - 10);
+          if ((x === 3 || x === 4) && (y === 2 || y === 3 || y === 4)) {
+            ctx.strokeStyle = 'rgba(212,164,74,0.16)';
+            ctx.beginPath();
+            ctx.arc(px + m.cw / 2, py + m.ch / 2, m.cw * 0.24, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (enc.biome === 'cave' && h1 > 0.5) {
+          ctx.fillStyle = 'rgba(120,148,186,0.09)';
+          ctx.beginPath();
+          ctx.ellipse(px + m.cw * h2 * 0.7 + 12, py + m.ch * h3 * 0.7 + 12, m.cw * 0.12, m.ch * 0.06, h1 * 3, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        ctx.strokeStyle = 'rgba(255, 232, 185, 0.08)';
+        if (deployHighlight && isHeroZone) {
+          ctx.fillStyle = 'rgba(226, 174, 72, 0.09)';
+          ctx.fillRect(px + 2, py + 2, m.cw - 4, m.ch - 4);
+        }
+
+        // Crisp hairline grid
+        ctx.strokeStyle = pal.grid;
         ctx.lineWidth = 1;
-        ctx.strokeRect(px, py, m.cw, m.ch);
+        ctx.strokeRect(px + 0.5, py + 0.5, m.cw - 1, m.ch - 1);
 
         const tk = terr[`${x},${y}`];
         if (tk) drawTerrainTile(ctx, tk, px, py, m.cw, m.ch);
-
-        if (fireTiles && fireTiles[y * COLS + x]) {
-          ctx.fillStyle = 'rgba(235, 95, 25, 0.34)';
-          ctx.fillRect(px + 3, py + 3, m.cw - 6, m.ch - 6);
-          ctx.strokeStyle = 'rgba(255, 175, 65, 0.7)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(px + 4, py + 4, m.cw - 8, m.ch - 8);
-        }
       }
     }
 
-    // Dividing line between hero deployment zone and enemy territory
-    ctx.strokeStyle = 'rgba(223, 168, 71, 0.42)';
-    ctx.setLineDash([6, 4]);
-    ctx.lineWidth = 2;
+    // Subtle deploy zone divider (more visible during deploy, whisper-light during fight)
+    ctx.strokeStyle = deployHighlight ? 'rgba(235, 184, 82, 0.65)' : 'rgba(223, 168, 71, 0.22)';
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = deployHighlight ? 2.5 : 1.5;
     ctx.beginPath();
     if (SOUTH_NORTH) {
       ctx.moveTo(m.ox, m.oy + 5 * m.ch);
@@ -1276,101 +1393,144 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Zone headers
-    ctx.fillStyle = 'rgba(239, 229, 209, 0.52)';
-    ctx.font = '700 11px sans-serif';
-    ctx.textAlign = 'center';
-    if (SOUTH_NORTH) {
-      ctx.fillText('ENEMIES (NORTH · ROWS 1–5)', m.ox + (COLS * m.cw) / 2, m.oy - 8);
-      ctx.fillText('HERO DEPLOYMENT (SOUTH · ROWS 6–8)', m.ox + (COLS * m.cw) / 2, m.oy + ROWS * m.ch + 17);
-    } else {
-      ctx.fillText('HERO DEPLOYMENT (COLS 1-4)', m.ox + 2 * m.cw, m.oy - 8);
-      ctx.fillText('ENEMIES (COLS 5-8)', m.ox + 6 * m.cw, m.oy - 8);
+    // Ambient edge vignette for tabletop depth
+    const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.34, w / 2, h / 2, w * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(m.ox, m.oy, COLS * m.cw, ROWS * m.ch);
+
+    // Ornate recessed brass board border
+    ctx.strokeStyle = pal.frame;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(m.ox - 1.5, m.oy - 1.5, COLS * m.cw + 3, ROWS * m.ch + 3);
+    return off;
+  }
+
+  function drawBoardBase(ctx, canvas, enc, fireTiles, deployHighlight) {
+    const key = `${canvas.width}x${canvas.height}|${enc && enc.name}|${enc && enc.biome}|${deployHighlight ? 1 : 0}|${JSON.stringify(enc && enc.terrain || [])}`;
+    if (!S.boardCache || S.boardCache.key !== key) {
+      S.boardCache = { key, img: renderStaticBoard(canvas.width, canvas.height, enc, deployHighlight) };
+    }
+    ctx.drawImage(S.boardCache.img, 0, 0);
+
+    if (fireTiles) {
+      const m = cellMetrics(canvas);
+      for (const ft of Object.values(fireTiles)) {
+        if (!ft || ft.t <= 0) continue;
+        const px = m.ox + ft.tx * m.cw, py = m.oy + ft.ty * m.ch;
+        const g = ctx.createRadialGradient(px + m.cw / 2, py + m.ch / 2, 4, px + m.cw / 2, py + m.ch / 2, m.cw * 0.5);
+        g.addColorStop(0, 'rgba(255, 168, 52, 0.42)');
+        g.addColorStop(1, 'rgba(220, 64, 18, 0.14)');
+        ctx.fillStyle = g;
+        ctx.fillRect(px + 2, py + 2, m.cw - 4, m.ch - 4);
+      }
     }
   }
 
   function drawTerrainTile(ctx, kind, px, py, cw, ch) {
     ctx.save();
+    const cx = px + cw / 2, cy = py + ch / 2;
     if (kind === 'rock' || kind === 'wall' || kind === 'gate') {
-      ctx.fillStyle = kind === 'wall' ? '#4a433a' : '#574c40';
-      ctx.fillRect(px + 5, py + 5, cw - 10, ch - 10);
-      ctx.strokeStyle = '#756859';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px + 5, py + 5, cw - 10, ch - 10);
-      ctx.fillStyle = '#c8baa4';
-      ctx.font = '700 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(kind === 'rock' ? 'PILLAR' : kind.toUpperCase(), px + cw / 2, py + ch / 2 + 4);
+      // Drop shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(px + 9, py + 11, cw - 12, ch - 12);
+      // 3D stone block
+      const g = ctx.createLinearGradient(px, py, px + cw, py + ch);
+      g.addColorStop(0, kind === 'wall' ? '#63594d' : '#706354');
+      g.addColorStop(1, kind === 'wall' ? '#363029' : '#3d352d');
+      ctx.fillStyle = g;
+      ctx.fillRect(px + 6, py + 6, cw - 12, ch - 12);
+      // Top bevel highlight
+      ctx.fillStyle = 'rgba(255,244,224,0.16)';
+      ctx.fillRect(px + 6, py + 6, cw - 12, 6);
+      ctx.strokeStyle = '#8c7e6d';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(px + 6, py + 6, cw - 12, ch - 12);
+      if (kind === 'rock') {
+        // Carved octagonal pillar cap
+        ctx.fillStyle = '#5a4f43';
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(cw, ch) * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#9c8e7c'; ctx.lineWidth = 1.6; ctx.stroke();
+      } else if (kind === 'gate') {
+        // Iron portcullis bars
+        ctx.strokeStyle = '#b4bcc4'; ctx.lineWidth = 2.5;
+        for (let i = 1; i <= 4; i++) {
+          const bx = px + 8 + ((cw - 16) * i) / 5;
+          ctx.beginPath(); ctx.moveTo(bx, py + 8); ctx.lineTo(bx, py + ch - 8); ctx.stroke();
+        }
+      }
     } else if (kind === 'water') {
-      ctx.fillStyle = '#1d4459';
+      const g = ctx.createLinearGradient(px, py, px, py + ch);
+      g.addColorStop(0, '#1a4a63');
+      g.addColorStop(1, '#102e40');
+      ctx.fillStyle = g;
       ctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
-      ctx.strokeStyle = 'rgba(130, 205, 238, 0.45)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(130, 214, 245, 0.36)';
+      ctx.lineWidth = 1.6;
       for (let i = 0; i < 3; i++) {
-        const wy = py + ch * (0.28 + i * 0.22);
+        const wy = py + ch * (0.26 + i * 0.24);
         ctx.beginPath();
-        ctx.moveTo(px + 9, wy);
-        ctx.quadraticCurveTo(px + cw * 0.35, wy - 4, px + cw * 0.5, wy);
-        ctx.quadraticCurveTo(px + cw * 0.65, wy + 4, px + cw - 9, wy);
+        ctx.moveTo(px + 10, wy);
+        ctx.quadraticCurveTo(px + cw * 0.35, wy - 5, px + cw * 0.52, wy);
+        ctx.quadraticCurveTo(px + cw * 0.68, wy + 5, px + cw - 10, wy);
         ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(186, 230, 250, 0.8)';
-      ctx.font = '700 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('WATER', px + cw / 2, py + ch - 7);
     } else if (kind === 'crates') {
-      ctx.fillStyle = '#69492a';
-      ctx.fillRect(px + 8, py + 8, cw - 16, ch - 16);
-      ctx.strokeStyle = '#a67b4b';
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(px + 8, py + 8, cw - 16, ch - 16);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillRect(px + 13, py + 15, cw - 20, ch - 20);
+      const g = ctx.createLinearGradient(px + 10, py + 10, px + cw - 10, py + ch - 10);
+      g.addColorStop(0, '#8a5f36');
+      g.addColorStop(1, '#52361c');
+      ctx.fillStyle = g;
+      ctx.fillRect(px + 10, py + 10, cw - 20, ch - 20);
+      ctx.strokeStyle = '#c49660'; ctx.lineWidth = 2;
+      ctx.strokeRect(px + 10, py + 10, cw - 20, ch - 20);
+      ctx.strokeStyle = 'rgba(42,24,10,0.65)'; ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(px + 8, py + 8); ctx.lineTo(px + cw - 8, py + ch - 8);
-      ctx.moveTo(px + cw - 8, py + 8); ctx.lineTo(px + 8, py + ch - 8);
+      ctx.moveTo(px + 12, py + 12); ctx.lineTo(px + cw - 12, py + ch - 12);
+      ctx.moveTo(px + cw - 12, py + 12); ctx.lineTo(px + 12, py + ch - 12);
       ctx.stroke();
-      ctx.fillStyle = '#f2d9b1';
-      ctx.font = '700 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('CRATE', px + cw / 2, py + ch / 2 + 3);
     } else if (kind === 'chasm') {
-      ctx.fillStyle = '#090705';
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, cw * 0.55);
+      g.addColorStop(0, '#040302');
+      g.addColorStop(0.72, '#0c0907');
+      g.addColorStop(1, '#2a211a');
+      ctx.fillStyle = g;
       ctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
-      ctx.strokeStyle = '#40342a';
+      ctx.strokeStyle = 'rgba(110, 92, 74, 0.45)';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
-      ctx.fillStyle = '#6e5e4e';
-      ctx.font = '700 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('CHASM', px + cw / 2, py + ch / 2 + 4);
     } else if (kind === 'forge') {
-      const g = ctx.createRadialGradient(px + cw / 2, py + ch / 2, 6, px + cw / 2, py + ch / 2, cw * 0.45);
-      g.addColorStop(0, '#ffae42');
-      g.addColorStop(0.5, '#b8421b');
-      g.addColorStop(1, '#3b2419');
+      const g = ctx.createRadialGradient(cx, cy, 5, cx, cy, cw * 0.52);
+      g.addColorStop(0, '#fff098');
+      g.addColorStop(0.32, '#ff8e2b');
+      g.addColorStop(0.68, '#962c12');
+      g.addColorStop(1, '#2b1a14');
       ctx.fillStyle = g;
       ctx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-      ctx.fillStyle = '#fff0cc';
-      ctx.font = '700 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('FORGE', px + cw / 2, py + ch / 2 + 4);
+      ctx.strokeStyle = '#d48238'; ctx.lineWidth = 2;
+      ctx.strokeRect(px + 5, py + 5, cw - 10, ch - 10);
     } else if (kind === 'web') {
-      ctx.strokeStyle = 'rgba(230, 232, 240, 0.42)';
-      ctx.lineWidth = 1.2;
-      const cx = px + cw / 2, cy = py + ch / 2, r = Math.min(cw, ch) * 0.42;
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
+      ctx.strokeStyle = 'rgba(232, 236, 248, 0.48)';
+      ctx.lineWidth = 1.4;
+      const r = Math.min(cw, ch) * 0.44;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke();
       }
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.stroke();
+      for (const f of [0.35, 0.65, 0.9]) {
+        ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke();
+      }
     } else if (kind === 'tower') {
-      ctx.fillStyle = 'rgba(85, 130, 175, 0.25)';
-      ctx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-      ctx.strokeStyle = '#6da6d8';
-      ctx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
-      ctx.fillStyle = '#b9dcfa';
-      ctx.font = '700 10px sans-serif';
+      ctx.fillStyle = 'rgba(72, 122, 174, 0.24)';
+      ctx.fillRect(px + 5, py + 5, cw - 10, ch - 10);
+      ctx.strokeStyle = '#7cb8eb'; ctx.lineWidth = 2;
+      ctx.strokeRect(px + 5, py + 5, cw - 10, ch - 10);
+      ctx.fillStyle = '#c8e4ff';
+      ctx.font = '800 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('TOWER +1R', px + cw / 2, py + ch / 2 + 4);
+      ctx.fillText('+1 RNG', cx, cy + 4);
     }
     ctx.restore();
   }
@@ -1400,18 +1560,20 @@
   }
 
   function drawUnitToken(ctx, opts) {
-    const { cx, cy: rawCy, r, side, id, name, tier, hp, maxHp, ward, formHp, charge, maxCharge, selected, unit, flash, castGlow } = opts;
+    const { cx, cy: rawCy, r, side, id, name, tier, hp, maxHp, dispHp, ward, formHp, charge, maxCharge, selected, unit, flash, castGlow, cellSize } = opts;
+    const cs = cellSize || (r / 0.345);
     const isAir = !!(unit && unit.st && unit.st.airborne > 0);
-    const cy = isAir ? rawCy - r * 0.55 : rawCy;
+    // Scoot the portrait icon lower in its cell so a larger healthbar + name fit cleanly inside the top of the cell
+    const cy = rawCy + cs * 0.11 - (isAir ? r * 0.45 : 0);
     ctx.save();
     if (unit && unit.st && unit.st.stealth > 0) ctx.globalAlpha = 0.52;
-    if (unit && unit.summon) ctx.globalAlpha = 0.85;
+    if (unit && unit.summon) ctx.globalAlpha = 0.88;
 
     // Ground shadow when airborne (e.g. Falcorn dive)
     if (isAir) {
       ctx.fillStyle = 'rgba(0,0,0,0.42)';
       ctx.beginPath();
-      ctx.ellipse(cx, rawCy + r * 0.45, r * 0.75, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, rawCy + cs * 0.36, r * 0.72, r * 0.24, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1420,7 +1582,7 @@
       ctx.beginPath();
       ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
       ctx.strokeStyle = '#f5cb69';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.stroke();
     }
 
@@ -1442,7 +1604,7 @@
       const img = IMG_CACHE[hKey] || null;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#241c14';
+      ctx.fillStyle = unit && unit.minionTag === 'coin' ? '#4a3512' : unit && unit.minionTag === 'falcon' ? '#2c2218' : '#241c14';
       ctx.fill();
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.save();
@@ -1451,12 +1613,66 @@
         ctx.clip();
         drawTokenPortrait(ctx, img, hKey, cx, cy, r);
         ctx.restore();
+      } else if (unit && unit.minionTag === 'coin') {
+        ctx.save();
+        const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r * 0.85);
+        g.addColorStop(0, '#fff2a6');
+        g.addColorStop(0.55, '#e2a93b');
+        g.addColorStop(1, '#8c5d16');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#3b2408'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.32, cy + r * 0.34); ctx.lineTo(cx + r * 0.34, cy - r * 0.34); ctx.stroke();
+        ctx.fillStyle = '#fff5cc';
+        ctx.beginPath(); ctx.moveTo(cx + r * 0.44, cy - r * 0.44); ctx.lineTo(cx + r * 0.16, cy - r * 0.32); ctx.lineTo(cx + r * 0.32, cy - r * 0.16); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (unit && unit.minionTag === 'falcon') {
+        ctx.save();
+        ctx.fillStyle = '#e6a84c';
+        ctx.strokeStyle = '#fff0c8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r * 0.52);
+        ctx.lineTo(cx + r * 0.65, cy - r * 0.15);
+        ctx.lineTo(cx + r * 0.26, cy + r * 0.45);
+        ctx.lineTo(cx, cy + r * 0.16);
+        ctx.lineTo(cx - r * 0.26, cy + r * 0.45);
+        ctx.lineTo(cx - r * 0.65, cy - r * 0.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (unit && unit.summon) {
+        ctx.fillStyle = '#a8dcff';
+        ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((name || 'S').slice(0, 2).toUpperCase(), cx, cy + 4);
       }
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = tier >= 2 ? '#f2c155' : (unit && unit.summon ? '#80c8e8' : '#b89456');
-      ctx.lineWidth = tier >= 2 ? 3.5 : 2.5;
+      ctx.strokeStyle = unit && unit.minionTag === 'spiritual_weapon' ? '#ffe268'
+        : (unit && unit.summon ? '#72d0f4' : (tier >= 2 ? '#f2c155' : '#b89456'));
+      ctx.lineWidth = unit && unit.summon ? 3 : (tier >= 2 ? 3.8 : 2.8);
       ctx.stroke();
+
+      // Clear summon indicator pip at bottom-left of token
+      if (unit && unit.summon) {
+        ctx.save();
+        ctx.fillStyle = unit.minionTag === 'spiritual_weapon' ? '#3a2d08' : '#0f2838';
+        ctx.strokeStyle = unit.minionTag === 'spiritual_weapon' ? '#ffe268' : '#72d0f4';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.72, cy + r * 0.68, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = unit.minionTag === 'spiritual_weapon' ? '#ffe88a' : '#a8ebff';
+        ctx.font = '800 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦', cx - r * 0.72, cy + r * 0.68 + 3);
+        ctx.restore();
+      }
     } else {
       const def = ENEMIES[id] || { rank: 'Regular' };
       const eImg = ENEMY_IMG_CACHE[id];
@@ -1474,7 +1690,7 @@
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.strokeStyle = def.rank === 'Boss' ? '#f2be54' : def.rank === 'Elite' ? '#e36b44' : '#c44b3f';
-        ctx.lineWidth = def.rank === 'Boss' ? 3.5 : 2.8;
+        ctx.lineWidth = def.rank === 'Boss' ? 3.8 : 3.0;
         ctx.stroke();
       } else {
         drawEnemyEmblem(ctx, id, cx, cy, r, def.rank);
@@ -1492,43 +1708,83 @@
       ctx.restore();
     }
 
-    // Bars below token
-    const bw = r * 2.15, bx = cx - bw / 2, by = cy + r + 4;
-    ctx.fillStyle = '#0e0b08';
-    ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
-    const hpFrac = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
-    ctx.fillStyle = side === 'H' ? '#3cb36d' : '#cc4135';
-    ctx.fillRect(bx, by, bw * hpFrac, 5);
+    // In-cell top header: Name + Chunky HP Bar with Damage Feedback Trail + Charge Bar
+    const topY = rawCy - cs * 0.45;
+    const bw = cs * 0.86;
+    const bx = cx - bw / 2;
 
-    if (ward > 0) {
-      const wFrac = Math.min(1, ward / Math.max(1, maxHp));
-      ctx.fillStyle = '#4ec7f2';
-      ctx.fillRect(bx, by, bw * wFrac, 2.5);
-    }
-    if (formHp > 0) {
-      const fFrac = Math.min(1, formHp / Math.max(1, maxHp));
-      ctx.fillStyle = '#9be356';
-      ctx.fillRect(bx, by - 3, bw * fFrac, 2.5);
-    }
-
-    // Charge bar
-    if (maxCharge > 0 && charge !== undefined) {
-      ctx.fillStyle = '#14100c';
-      ctx.fillRect(bx, by + 6, bw, 3);
-      ctx.fillStyle = '#e8ad38';
-      ctx.fillRect(bx, by + 6, bw * Math.max(0, Math.min(1, charge / maxCharge)), 3);
-    }
-
-    // Name tag above token
-    ctx.font = '700 10.5px sans-serif';
+    // Crisp outlined unit name at very top of cell
+    ctx.font = '800 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#f5ead6';
-    const shortName = name.length > 12 ? name.split(' ')[0] : name;
-    ctx.fillText(shortName + (tier >= 2 ? ' ★' : ''), cx, cy - r - 4);
+    const shortName = unit && unit.minionTag === 'spiritual_weapon' ? 'Sp. Weapon'
+      : unit && unit.minionTag === 'coin' ? 'Coin'
+      : (name.length > 12 ? name.split(' ')[0] : name);
+    const labelTxt = shortName + (tier >= 2 && !(unit && unit.summon) ? ' ★' : '');
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
+    ctx.strokeText(labelTxt, cx, topY + 8);
+    ctx.fillStyle = unit && unit.minionTag === 'spiritual_weapon' ? '#ffe896' : (unit && unit.summon ? '#a8e4ff' : '#f7eedc');
+    ctx.fillText(labelTxt, cx, topY + 8);
 
-    // Status badges (compact top-right pips)
+    // Chunky In-Cell Health Bar (skip for untargetable spectral summons)
+    if (!(unit && unit.untargetable)) {
+      const by = topY + 11;
+      const bh = 9;
+      ctx.fillStyle = '#090705';
+      ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+      ctx.strokeStyle = flash && flash > 0.2 ? '#ffe082' : 'rgba(218, 178, 102, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+
+      const safeMax = Math.max(1, maxHp);
+      const hpFrac = Math.max(0, Math.min(1, hp / safeMax));
+      const trailFrac = Math.max(hpFrac, Math.min(1, (dispHp !== undefined ? dispHp : hp) / safeMax));
+
+      // Damage-drain feedback trail (bright white/gold bar behind live HP)
+      if (trailFrac > hpFrac + 0.004) {
+        ctx.fillStyle = flash && flash > 0.15 ? '#ffffff' : '#ffcf66';
+        ctx.fillRect(bx, by, bw * trailFrac, bh);
+      }
+
+      // Live HP fill with subtle depth gradient
+      const hpGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
+      if (side === 'H') {
+        hpGrad.addColorStop(0, '#4ed486');
+        hpGrad.addColorStop(1, '#26854c');
+      } else {
+        hpGrad.addColorStop(0, '#eb594b');
+        hpGrad.addColorStop(1, '#9c241c');
+      }
+      ctx.fillStyle = hpGrad;
+      ctx.fillRect(bx, by, bw * hpFrac, bh);
+
+      // Ward overlay (bright cyan strip across top of HP bar)
+      if (ward > 0) {
+        const wFrac = Math.min(1, ward / safeMax);
+        ctx.fillStyle = '#5ee0ff';
+        ctx.fillRect(bx, by, bw * wFrac, 3.2);
+      }
+      // Wild Shape Form HP overlay (vivid lime strip along bottom of HP bar)
+      if (formHp > 0) {
+        const fFrac = Math.min(1, formHp / safeMax);
+        ctx.fillStyle = '#a4f058';
+        ctx.fillRect(bx, by + bh - 3, bw * fFrac, 3);
+      }
+
+      // Charge bar tucked cleanly below HP bar
+      if (maxCharge > 0 && charge !== undefined && !(unit && unit.summon)) {
+        const cyBar = by + bh + 2;
+        ctx.fillStyle = '#120e0a';
+        ctx.fillRect(bx, cyBar, bw, 3.5);
+        ctx.fillStyle = '#f2b840';
+        ctx.fillRect(bx, cyBar, bw * Math.max(0, Math.min(1, charge / maxCharge)), 3.5);
+      }
+    }
+
+    // Status badges (compact right-edge pips beside portrait)
     if (unit && unit.st) {
       const badges = [];
+      if (unit.flameStacks > 0) badges.push([`🔥${unit.flameStacks}`, '#ff8c32']);
       if (unit.st.marked) badges.push(['M', '#3fb86c']);
       if (unit.st.hexed) badges.push(['H', '#a85cc8']);
       if (unit.st.burnT > 0) badges.push(['🔥', '#e86828']);
@@ -1539,11 +1795,11 @@
       if (unit.rage2 > 0) badges.push([`R${unit.rage2}`, '#e04838']);
       if (unit.st.dark > 0) badges.push(['🌑', '#555']);
       badges.slice(0, 3).forEach(([txt, col], idx) => {
-        const px = cx + r - 2, py = cy - r + 8 + idx * 12;
+        const px = cx + r - 1, py = cy - r + 10 + idx * 13;
         ctx.fillStyle = col;
-        ctx.fillRect(px - 8, py - 6, 18, 11);
+        ctx.fillRect(px - 9, py - 6, 20, 12);
         ctx.fillStyle = '#111';
-        ctx.font = '800 9px sans-serif';
+        ctx.font = '800 9.5px sans-serif';
         ctx.fillText(txt, px + 1, py + 3);
       });
     }
@@ -1558,7 +1814,8 @@
     drawBoardBase(ctx, canvas, enc, null, true);
 
     const m = cellMetrics(canvas);
-    const r = Math.min(m.cw, m.ch) * 0.34;
+    const cellSize = Math.min(m.cw, m.ch);
+    const r = cellSize * 0.345;
 
     // Range preview for selected hero
     const sel = onBoard(S.run).find(x => x.uid === S.selectedDeployUid);
@@ -1566,7 +1823,7 @@
       const def = HEROES[sel.id];
       const rng = def.range;
       ctx.save();
-      ctx.fillStyle = 'rgba(92, 184, 130, 0.12)';
+      ctx.fillStyle = 'rgba(92, 184, 130, 0.14)';
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (Math.max(Math.abs(x - sel.pos.x), Math.abs(y - sel.pos.y)) <= rng) {
@@ -1582,8 +1839,8 @@
       const st = previewStats(rec);
       const { cx, cy } = cellCenter(canvas, rec.pos.x, rec.pos.y);
       drawUnitToken(ctx, {
-        cx, cy, r, side: 'H', id: rec.id, name: HEROES[rec.id].name,
-        tier: rec.tier, hp: st.hp, maxHp: st.hp, ward: 0, formHp: 0,
+        cx, cy, r, cellSize, side: 'H', id: rec.id, name: HEROES[rec.id].name,
+        tier: rec.tier, hp: st.hp, maxHp: st.hp, dispHp: st.hp, ward: 0, formHp: 0,
         charge: st.sc, maxCharge: st.maxCharge, selected: rec.uid === S.selectedDeployUid,
       });
     }
@@ -1594,8 +1851,8 @@
       const hp = Math.round(e.hp * (sc.hp || 1));
       const { cx, cy } = cellCenter(canvas, en.x, en.y);
       drawUnitToken(ctx, {
-        cx, cy, r, side: 'E', id: en.id, name: e.name, tier: 1,
-        hp, maxHp: hp, ward: 0, formHp: 0, charge: 0, maxCharge: 100, selected: false,
+        cx, cy, r, cellSize, side: 'E', id: en.id, name: e.name, tier: 1,
+        hp, maxHp: hp, dispHp: hp, ward: 0, formHp: 0, charge: 0, maxCharge: 100, selected: false,
       });
     }
   }
@@ -1626,40 +1883,65 @@
     S.rafId = requestAnimationFrame(fightLoop);
   }
 
+  function processHitEvent(e, staggerIdx = 0) {
+    const fxMgr = S.combatFx;
+    if (!e || !e.t) return;
+    const vt = S.visUnits.get(e.t.fid);
+    if (vt) {
+      vt.flash = Math.max(vt.flash || 0, e.ability || e.crit ? 1.0 : 0.65);
+      if (e.s && e.s !== e.t) {
+        const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
+        const rec = e.ability || e.crit ? 6 : 3.5;
+        vt.lx += dx * rec; vt.ly += dy * rec;
+      }
+    }
+    if (e.dot) {
+      if (fxMgr) fxMgr.spawnDot(e.t, e.dot);
+    } else if (e.s) {
+      const vs = S.visUnits.get(e.s.fid);
+      let lunge = 10;
+      if (e.attack && fxMgr) {
+        const prof = fxMgr.spawnAttack(e.s, e.t, { crit: e.crit });
+        if (prof && prof.lunge) lunge = prof.lunge;
+      } else if (e.ability && staggerIdx > 0 && fxMgr && fxMgr.spawnSecondaryHit) {
+        fxMgr.spawnSecondaryHit(e.s, e.t, { crit: e.crit, type: e.type, ability: true });
+      } else if (!e.ability && fxMgr) {
+        // On-hit / mark / Smite / Sneak Attack / passive proc
+        if (fxMgr.spawnSecondaryHit) fxMgr.spawnSecondaryHit(e.s, e.t, { crit: e.crit, type: e.type, ability: false });
+        else fxMgr.burstParticles(e.t.x, e.t.y, e.type === 'radiant' ? '#ffe27a' : '#7ce8ff', '#ffffff', 5, 1.3, 0.3, 'diamond');
+      }
+      if (vs && e.attack) {
+        const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
+        vs.lx = dx * lunge; vs.ly = dy * lunge;
+      }
+    }
+    const dmgCol = e.crit ? '#ffe066' : e.dot === 'burn' ? '#ff9c4a' : e.dot === 'poison' ? '#9be858' : e.dot === 'bleed' ? '#ff6464' : e.type === 'radiant' ? '#fff098' : e.type === 'magic' ? '#a6dcff' : '#ffebe0';
+    const ox = staggerIdx > 0 ? (((staggerIdx % 3) - 1) * 0.24 + (staggerIdx % 2 === 0 ? -0.06 : 0.06)) : 0;
+    const oy = staggerIdx > 0 ? (-0.10 * Math.min(4, staggerIdx)) : 0;
+    S.floaters.push({ x: e.t.x + ox, y: e.t.y + oy, text: `${e.crit ? '★' : ''}-${Math.round(e.v)}`, color: dmgCol, t: 0, dur: e.crit ? 1.0 : 0.85, big: !!e.crit });
+  }
+
   function ingestFightEvents() {
     const F = S.fight;
     const fxMgr = S.combatFx;
+    const srcHitCounts = new Map();
     while (S.evCursor < F.ev.length) {
       const e = F.ev[S.evCursor++];
       if (e.k === 'hit' && e.t) {
-        const vt = S.visUnits.get(e.t.fid);
-        if (vt) {
-          vt.flash = Math.max(vt.flash || 0, e.ability || e.crit ? 1.0 : 0.65);
-          if (e.s && e.s !== e.t) {
-            const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
-            const rec = e.ability || e.crit ? 6 : 3.5;
-            vt.lx += dx * rec; vt.ly += dy * rec;
-          }
-        }
         if (e.dot) {
-          if (fxMgr) fxMgr.spawnDot(e.t, e.dot);
-        } else if (e.s) {
-          const vs = S.visUnits.get(e.s.fid);
-          let lunge = 10;
-          if (e.attack && fxMgr) {
-            const prof = fxMgr.spawnAttack(e.s, e.t, { crit: e.crit });
-            if (prof && prof.lunge) lunge = prof.lunge;
-          } else if (!e.ability && fxMgr) {
-            // On-hit / mark / passive proc
-            fxMgr.burstParticles(e.t.x, e.t.y, e.type === 'radiant' ? '#ffe27a' : '#7ce8ff', '#ffffff', 5, 1.3, 0.3, 'diamond');
-          }
-          if (vs && e.attack) {
-            const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
-            vs.lx = dx * lunge; vs.ly = dy * lunge;
+          processHitEvent(e, 0);
+        } else {
+          const sk = e.s ? e.s.fid : 'env';
+          const idx = srcHitCounts.get(sk) || 0;
+          srcHitCounts.set(sk, idx + 1);
+          if (idx === 0) {
+            processHitEvent(e, 0);
+          } else {
+            const stepSec = e.attack ? 0.095 : (e.ability ? 0.08 : 0.085);
+            const delay = Math.min(0.48, idx * stepSec);
+            S.delayedEvs.push({ delay, e, idx });
           }
         }
-        const dmgCol = e.crit ? '#ffe066' : e.dot === 'burn' ? '#ff9c4a' : e.dot === 'poison' ? '#9be858' : e.dot === 'bleed' ? '#ff6464' : e.type === 'radiant' ? '#fff098' : e.type === 'magic' ? '#a6dcff' : '#ffebe0';
-        S.floaters.push({ x: e.t.x, y: e.t.y, text: `${e.crit ? '★' : ''}-${Math.round(e.v)}`, color: dmgCol, t: 0, dur: e.crit ? 1.0 : 0.82, big: !!e.crit });
       } else if (e.k === 'pulse' && e.u) {
         if (fxMgr) fxMgr.spawnAttack(e.u, { x: e.u.x, y: e.u.y - 1 }, {});
       } else if (e.k === 'heal' && e.t) {
@@ -1715,6 +1997,17 @@
     const ctx = canvas.getContext('2d');
     const F = S.fight;
     const fxMgr = S.combatFx;
+    if (!S.paused && S.delayedEvs.length) {
+      const dtSim = dtReal * (S.speed || 1);
+      for (let i = S.delayedEvs.length - 1; i >= 0; i--) {
+        const item = S.delayedEvs[i];
+        item.delay -= dtSim;
+        if (item.delay <= 0) {
+          S.delayedEvs.splice(i, 1);
+          processHitEvent(item.e, item.idx);
+        }
+      }
+    }
     if (fxMgr && !S.paused) fxMgr.step(dtReal);
 
     ctx.save();
@@ -1726,7 +2019,7 @@
 
     const m = cellMetrics(canvas);
     const cellSize = Math.min(m.cw, m.ch);
-    const r = cellSize * 0.34;
+    const r = cellSize * 0.345;
     const lerpK = Math.min(1, dtReal * 14);
     const cc = (gx, gy) => cellCenter(canvas, gx, gy);
 
@@ -1740,9 +2033,11 @@
     for (const u of F.units) {
       if (!u.alive) continue;
       let v = S.visUnits.get(u.fid);
-      if (!v) { v = { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0, prevWard: u.ward || 0 }; S.visUnits.set(u.fid, v); }
+      if (!v) { v = { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0, prevWard: u.ward || 0, dispHp: u.hp }; S.visUnits.set(u.fid, v); }
       if (v.prevWard > 0 && (u.ward || 0) <= 0 && fxMgr) fxMgr.spawnWardBreak(u);
       v.prevWard = u.ward || 0;
+      if (v.dispHp === undefined || u.hp > v.dispHp) v.dispHp = u.hp;
+      else if (!S.paused) v.dispHp += (u.hp - v.dispHp) * Math.min(1, dtReal * 4.8);
       v.x += (u.x - v.x) * lerpK;
       v.y += (u.y - v.y) * lerpK;
       v.lx *= Math.max(0, 1 - dtReal * 13);
@@ -1754,13 +2049,13 @@
       const { cx, cy } = cc(v.x, v.y);
       const tx = cx + v.lx, ty = cy + v.ly + bob;
       drawUnitToken(ctx, {
-        cx: tx, cy: ty, r, side: u.side, id: u.id, name: u.name,
-        tier: u.tier, hp: u.hp, maxHp: u.maxHp, ward: u.ward, formHp: u.formHp || 0,
+        cx: tx, cy: ty, r, cellSize, side: u.side, id: u.id, name: u.name,
+        tier: u.tier, hp: u.hp, maxHp: u.maxHp, dispHp: v.dispHp, ward: u.ward, formHp: u.formHp || 0,
         charge: u.charge, maxCharge: u.maxCharge,
         selected: S.inspectTarget && S.inspectTarget.kind === 'unit' && S.inspectTarget.data === u,
         unit: u, flash: v.flash, castGlow: v.castGlow,
       });
-      if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, tx, ty, r, F.t);
+      if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, tx, ty + cellSize * 0.11, r, F.t);
     }
 
     // Air-layer projectiles, slashes, beams & faceted particles (above tokens)

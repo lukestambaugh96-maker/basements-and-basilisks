@@ -126,7 +126,7 @@ const pct = u => u.hp / u.maxHp;
 function lowestPct(list) { let b = null; for (const o of list) if (!b || pct(o) < pct(b)) b = o; return b; }
 function lowestHp(list) { let b = null; for (const o of list) if (!b || o.hp < b.hp) b = o; return b; }
 function highestHp(list) { let b = null; for (const o of list) if (!b || o.hp > b.hp) b = o; return b; }
-function unitAt(F, x, y) { return F.units.find(u => u.alive && u.x === x && u.y === y); }
+function unitAt(F, x, y) { return F.units.find(u => u.alive && !u.ghost && u.x === x && u.y === y); }
 function passable(F, x, y) { if (!inb(x, y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
 function free(F, x, y) { return passable(F, x, y) && !unitAt(F, x, y); }
 function freeCellNear(F, x, y, side, maxR = 3) {
@@ -674,6 +674,7 @@ function summonMinion(F, owner, opts) {
     side: 'H', def, id: (opts.tag || 'minion') + '_' + owner.id, name: opts.name || 'Minion',
     summon: true, owner, minionTag: opts.tag || 'minion', creditOwner: opts.creditOwner !== false, creditAsAb: !!opts.creditAsAb,
     vanishWithOwner: opts.vanishWithOwner !== false, preferMarked: !!opts.preferMarked,
+    untargetable: !!opts.untargetable, ghost: !!opts.ghost,
     tier: owner.tier, x: c.x, y: c.y, life: opts.life,
   });
   m.stats = Object.assign({}, owner.stats); m.m = k => mod(m.stats[k]);
