@@ -14,6 +14,7 @@
   const resistPct = r => Math.round(resist(r) * 100);
   const fmtMod = m => (m >= 0 ? '+' : '') + (Number.isInteger(m) ? m : m.toFixed(1));
   const portraitSrc = id => (window.PORTRAITS && (window.PORTRAITS[id] || window.PORTRAITS[id === 'laurel' ? 'mother_laurel' : ''])) || '';
+  const enemyPortraitSrc = id => (window.ENEMY_PORTRAITS && window.ENEMY_PORTRAITS[id]) || '';
 
   // Keyword auto-annotation for inline hover tooltips
   const KW_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
@@ -86,16 +87,71 @@
       IMG_CACHE[k] = im;
     }
   }
-  function heroImg(id, u) {
-    if (u && u.side === 'H') {
-      if (u.minionTag === 'homunculus' && IMG_CACHE.flesh_homunculus) return IMG_CACHE.flesh_homunculus;
-      if (id === 'kaska' && u.form && IMG_CACHE.kaska_form) return IMG_CACHE.kaska_form;
-      if (id === 'morel' && u.form && IMG_CACHE.morel_form) return IMG_CACHE.morel_form;
-      if (id === 'thia' && u.form && IMG_CACHE.thia_form) return IMG_CACHE.thia_form;
-      if (id === 'arthur' && u.st && u.st.dodge > 0 && IMG_CACHE.arthur_form) return IMG_CACHE.arthur_form;
-      if (id === 'pillar' && (u.rage2 > 0 || u.ward > 0) && IMG_CACHE.pillar_form) return IMG_CACHE.pillar_form;
+  const ENEMY_IMG_CACHE = {};
+  if (window.ENEMY_PORTRAITS) {
+    for (const [k, src] of Object.entries(window.ENEMY_PORTRAITS)) {
+      const im = new Image();
+      im.src = src;
+      ENEMY_IMG_CACHE[k] = im;
     }
-    return IMG_CACHE[id] || (id === 'laurel' ? IMG_CACHE.mother_laurel : null);
+  }
+  function heroImgKey(id, u) {
+    if (u && u.side === 'H') {
+      if (u.minionTag === 'homunculus' && IMG_CACHE.flesh_homunculus) return 'flesh_homunculus';
+      if (id === 'kaska' && u.form && IMG_CACHE.kaska_form) return 'kaska_form';
+      if (id === 'morel' && u.form && IMG_CACHE.morel_form) return 'morel_form';
+      if (id === 'thia' && u.form && IMG_CACHE.thia_form) return 'thia_form';
+      if (id === 'arthur' && u.st && u.st.dodge > 0 && IMG_CACHE.arthur_form) return 'arthur_form';
+      if (id === 'pillar' && (u.rage2 > 0 || u.ward > 0) && IMG_CACHE.pillar_form) return 'pillar_form';
+    }
+    return IMG_CACHE[id] ? id : (id === 'laurel' && IMG_CACHE.mother_laurel ? 'mother_laurel' : id);
+  }
+  function heroImg(id, u) {
+    const k = heroImgKey(id, u);
+    return IMG_CACHE[k] || null;
+  }
+
+  // Face-focused circular token framing: [centerX, centerY, zoom] (default: [0.50, 0.28, 2.0])
+  const TOKEN_CROP = {
+    burbrax:          [0.44, 0.27, 2.05],
+    cinder:           [0.53, 0.31, 2.10],
+    falcorn:          [0.38, 0.40, 2.15],
+    father_gorr:      [0.53, 0.34, 2.15],
+    flesh_homunculus: [0.56, 0.29, 2.05],
+    flumphry:         [0.50, 0.46, 1.50],
+    kaska:            [0.54, 0.42, 2.10],
+    kaska_form:       [0.71, 0.46, 2.15],
+    lorcan:           [0.47, 0.39, 2.15],
+    lumen:            [0.57, 0.28, 2.05],
+    malthrax:         [0.68, 0.28, 2.25],
+    moxie:            [0.50, 0.31, 2.35],
+    petra:            [0.56, 0.26, 2.15],
+    spiritual_weapon: [0.56, 0.42, 1.55],
+    suna:             [0.49, 0.38, 2.35],
+    thia_form:        [0.62, 0.48, 2.05],
+    tova:             [0.46, 0.34, 2.25],
+    vela:             [0.42, 0.28, 2.15],
+    velith:           [0.57, 0.30, 2.10],
+    bugbear:          [0.55, 0.31, 2.05],
+    giant_spider:     [0.46, 0.45, 1.70],
+    glasstaff:        [0.59, 0.31, 2.15],
+    grol:             [0.51, 0.36, 2.15],
+    klarg:            [0.56, 0.31, 2.05],
+    lesser_skull:     [0.54, 0.36, 1.85],
+    needle:           [0.63, 0.29, 2.15],
+    nezznar:          [0.65, 0.28, 2.20],
+    ripper:           [0.29, 0.44, 2.00],
+    venomfang:        [0.35, 0.34, 2.00],
+    wolf:             [0.29, 0.46, 2.00],
+  };
+  function drawTokenPortrait(ctx, img, cropKey, cx, cy, r) {
+    const [fx, fy, zoom] = TOKEN_CROP[cropKey] || [0.50, 0.28, 2.0];
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const side = Math.min(iw, ih) / zoom;
+    const sx = Math.max(0, Math.min(iw - side, fx * iw - side / 2));
+    const sy = Math.max(0, Math.min(ih - side, fy * ih - side / 2));
+    ctx.drawImage(img, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
   }
 
   // ---------------- State ----------------
@@ -764,11 +820,17 @@
       const sc = RULES.enemyScale || { damage: 1, attackSpeed: 0, hp: 1 };
       const hp = Math.round(e.hp * (sc.hp || 1));
       const iv = (e.atk.iv / (1 + (sc.attackSpeed || 0))).toFixed(2);
+      const eSrc = enemyPortraitSrc(it.data.id);
       return `
         <div class="sec-label" style="margin-bottom:8px;">Enemy Scout</div>
         <div class="hero-card">
-          <div class="hc-name">${esc(e.name)}</div>
-          <div class="hc-meta"><span class="cls-tag" style="background:${e.rank === 'Boss' ? '#9c6818' : '#8c2d24'}">${esc(e.rank)}</span><span>Range ${e.range || 1}</span></div>
+          <div class="hc-top">
+            ${eSrc ? `<div class="portrait sm"><img src="${eSrc}" alt="${esc(e.name)}" /></div>` : ''}
+            <div class="hc-title">
+              <div class="hc-name">${esc(e.name)}</div>
+              <div class="hc-meta"><span class="cls-tag" style="background:${e.rank === 'Boss' ? '#9c6818' : '#8c2d24'}">${esc(e.rank)}</span><span>Range ${e.range || 1}</span></div>
+            </div>
+          </div>
           <div class="hc-stats">
             <div class="stat-cell"><b>${hp}</b><span>HP</span></div>
             <div class="stat-cell" ${tipAttr(`Armor Class: ${e.ac} (${resistPct(e.ac)}%)`, `Reduces incoming physical damage by ${resistPct(e.ac)}%. Radiant ignores AC.`)}><b>${e.ac}</b><span>AC (${resistPct(e.ac)}%)</span></div>
@@ -783,6 +845,7 @@
     if (it.kind === 'unit') {
       const u = it.data;
       const isHero = u.side === 'H';
+      const uSrc = isHero ? portraitSrc(u.id) : enemyPortraitSrc(u.id);
       const stList = [];
       if (u.st.marked) stList.push("Hunter's Mark");
       if (u.st.hexed) stList.push('Hex');
@@ -801,7 +864,7 @@
         <div class="sec-label" style="margin-bottom:8px;">Live Combatant</div>
         <div class="hero-card">
           <div class="hc-top">
-            ${isHero ? `<div class="portrait sm"><img src="${portraitSrc(u.id)}" alt="" /><span class="tier-pip">T${u.tier}</span></div>` : ''}
+            ${uSrc ? `<div class="portrait sm"><img src="${uSrc}" alt="" />${isHero ? `<span class="tier-pip">T${u.tier}</span>` : ''}</div>` : ''}
             <div class="hc-title">
               <div class="hc-name">${esc(u.name)}</div>
               <div class="small muted">${u.alive ? 'Alive' : 'Fallen'}${u.ward > 0 ? ` · Ward ${Math.ceil(u.ward)}` : ''}${u.formHp > 0 ? ` · Form ${Math.ceil(u.formHp)}` : ''}</div>
@@ -1125,7 +1188,8 @@
     }
 
     if (side === 'H') {
-      const img = heroImg(id, unit);
+      const hKey = heroImgKey(id, unit);
+      const img = IMG_CACHE[hKey] || null;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = '#241c14';
@@ -1135,7 +1199,7 @@
         ctx.beginPath();
         ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        drawTokenPortrait(ctx, img, hKey, cx, cy, r);
         ctx.restore();
       }
       ctx.beginPath();
@@ -1145,7 +1209,26 @@
       ctx.stroke();
     } else {
       const def = ENEMIES[id] || { rank: 'Regular' };
-      drawEnemyEmblem(ctx, id, cx, cy, r, def.rank);
+      const eImg = ENEMY_IMG_CACHE[id];
+      if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = def.rank === 'Boss' ? '#3a1728' : def.rank === 'Elite' ? '#4a1d19' : '#351f1b';
+        ctx.fill();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+        ctx.clip();
+        drawTokenPortrait(ctx, eImg, id, cx, cy, r);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = def.rank === 'Boss' ? '#f2be54' : def.rank === 'Elite' ? '#e36b44' : '#c44b3f';
+        ctx.lineWidth = def.rank === 'Boss' ? 3.5 : 2.8;
+        ctx.stroke();
+      } else {
+        drawEnemyEmblem(ctx, id, cx, cy, r, def.rank);
+      }
     }
 
     // Brief white hit-flash overlay on damage impact

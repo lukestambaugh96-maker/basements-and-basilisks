@@ -28,19 +28,26 @@ const CFG = {
 
 function buildPortraits() {
   const heroDir = path.join(root, 'assets', 'heroes');
+  const enemyDir = path.join(root, 'assets', 'enemies');
   const wanted = [];
   for (const [id, h] of Object.entries(CFG.heroes.heroes)) {
     if (h.enabled === false) continue;
     const fname = id === 'laurel' ? 'mother_laurel.png' : `${id}.png`;
     const abs = path.join(heroDir, fname);
-    if (fs.existsSync(abs)) wanted.push({ key: id, abs });
+    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: id, abs });
   }
   for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon']) {
     const abs = path.join(heroDir, `${formKey}.png`);
-    if (fs.existsSync(abs)) wanted.push({ key: formKey, abs });
+    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs });
+  }
+  const enemyDefs = CFG.enemies.enemies || CFG.enemies;
+  for (const id of Object.keys(enemyDefs)) {
+    const abs = path.join(enemyDir, `${id}.png`);
+    if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs });
   }
 
   const out = {};
+  const enemyOut = {};
   try {
     const py = `
 import sys, json, io, base64
@@ -52,21 +59,26 @@ for e in entries:
     im.thumbnail((256, 256), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, format="WEBP", quality=82, method=6)
-    res.append({"key": e["key"], "uri": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")})
+    res.append({"group": e["group"], "key": e["key"], "uri": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")})
 sys.stdout.write(json.dumps(res))
 `;
     const encoded = JSON.parse(execFileSync('python3', ['-c', py], { input: JSON.stringify(wanted), maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }));
-    for (const item of encoded) out[item.key] = item.uri;
-    return { portraits: out, count: encoded.length, mode: 'webp-256' };
+    for (const item of encoded) {
+      if (item.group === 'enemy') enemyOut[item.key] = item.uri;
+      else out[item.key] = item.uri;
+    }
+    return { portraits: out, enemyPortraits: enemyOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, mode: 'webp-256' };
   } catch {
     for (const e of wanted) {
-      out[e.key] = 'data:image/png;base64,' + fs.readFileSync(e.abs).toString('base64');
+      const uri = 'data:image/png;base64,' + fs.readFileSync(e.abs).toString('base64');
+      if (e.group === 'enemy') enemyOut[e.key] = uri;
+      else out[e.key] = uri;
     }
-    return { portraits: out, count: wanted.length, mode: 'png-raw' };
+    return { portraits: out, enemyPortraits: enemyOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, mode: 'png-raw' };
   }
 }
 
-const { portraits, count, mode } = buildPortraits();
+const { portraits, enemyPortraits, count, enemyCount, mode } = buildPortraits();
 const css = read(path.join(proto, 'styles.css'));
 
 // Bundle exact locked engine + behaviour + run + VFX/SFX + UI into one clean IIFE (zero global leaks)
@@ -85,7 +97,7 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Basements &amp; Basilisks v0.25 · Act 1 Playable Prototype</title>
-  <meta name="description" content="Basements &amp; Basilisks v0.25 playable Act 1 (Lost Mine of Phandelver) prototype: 22 reworked heroes, 31 three-tier stat items, 8x8 South-vs-North Phandelver battlefields, procedural encounters, and Nezznar boss encounter." />
+  <meta name="description" content="Basements &amp; Basilisks v0.25 playable Act 1 (Lost Mine of Phandelver) prototype: 48 heroes, 31 three-tier stat items, 8x8 South-vs-North Phandelver battlefields, procedural encounters, and Nezznar boss encounter." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -98,6 +110,7 @@ ${css}
   <script>
 window.CFG = ${JSON.stringify(CFG)};
 window.PORTRAITS = ${JSON.stringify(portraits)};
+window.ENEMY_PORTRAITS = ${JSON.stringify(enemyPortraits)};
 (function () {
 ${engineSrc}
 })();
@@ -111,4 +124,4 @@ const distOut = path.join(root, 'dist', 'Basements_&_Basilisks_0.25.html');
 fs.mkdirSync(path.dirname(distOut), { recursive: true });
 fs.writeFileSync(rootOut, html, 'utf8');
 fs.writeFileSync(distOut, html, 'utf8');
-console.log(`Built v0.25 prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} portraits via ${mode})`);
+console.log(`Built v0.25 prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} hero + ${enemyCount} enemy portraits via ${mode})`);
