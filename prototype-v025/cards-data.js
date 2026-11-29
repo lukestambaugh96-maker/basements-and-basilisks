@@ -485,9 +485,15 @@ const GLOSSARY = {
   'Crit': 'Critical hit — doubles all rolled dice (flat bonuses are not doubled). Triggered by Nat 20, Stealth, or melee vs Stunned foes.',
   'Fizzle': 'Rolling a Natural 1 on an ability d20 roll cancels the cast and refunds 50% charge.',
   'Last Stand': 'Once per fight, dropping to 0 HP leaves the hero at 1 HP and invulnerable for 1.5s.',
+  'Homebrew': 'Run-wide party passive sitting in the top bar (max 4 slots). Sellable at 66% (85% with Guild Discount) to pivot your build.',
+  'Class Boon': 'Tier 3 personal passive chosen from 3 cards in your hero’s class deck (Multiclass adds the second class’s deck).',
+  'Epic Boon': 'Tier 4 capstone passive chosen from 3 cards in the 9-boon universal deck.',
+  'Legendary': 'Highest-tier equipment (34g) found in Rousing halls and Act 2–3 shops.',
+  'Twincast': 'Casts the ability a second time 0.25s later using the same d20 roll.',
 };
 
 const ENEMY_NOTES = {
+  // Act 1 — Lost Mine of Phandelver
   goblin: 'Fast melee swarmer.',
   goblin_archer: 'Backline ranged shooter.',
   wolf: 'Fast Pack swarmer. Gains +15% attack speed when adjacent to an allied enemy.',
@@ -502,8 +508,35 @@ const ENEMY_NOTES = {
   flameskull: 'Artillery Elite. Splash attacks and Fireball AoE every 6s — spread your party out!',
   lesser_skull: 'Ranged magic splash attacker.',
   ghoul: 'Double-strike melee brute; Stuns on every 3rd hit against the same hero.',
-  nezznar: 'Act 1 Boss. Casts Web on 3 heroes every 6s (8d6+10 magic + Restrained). At 50% HP casts Darkness (6s, blocks ranged attacks).',
+  nezznar: 'Act 1 Boss. Casts Web on 3 heroes every 6s (magic + Restrained). At 50% HP casts Darkness (6s, blocks ranged attacks).',
   giant_spider: 'Double-bite melee escort.',
+  // Act 2 — White Plume Mountain
+  gargoyle: 'High-AC volcanic stone bulwark (AC 19) — bring magic, Radiant, or STR penetration.',
+  steam_mephit: 'Ranged fire-splash imp that explodes on death, Burning adjacent heroes.',
+  mire_stalker: 'Fast double-strike melee brute applying stacking Poison on every hit.',
+  manticore: 'Triple-quill backline shooter (Range 4) with sustained ranged pressure.',
+  wight: 'Armored tomb warrior whose strikes inflict Necrosis (halves healing for 4s).',
+  shadow_assassin: 'Leaps straight onto your rearmost hero at fight start! High Evasion (30%) and Poison strikes.',
+  chain_devil: 'Reach-2 warden that Slows on hit and Restrains every 3rd attack.',
+  kelpie: 'Controller Elite. Pulls & Restrains your farthest hero at fight start, then casts Drowning Lure on 2 heroes.',
+  flesh_golem: 'Heavy brute Elite with splash attacks and attack-charged Slam (heavy physical + Stun).',
+  efreeti: 'Artillery Elite. Splash fire attacks and Hurl Flame AoE + heavy Burn — spread your party!',
+  ogre_mage: 'High-SR (20) oni caster. Cone of Cold AoE + Slow while generating a self-Ward.',
+  ctenmiir: 'Vampire Elite (25% Evasion, 40% attack lifesteal). Draining Bite heals and inflicts Necrosis.',
+  blackrazor: 'ACT 2 BOSS (Soul Drinker). Devours ANY death (ally, foe, or summon) for Ward + flat dmg + speed. Casts Soul Harvest AoE + Necrosis; cleanses, Wards, and enrages at 50% HP!',
+  // Act 3 — The Hells
+  bearded_devil: 'Infernal frontline bulwark whose glaive inflicts Bleed and 4s Necrosis.',
+  hell_hound: 'Fast Pack swarmer (+15% AS near allies) applying Burn on every bite.',
+  spined_devil: 'Evasive triple-dart flyer (Range 4) applying Burn on hit.',
+  cambion: 'High-SR magic artillery (20% Evasion) whose blasts Weaken heroes (-20% damage).',
+  bone_devil: 'Reach-2 skeletal controller applying Poison and 30% Slow on every hit.',
+  narzugon: 'High-AC (21) hell knight charging in fast with double Burning lance strikes.',
+  erinyes: 'Piercing Shooter Elite (25% Pierce, 20% Evasion). Hellish Volley snipes your 3 lowest-HP heroes + Poison.',
+  horned_devil: 'Splash melee Elite with Bleeding strikes and attack-charged Infernal Tail Sweep (AoE cleave + Stun).',
+  ice_devil: 'High-SR (22) Gelugon Elite. Slowing frost attacks and Wall of Frost (3 heroes + Restrained + self-Ward).',
+  pit_fiend: 'Infernal Lord Elite. Double Poison/Burn splash attacks, Hellfire Meteor AoE, and summons a Bearded Devil + Ward at 50% HP!',
+  risen_thrall: 'Necrotic undead warrior raised by Orcus; double strikes inflict 4s Necrosis.',
+  orcus: 'ACT 3 FINAL BOSS (Prince of Undeath). Splash magic + 5s Necrosis. Wand of Orcus blasts 4 heroes and raises Risen Thralls (max 2 alive / 4 total). At 50% HP: cleanses, gains massive Ward, raises 2 Thralls, and enrages!',
 };
 
 const TERRAIN_INFO = {
@@ -512,20 +545,24 @@ const TERRAIN_INFO = {
   water: { name: 'Shallow Water', desc: 'Impassable stream or pool — ranged attacks and spells can shoot over it.' },
   crates: { name: 'Supply Crates', desc: 'Blocks movement — ranged attacks and spells can shoot over them.' },
   wall: { name: 'Ruined Wall', desc: 'Blocks movement and ranged line of sight.' },
-  forge: { name: 'Spell Forge', desc: 'Impassable arcane forge — blocks movement and line of sight.' },
+  forge: { name: 'Spell Forge', desc: 'Impassable arcane forge — blocks movement and line of sight. Heroes adjacent gain +1 extra die on abilities.' },
   web: { name: 'Spider Web', desc: 'Stepping on a web Restrains a hero for 1s (2.5s cooldown).' },
   tower: { name: 'Watchtower', desc: 'Standing here grants +1 attack range.' },
   gate: { name: 'Iron Gate', desc: 'Impassable barrier.' },
+  steam: { name: 'Steam Vent', desc: 'Scalding volcanic vent — deals 3 magic fire damage per second to any unit standing on it.' },
+  lava: { name: 'Lava Vent', desc: 'Infernal fissure — deals 4 magic fire damage per second to any unit standing on it.' },
 };
 
 const CHOICE_META = {
   multiclass: { icon: '✦', desc: 'Grant one hero a secondary Class Feature with its own combat trigger for the rest of the run.' },
-  freeitem: { icon: '🎁', desc: 'Receive a random Uncommon item immediately into your stash.' },
-  purse: { icon: '💰', desc: 'Gain +15 gold immediately.' },
-  training: { icon: '⚔', desc: 'Permanently grant +2 to one hero’s primary ability score.' },
+  freeitem: { icon: '🎁', desc: 'Receive a random item into your stash (Uncommon in Act 1, Rare/Epic in Act 2, Epic/Legendary in Act 3).' },
+  purse: { icon: '💰', desc: 'Gain bonus gold immediately (15g Act 1 · 22g Act 2 · 30g Act 3).' },
+  training: { icon: '⚔', desc: 'Permanently boost one hero’s primary ability score (+2 Act 1 · +3 Act 2 · +4 Act 3).' },
   recruit: { icon: '🛡', desc: 'Draft 1 of 3 Tier 1 heroes for free onto your bench (or board).' },
   bargain_elite: { icon: '🔥', desc: 'Add an extra Elite enemy to the next fight; win for DOUBLE gold.' },
   bargain_more: { icon: '🃏', desc: 'Skip this reward; your next Choice screen offers 3 cards instead of 2.' },
+  homebrew: { icon: '📜', desc: 'Choose 1 of 3 party-wide Homebrew Rules for your 4-slot top bar (or pivot an existing slot).' },
+  devils_bargain: { icon: '😈', desc: 'Sign an infernal contract: pay 20g to promote a Tier 3 hero to Tier 4 + Epic Boon, or pay 16g for a Legendary item.' },
 };
 
 const CLASS_COLORS = {

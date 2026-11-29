@@ -1104,4 +1104,212 @@ button {
 @keyframes epFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes epPop { from { opacity: 0; transform: scale(0.92) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
+/* ---------- Act 2 & Act 3 Mood Accents ---------- */
+.pill.act-1 { background: rgba(47, 125, 79, 0.22); border-color: rgba(76, 196, 124, 0.55); color: #bff2d2; }
+.pill.act-2 { background: rgba(44, 118, 156, 0.26); border-color: rgba(102, 194, 232, 0.58); color: #c4ecff; }
+.pill.act-3 { background: rgba(168, 42, 34, 0.28); border-color: rgba(238, 102, 76, 0.62); color: #ffd0c4; }
+
+/* ---------- Legendary Item Rarity ---------- */
+.rar-pill.rar-Legendary {
+  background: linear-gradient(135deg, #b8740e, #f2be42);
+  color: #1a1004;
+  border: 1px solid #ffe494;
+  box-shadow: 0 0 8px rgba(242, 190, 66, 0.45);
+}
+.item-ico-box.rar-Legendary {
+  border-color: #f2be42;
+  background: radial-gradient(circle at center, rgba(242, 190, 66, 0.34), #1f1608);
+  box-shadow: 0 0 12px rgba(242, 190, 66, 0.35);
+}
+.event-popup.tone-gold { border-color: #d69d2c; background: linear-gradient(180deg, #fffaf0 0%, #f5e2ba 100%); }
+
+/* ---------- Party-Wide Homebrew Top Bar (4 Slots) ---------- */
+.homebrew-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(34, 28, 21, 0.96), rgba(23, 18, 13, 0.96));
+  border: 1px solid var(--border-dark);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  flex-wrap: wrap;
+}
+.hb-bar-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 8px;
+  border-right: 1px solid rgba(201, 155, 68, 0.24);
+  min-width: 112px;
+}
+.hb-bar-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-hi);
+}
+.hb-bar-count {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.hb-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+@media (max-width: 900px) {
+  .hb-slots { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+}
+.hb-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(194, 142, 54, 0.42);
+  background: linear-gradient(180deg, #2c241b, #1d1711);
+  min-height: 44px;
+  position: relative;
+}
+.hb-slot.empty {
+  border-style: dashed;
+  border-color: rgba(178, 163, 138, 0.28);
+  background: rgba(18, 14, 10, 0.45);
+  justify-content: center;
+  color: rgba(178, 163, 138, 0.55);
+  font-size: 12px;
+}
+.hb-slot.rar-Uncommon { border-color: rgba(76, 196, 124, 0.6); }
+.hb-slot.rar-Rare { border-color: rgba(84, 166, 245, 0.65); }
+.hb-slot.rar-Epic { border-color: rgba(185, 120, 255, 0.72); box-shadow: inset 0 0 10px rgba(185, 120, 255, 0.14); }
+.hb-slot-info {
+  flex: 1;
+  min-width: 0;
+}
+.hb-slot-name {
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #f7ebd2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-slot-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hb-stack-badge {
+  background: rgba(223, 168, 71, 0.24);
+  color: var(--brass-hi);
+  border: 1px solid rgba(223, 168, 71, 0.45);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 800;
+  font-size: 10.5px;
+}
+.hb-sell-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(201, 155, 68, 0.3);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+  flex-shrink: 0;
+}
+.hb-sell-btn:hover { color: #fff; border-color: #d9534f; background: rgba(168, 51, 42, 0.55); }
+
+/* ---------- Class Boon (T3) & Epic Boon (T4) Tags ---------- */
+.hc-boon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-top: 3px;
+  cursor: help;
+}
+.hc-boon-tag.t3 {
+  background: rgba(126, 62, 198, 0.16);
+  color: #5b229c;
+  border: 1px solid rgba(126, 62, 198, 0.36);
+}
+.hc-boon-tag.t4 {
+  background: linear-gradient(135deg, rgba(226, 162, 34, 0.24), rgba(184, 96, 18, 0.22));
+  color: #7a4204;
+  border: 1px solid rgba(196, 134, 24, 0.55);
+}
+
+/* ---------- Rousing Hall & Shop Homebrew Card ---------- */
+.rousing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2d2113 0%, #3d2814 55%, #23180f 100%);
+  border: 1.5px solid var(--brass-hi);
+  margin-bottom: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  flex-wrap: wrap;
+}
+.rousing-featured {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+  .rousing-featured { grid-template-columns: 1fr; }
+}
+.rousing-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fcf6e8, #eee0c2);
+  border: 2px solid var(--brass);
+  color: var(--ink);
+}
+.rousing-card.slot-card {
+  border-color: #2f7d4f;
+  background: linear-gradient(180deg, #f3fbf5, #d9eedf);
+}
+.rousing-card.hb-card {
+  border-color: #7c3ec6;
+  background: linear-gradient(180deg, #f8f2fe, #e6d7f9);
+}
+.rousing-card.sold {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+.shop-hb-strip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #f7f0fd, #e7d9f7);
+  border: 1.5px solid rgba(124, 62, 198, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.shop-hb-strip.sold { opacity: 0.48; }
+
+
 
