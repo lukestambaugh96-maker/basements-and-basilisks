@@ -480,7 +480,7 @@
   }
   function curEnterShop(run) {
     const a = curAct(run);
-    run.rerollCost = ECON.rerollStart;
+    run.rerollCost = 1;
     run.rerolled = false;
     run.shopRerolls = 0;
     if (a === 3) rollAct3Shop(run);
@@ -2826,7 +2826,7 @@
     }
 
     const purseAmt = a === 3 ? (ACT3_CFG.economy.purse || 30) : a === 2 ? (ACT2_CFG.economy.purse || 22) : ECON.purse;
-    const trainPts = a === 3 ? (ACT3_CFG.economy.trainingPts || 4) : a === 2 ? (ACT2_CFG.economy.trainingPts || 3) : ECON.trainingPts;
+    const trainPts = a === 3 ? (ACT3_CFG.economy.trainingPts || 4) : a === 2 ? (ACT2_CFG.economy.trainingPts || 3) : 2;
     const freeDesc = a === 3 ? 'Receive a random Epic or Legendary item into your stash.'
       : a === 2 ? 'Receive a random Rare or Epic relic into your stash.'
       : 'Receive a random Uncommon item into your stash.';
@@ -3006,7 +3006,7 @@
       ? `<div class="npc-banner"><img src="${bannerSrc}" alt="" /><div><h2 class="serif" style="margin:0;">${title}</h2>${note ? `<p class="small muted" style="margin:4px 0 0;">${note}</p>` : ''}</div></div>`
       : `<h2 class="serif">${title}</h2>${note ? `<p class="small muted mt-8">${note}</p>` : ''}`;
     if (sub.kind === 'training') {
-      const pts = a === 3 ? (ACT3_CFG.economy.trainingPts || 4) : a === 2 ? (ACT2_CFG.economy.trainingPts || 3) : ECON.trainingPts;
+      const pts = a === 3 ? (ACT3_CFG.economy.trainingPts || 4) : a === 2 ? (ACT2_CFG.economy.trainingPts || 3) : 2;
       panel.innerHTML = `${trainerBanner(`Training — Pick a Hero (+${pts} Key Stat)`, 'A seasoned veteran drills one hero in their primary discipline.')}<div class="choice-grid" id="subGrid"></div>`;
       const g = $('#subGrid', panel);
       for (const rec of run.roster) {
