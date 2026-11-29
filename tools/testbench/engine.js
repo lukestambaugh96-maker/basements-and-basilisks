@@ -186,7 +186,7 @@ function addWard(F, src, t, amt, replaceIfBigger = true) {
   amt = Math.max(0, roundAmt(amt)); if (!t.alive) return;
   if (replaceIfBigger) { if (amt > t.ward) { const gain = amt - t.ward; t.ward = amt; t.wardAbs = 0; t.wardSrc = src; if (src) src.stat.ward += gain; } }
   else { t.ward += amt; t.wardSrc = src; if (src) src.stat.ward += amt; }
-  ev(F, { k: 'ward', t, v: amt });
+  ev(F, { k: 'ward', s: src, t, v: amt });
   if (t.st.bond > 0 && t.bondShare > 0 && !F._bondSharing && amt > 0) {
     F._bondSharing = true;
     const shared = Math.floor(amt * t.bondShare);
@@ -261,7 +261,7 @@ function dealDamage(F, src, t, raw, type, o = {}) {
     }
   }
   if (amt + absorbed > 0) {
-    ev(F, { k: 'hit', s: src, t, v: amt + absorbed });
+    ev(F, { k: 'hit', s: src, t, v: amt + absorbed, type, attack: !!o.attack, ability: !!o.ability, dot: o.dot || null, crit: !!o.crit, area: !!o.area, onhit: !!o.onhit });
     if (src && src.side === 'H' && t.side === 'E' && t.st.hexed && src.def.onHexedDamage) src.def.onHexedDamage(F, src, t, amt + absorbed, type, o);
     if (t.side === 'H' && !t.summon && src && src.side === 'E') for (const a of alliesOf(F, t)) if (a.def.onAllyDamaged) a.def.onAllyDamaged(F, a, t, src, amt + absorbed);
     if (t.side === 'E' && t.alive && t.st.reverb > 0 && t.st.reverbSrc && t.st.reverbSrc.alive && t.st.reverbSrc.def.onReverbDamaged) t.st.reverbSrc.def.onReverbDamaged(F, t.st.reverbSrc, t, amt + absorbed);
@@ -608,11 +608,12 @@ function tickUnit(F, u) {
 function resolveCast(F, u) {
   const r = abilityRoll(F, u);
   u.atkT = atkIv(u);
-  ev(F, { k: 'd20', u, nat: r.nat });
+  ev(F, { k: 'd20', u, nat: r.nat, band: r.band, fizzle: !!r.fizzle, crit: !!r.crit, target: u.target || null });
   if (u.def.onSelfRoll) u.def.onSelfRoll(F, u, r);
   if (u.side === 'E') for (const h of F.units) if (h.alive && h.side === 'H' && !h.summon && h.def.onEnemyRoll) h.def.onEnemyRoll(F, h, u, r);
   if (r.fizzle) { u.charge = u.maxCharge * RULES.charge.refundShare; u.fizzles = (u.fizzles || 0) + 1; return; }
   u.casts = (u.casts || 0) + 1;
+  ev(F, { k: 'cast', u, nat: r.nat, band: r.band, crit: !!r.crit, target: u.target || null });
   if (u.mote && !u.def.dmgAb) { const t = acquire(F, u) || nearest(tfoes(F, u), u); if (t) { dealDamage(F, u, t, rollDice(u.mote.n, u.mote.x || 8, r.crit) + u.mote.flat, 'magic', { ability: true, crit: r.crit }); motePop(F, u, r); } u.mote = null; }
   u._castingAb = true; u._castCrit = r.crit;
   try { u.ab.cast(F, u, r); } finally { u._castingAb = false; u._castCrit = false; }
@@ -660,6 +661,7 @@ function summonDouble(F, src, ally, life, hpShare = 0.2) {
   dbl.range = ally.range; dbl.atk = Object.assign({}, ally.atk); dbl.ab = null; dbl.atkIvBase = ally.atkIvBase; dbl.ratio = ally.ratio; dbl.key = ally.key;
   dbl.maxCharge = 100; dbl.maxHp = Math.max(5, Math.floor(ally.maxHp * hpShare)); dbl.hp = dbl.maxHp; dbl.lastStand = true; dbl.atkT = 0.3; dbl.onHitItems = [];
   addUnit(F, dbl);
+  ev(F, { k: 'summon', s: src, t: dbl, tag: 'double' });
   return dbl;
 }
 function summonMinion(F, owner, opts) {
@@ -681,6 +683,7 @@ function summonMinion(F, owner, opts) {
   m.maxCharge = 100; m.maxHp = Math.max(5, roundAmt(opts.hp)); m.hp = m.maxHp; m.lastStand = true; m.atkT = opts.firstAtkT != null ? opts.firstAtkT : 0.35; m.onHitItems = [];
   if (opts.onGone) m.onGone = opts.onGone;
   addUnit(F, m);
+  ev(F, { k: 'summon', s: owner, t: m, tag: m.minionTag });
   return m;
 }
 function addPod(F, owner, x, y, opts) {
@@ -695,6 +698,7 @@ function addPod(F, owner, x, y, opts) {
   }
   const pod = Object.assign({ owner, x, y, tag, tickT: 0, interval: opts.interval || 2 }, opts);
   F.pods.push(pod);
+  ev(F, { k: 'pod', s: owner, x, y, tag });
   return pod;
 }
 function pushUnit(F, from, t, steps = 1) {
@@ -706,11 +710,12 @@ function pushUnit(F, from, t, steps = 1) {
   let moved = 0;
   for (let i = 0; i < count; i++) {
     const nx = t.x + dx, ny = t.y + dy;
-    if (!inb(nx, ny) || !passable(F, nx, ny)) return { moved, blocked: true, collidedWith: null };
+    if (!inb(nx, ny) || !passable(F, nx, ny)) { if (moved > 0) ev(F, { k: 'push', s: from, t, moved }); return { moved, blocked: true, collidedWith: null }; }
     const occ = unitAt(F, nx, ny);
-    if (occ) return { moved, blocked: true, collidedWith: occ };
+    if (occ) { if (moved > 0) ev(F, { k: 'push', s: from, t, moved }); return { moved, blocked: true, collidedWith: occ }; }
     moveTo(F, t, nx, ny); moved++;
   }
+  if (moved > 0) ev(F, { k: 'push', s: from, t, moved });
   return { moved, blocked: false, collidedWith: null };
 }
 function stealCharge(F, src, t, amt, ally) {
@@ -719,6 +724,7 @@ function stealCharge(F, src, t, amt, ally) {
   const taken = Math.min(t.charge || 0, amt);
   t.charge = Math.max(0, (t.charge || 0) - taken);
   if (ally && ally.alive && taken > 0) addCharge(ally, taken);
+  if (taken > 0) ev(F, { k: 'steal', s: src, t, ally, v: taken });
   return taken;
 }
 // Copy each hero's run-long state (def.carryKeys) back to their rec after a fight.

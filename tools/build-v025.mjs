@@ -35,7 +35,7 @@ function buildPortraits() {
     const abs = path.join(heroDir, fname);
     if (fs.existsSync(abs)) wanted.push({ key: id, abs });
   }
-  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form']) {
+  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon']) {
     const abs = path.join(heroDir, `${formKey}.png`);
     if (fs.existsSync(abs)) wanted.push({ key: formKey, abs });
   }
@@ -69,12 +69,13 @@ sys.stdout.write(json.dumps(res))
 const { portraits, count, mode } = buildPortraits();
 const css = read(path.join(proto, 'styles.css'));
 
-// Bundle exact locked engine + behaviour + run + UI into one clean IIFE (zero global leaks)
+// Bundle exact locked engine + behaviour + run + VFX/SFX + UI into one clean IIFE (zero global leaks)
 const engineSrc = [
   read(path.join(tb, 'engine.js')),
   read(path.join(tb, 'behaviour.js')),
   read(path.join(tb, 'run.js')),
   read(path.join(proto, 'cards-data.js')),
+  read(path.join(proto, 'vfx-sfx.js')),
   read(path.join(proto, 'ui.js')),
 ].join('\n\n').replace(/<\/script>/gi, '<\\/script>');
 

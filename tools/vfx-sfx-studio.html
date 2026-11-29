@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VFX &amp; SFX Studio · Basements &amp; Basilisks v0.25 (48 Heroes)</title>
+<style>
+:root{
+  --bg:#1c1610; --panel:#272018; --panel2:#32281e; --line:#574634;
+  --ink:#f4e9d3; --mute:#b8a68e; --gold:#e8b848; --red:#d64538; --teal:#4cc9d6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,sans-serif;padding:14px}
+.wrap{max-width:1320px;margin:0 auto;display:grid;gap:12px}
+header{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:1.35rem;letter-spacing:.02em;color:var(--gold)}
+.sub{margin:2px 0 0;color:var(--mute);font-size:.82rem}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=text]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font:inherit;width:100%}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 12px;font:600 .84rem/1.1 inherit;cursor:pointer;transition:all .12s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.primary{background:#8f241a;border-color:#c43c2e;color:#fff}
+.btn.primary:hover{background:#b02c20}
+.btn.gold{background:#946b1a;border-color:#e8b848;color:#fff}
+.btn.on{background:#1c5e6e;border-color:#4cc9d6;color:#fff}
+.hero-list{display:grid;gap:4px;max-height:540px;overflow:auto;padding-right:4px}
+.hbtn{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:5px;border:1px solid transparent;background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit}
+.hbtn:hover{border-color:var(--line)}
+.hbtn.on{border-color:var(--gold);background:#3d3020}
+.dot{width:10px;height:10px;border-radius:50%}
+.meta{font-size:.74rem;color:var(--mute)}
+.stage{display:grid;gap:10px}
+canvas{width:100%;max-width:720px;aspect-ratio:8/7;background:#16110c;border:1px solid var(--line);border-radius:8px;display:block;margin:0 auto}
+.pill{font-size:.74rem;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.info{grid-template-columns:1fr}}
+.ibox{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.8rem}
+.ibox b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Combat VFX &amp; SFX Studio</h1>
+      <p class="sub">Audition all 48 hero basic attacks, signature abilities, Web Audio SFX, and chaotic 3v4 readability.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnMute">🔊 Sound ON</button>
+      <label class="row" style="font-size:.8rem;color:var(--mute)">Vol <input type="range" id="volRange" min="0" max="100" value="55" style="width:90px"></label>
+      <label class="row" style="font-size:.8rem;color:var(--mute)">Speed <select id="spdSel" style="width:auto"><option value="0.35">0.35×</option><option value="0.65">0.65×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card">
+      <div class="row">
+        <select id="clsFilt">
+          <option value="ALL">All 12 Classes (48 Heroes)</option>
+          <option>Barbarian</option><option>Bard</option><option>Cleric</option><option>Druid</option>
+          <option>Fighter</option><option>Monk</option><option>Paladin</option><option>Ranger</option>
+          <option>Rogue</option><option>Sorcerer</option><option>Warlock</option><option>Wizard</option>
+        </select>
+        <input type="text" id="searchIn" placeholder="Filter hero, attack, ability...">
+      </div>
+      <div class="hero-list" id="heroList"></div>
+    </section>
+
+    <section class="card stage">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <b id="curTitle" style="font-size:1.15rem;color:var(--gold)">Arthur</b>
+          <span class="pill" id="curSub">Fighter · Range 1</span>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnAtk">⚔ Basic Attack</button>
+          <button class="btn primary" id="btnAb">✦ Signature Ability</button>
+          <button class="btn gold" id="btnNat20">★ Nat 20 Ability</button>
+          <button class="btn" id="btnFizz">💨 Fizzle</button>
+          <button class="btn" id="btnChaos">🔥 Chaos 3v4 Test</button>
+        </div>
+      </div>
+
+      <canvas id="arena" width="720" height="630"></canvas>
+
+      <div class="info">
+        <div class="ibox"><b>Basic Attack:</b> <span id="atkInfo"></span></div>
+        <div class="ibox"><b>Signature Ability:</b> <span id="abInfo"></span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="../prototype-v025/vfx-sfx.js"></script>
+<script>
+(() => {
+  const ROSTER = [
+    ['arthur','Arthur','Fighter',1,'Longsword','Alert Strike'],
+    ['bram','Bram','Cleric',1,'Warhammer','Cure Wounds'],
+    ['faelan','Faelan','Wizard',3,'Ray of Frost','Shield'],
+    ['wallaby','Wallaby','Rogue',2,'Thrown Dagger','Dagger Toss'],
+    ['dane','Sir Dane','Paladin',1,'Longsword','Compelled Duel'],
+    ['lorcan','Lorcan','Ranger',4,'Longbow','Twin Shot'],
+    ['juniper','Juniper','Druid',1,'Shillelagh','Entangle'],
+    ['rosalind','Rosalind','Bard',3,'Vicious Mockery','Inspiring Verse'],
+    ['zark','Zark','Barbarian',1,'Greataxe','Reckless Swing'],
+    ['naill','Naill','Monk',1,'Unarmed Strike','Flurry of Blows'],
+    ['nettle','Nettle','Warlock',3,'Eldritch Blast','Hellfire Curse'],
+    ['pillar','Pillar','Barbarian',1,'Maul of Faith','Toss'],
+    ['laurel','Mother Laurel','Paladin',1,'Verdant Glaive','Verdant Strike'],
+    ['lumen','Lumen','Warlock',3,'Sacred Beam','Sunbeam'],
+    ['jamison','Brother Jamison','Cleric',1,'Mace','Emboldening Bond'],
+    ['zoe','Zoe','Fighter',1,'Runed Hammer','Rummage'],
+    ['toot','Toot','Bard',2,'Brass Honk','Animate Gold'],
+    ['gilthrax','Gilthrax','Fighter',1,'Gilded Greataxe','Arcane Shield'],
+    ['velith','Velith','Rogue',1,'Venom Dagger','Cloak of Darkness'],
+    ['cinder','Cinder','Sorcerer',4,'Fire Bolt','Scorching Ray'],
+    ['gains','Gains','Wizard',4,'Alchemical Bolt','Gilded Beam'],
+    ['corvin','Corvin','Ranger',1,'Twin Shortswords','Dread Ambush'],
+    ['saint','Saint','Cleric',4,'Toll the Dead','Mirror Blessing'],
+    ['kaska','Kaska','Druid',1,'Moon Sickle','Moonlit Pounce'],
+    ['durn','Durn','Barbarian',1,'Spiked Gauntlets','Spiked Hug'],
+    ['falcorn','Falcorn','Barbarian',1,'Talon Greataxe','Falcon Dive'],
+    ['moxie','Moxie','Bard',3,'Juggled Dagger','Cloud of Daggers'],
+    ['corporal_tobbin','Corporal Tobbin','Bard',1,'Shortsword & Buckler','Rallying Horn'],
+    ['father_gorr','Father Gorr','Cleric',1,'Warhammer',"War Priest's Command"],
+    ['thia','Thia','Druid',3,'Flaming Acorn','Pinecone Barrage'],
+    ['morel','Morel','Druid',2,'Spore Bolt','Symbiotic Bloom'],
+    ['maxim','Maxim','Fighter',3,'Dual Hand Crossbows','Sharpshooter Shot'],
+    ['vela','Vela','Monk',1,'Draining Palm','Hand of Harm'],
+    ['suna','Suna','Monk',4,'Yumi Longbow','Deft Shot'],
+    ['burbrax','Burbrax','Monk',1,'Staggering Fist','Firewater Breath'],
+    ['lady_malice','Lady Malice','Paladin',1,'Iron Flail','Conquering Presence'],
+    ['petra','Petra','Paladin',1,'Dragonnel Lance','Dragonnel Charge'],
+    ['tova','Tova','Ranger',2,'Climbing Spear',"Falconer's Call"],
+    ['colony','Colony','Ranger',1,'Smoker Flail','Hive Surge'],
+    ['nix','Nix','Rogue',3,'Arcane Sling','Mage Hand Sabotage'],
+    ['rico','Rico','Rogue',1,'Cutlass','Fancy Footwork'],
+    ['ylowyn','Ylowyn','Sorcerer',3,'Telepathic Spark',"Flumphry's Spores"],
+    ['hewitt','Hewitt','Sorcerer',3,'Orderly Bolt','Overclock'],
+    ['chuk','Chuk','Sorcerer',3,'Chaos Bolt','Wild Surge'],
+    ['leagues','Leagues','Warlock',4,'Eldritch Torrent','Abyssal Surge'],
+    ['malthrax','Malthrax','Warlock',1,'Blood Greatsword',"Hexblade's Curse"],
+    ['orlo','Orlo','Wizard',4,'Arcane Spark','Magic Missile'],
+    ['bellin','Bellin','Wizard',3,'Necrotic Bolt','Death Knell']
+  ].map(([id, name, cls, rng, atkName, abName]) => ({ id, name, cls, rng, atkName, abName }));
+
+  const fx = new window.BB_CombatFX();
+  const canvas = document.getElementById('arena');
+  const ctx = canvas.getContext('2d');
+  const COLS = 8, ROWS = 7;
+  let cur = ROSTER[0];
+  let chaos = false, chaosT = 0, simT = 0, lastTs = performance.now();
+  let units = [], pods = [], fireTiles = {}, floaters = [];
+
+  function mkUnit(u) {
+    return Object.assign({ alive: true, lx: 0, ly: 0, flash: 0, castGlow: 0, ward: 0, wardSrc: null, form: null, formHp: 0, bondBy: null, st: {} }, u);
+  }
+
+  function metrics() {
+    const pad = 22;
+    const cw = (canvas.width - pad * 2) / COLS;
+    const ch = (canvas.height - pad * 2) / ROWS;
+    return { ox: pad, oy: pad, cw, ch, sz: Math.min(cw, ch) };
+  }
+  function cc(gx, gy) {
+    const m = metrics();
+    return { cx: m.ox + (gx + 0.5) * m.cw, cy: m.oy + (gy + 0.5) * m.ch };
+  }
+
+  function setupSolo() {
+    pods = []; fireTiles = {};
+    const dist = cur.rng > 1 ? Math.min(4, cur.rng) : 1;
+    const hy = dist > 1 ? 5 : 4;
+    const ey = Math.max(1, hy - dist);
+    units = [
+      mkUnit({ fid: 1, side: 'H', id: cur.id, name: cur.name, x: 3.5, y: hy }),
+      mkUnit({ fid: 2, side: 'E', id: 'bugbear', name: 'Target', x: 3.5, y: ey }),
+      mkUnit({ fid: 3, side: 'E', id: 'goblin', name: 'Flank', x: 5, y: ey }),
+      mkUnit({ fid: 4, side: 'H', id: 'arthur', name: 'Ally', x: 1.5, y: hy })
+    ];
+  }
+
+  function setupChaos() {
+    pods = []; fireTiles = {};
+    const picks = [cur];
+    while (picks.length < 3) {
+      const cand = ROSTER[Math.floor(Math.random() * ROSTER.length)];
+      if (!picks.includes(cand)) picks.push(cand);
+    }
+    units = [
+      mkUnit({ fid: 1, side: 'H', id: picks[0].id, name: picks[0].name, x: 2, y: 4 }),
+      mkUnit({ fid: 2, side: 'H', id: picks[1].id, name: picks[1].name, x: 4, y: 5 }),
+      mkUnit({ fid: 3, side: 'H', id: picks[2].id, name: picks[2].name, x: 6, y: 5 }),
+      mkUnit({ fid: 4, side: 'E', id: 'ogre', name: 'Klarg', x: 3, y: 2 }),
+      mkUnit({ fid: 5, side: 'E', id: 'goblin', name: 'Goblin', x: 5, y: 3 }),
+      mkUnit({ fid: 6, side: 'E', id: 'goblin_archer', name: 'Archer', x: 6, y: 1 }),
+      mkUnit({ fid: 7, side: 'E', id: 'nezznar', name: 'Nezznar', x: 2, y: 1 })
+    ];
+  }
+
+  function applyHeroPersistent(src, tgt) {
+    const ally = units.find(u => u.side === 'H' && u !== src) || src;
+    const id = src.id;
+    if (id === 'moxie') pods.push({ owner: src, x: tgt.x, y: tgt.y, tag: 'daggers', life: 4.0, interval: 1.0, tickT: 0 });
+    else if (id === 'morel') { src.form = 'symbiotic'; src.formHp = 60; const offX = pods.length % 2 === 0 ? -1.1 : 0.8; const offY = pods.length % 2 === 0 ? 0.2 : 1.0; pods.push({ owner: src, x: Math.max(0.5, Math.min(7.5, tgt.x + offX)), y: Math.max(0.5, Math.min(6.5, tgt.y + offY)), tag: 'mushroom', life: 8.0, interval: 2.0, tickT: 0 }); }
+    else if (id === 'juniper' || id === 'laurel') tgt.st.root = 3.5;
+    else if (id === 'dane' || id === 'lady_malice') { tgt.st.taunt = 3.5; tgt.st.tauntSrc = src; src.ward = 40; src.wardSrc = src; }
+    else if (id === 'faelan' || id === 'gilthrax') { ally.ward = 55; ally.wardSrc = src; }
+    else if (id === 'corporal_tobbin') { src.ward = 40; src.wardSrc = src; src.st.acMod = 4; src.st.acModT = 4.0; ally.st.acMod = 4; ally.st.acModT = 4.0; }
+    else if (id === 'jamison') { ally.st.bond = 5.0; ally.bondBy = src; src.st.bond = 5.0; src.bondBy = src; }
+    else if (id === 'hewitt') { ally.st.statBuffT = 4.0; }
+    else if (id === 'ylowyn') { ally.st.twincast = 1; ally.ward = 30; ally.wardSrc = src; tgt.st.disadv = 3.0; }
+    else if (id === 'thia') { src.form = 'squirrel'; src.formHp = 40; tgt.st.burn = 3; tgt.st.burnT = 4.0; }
+    else if (id === 'kaska') { src.form = 'panther'; src.formHp = 50; tgt.st.root = 2.5; }
+    else if (id === 'cinder') { fireTiles[`${tgt.x},${tgt.y}`] = { tx: tgt.x, ty: tgt.y, t: 4.5 }; tgt.st.burn = 3; tgt.st.burnT = 4.0; }
+    else if (id === 'bellin') { tgt.st.reverb = 5.0; tgt.st.necrosis = 4.0; }
+    else if (id === 'vela') { tgt.st.necrosis = 4.0; }
+    else if (id === 'durn') { tgt.st.root = 2.0; tgt.st.bleed = 4; }
+    else if (id === 'pillar' || id === 'falcorn') { tgt.st.stun = 2.2; }
+    else if (id === 'colony' || id === 'lorcan' || id === 'tova') { tgt.st.marked = true; }
+    else if (id === 'nettle' || id === 'leagues' || id === 'malthrax') { tgt.st.hexed = true; }
+    else if (id === 'velith') { tgt.st.poison = 4; src.st.stealth = 2.5; }
+    else if (id === 'burbrax') { tgt.st.burn = 4; tgt.st.burnT = 4.0; tgt.st.disadv = 3.0; }
+    else if (id === 'petra') { ally.st.petraAura = 4.0; }
+    else if (id === 'nix') { tgt.st.disadv = 3.5; }
+    else if (id === 'rico') { src.ward = 35; src.wardSrc = src; tgt.st.taunt = 2.5; tgt.st.tauntSrc = src; }
+  }
+
+  function tickPersistent(dt) {
+    simT += dt;
+    for (const k of Object.keys(fireTiles)) { fireTiles[k].t -= dt; if (fireTiles[k].t <= 0) delete fireTiles[k]; }
+    for (let i = pods.length - 1; i >= 0; i--) {
+      const p = pods[i];
+      p.tickT = (p.tickT + dt) % (p.interval || 2);
+      if (p.life != null) { p.life -= dt; if (p.life <= 0) pods.splice(i, 1); }
+    }
+    for (const u of units) {
+      const s = u.st;
+      for (const k of ['root', 'stun', 'taunt', 'bond', 'statBuffT', 'acModT', 'invuln', 'burnT', 'necrosis', 'reverb', 'disadv', 'stealth', 'petraAura']) {
+        if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
+      }
+      if (u.ward > 0) {
+        u.ward = Math.max(0, u.ward - dt * 9);
+        if (u.ward <= 0) fx.spawnWardBreak(u);
+      }
+      if (u.formHp > 0) {
+        u.formHp = Math.max(0, u.formHp - dt * 10);
+        if (u.formHp <= 0) u.form = null;
+      }
+    }
+  }
+
+  function fireAtk(src, tgt) {
+    const prof = fx.spawnAttack(src, tgt, {});
+    const dx = Math.sign(tgt.x - src.x), dy = Math.sign(tgt.y - src.y);
+    src.lx = dx * ((prof && prof.lunge) || 10); src.ly = dy * ((prof && prof.lunge) || 10);
+    tgt.flash = 0.8; tgt.lx = dx * 4; tgt.ly = dy * 4;
+    floaters.push({ x: tgt.x, y: tgt.y, text: `-${12 + Math.floor(Math.random() * 14)}`, col: '#ffebe0', t: 0, dur: 0.78 });
+  }
+
+  function fireAb(src, tgt, nat20) {
+    src.castGlow = 1;
+    const ab = fx.spawnAbility(src, tgt, { nat: nat20 ? 20 : 14, crit: !!nat20 });
+    applyHeroPersistent(src, tgt);
+    tgt.flash = 1;
+    if (ab && ab.label) floaters.push({ x: src.x, y: src.y - 0.55, text: ab.label, col: ab.col, t: 0, dur: 0.95, big: true });
+    if (nat20) floaters.push({ x: src.x, y: src.y - 0.95, text: 'NAT 20!', col: '#ffe066', t: 0, dur: 1.0, big: true });
+  }
+
+  function selectHero(h) {
+    cur = h;
+    chaos = false;
+    document.getElementById('btnChaos').classList.remove('on');
+    setupSolo();
+    const hfx = window.BB_HERO_FX[h.id];
+    document.getElementById('curTitle').textContent = h.name;
+    document.getElementById('curSub').textContent = `${h.cls} · Range ${h.rng}`;
+    document.getElementById('atkInfo').textContent = `${h.atkName} → shape: ${hfx.atk.shape}, sfx: ${hfx.atk.sfx}`;
+    document.getElementById('abInfo').textContent = `${h.abName} → shape: ${hfx.ab.shape}, sfx: ${hfx.ab.sfx}`;
+    renderList();
+  }
+
+  function renderList() {
+    const cls = document.getElementById('clsFilt').value;
+    const q = document.getElementById('searchIn').value.trim().toLowerCase();
+    const list = ROSTER.filter(h => (cls === 'ALL' || h.cls === cls) && (!q || h.name.toLowerCase().includes(q) || h.atkName.toLowerCase().includes(q) || h.abName.toLowerCase().includes(q)));
+    const el = document.getElementById('heroList');
+    el.innerHTML = list.map(h => {
+      const hfx = window.BB_HERO_FX[h.id];
+      return `<button class="hbtn${h.id === cur.id ? ' on' : ''}" data-id="${h.id}">
+        <span class="dot" style="background:${hfx.col}"></span>
+        <div><b>${h.name}</b><div class="meta">${h.atkName} · ${h.abName}</div></div>
+        <span class="meta">${h.cls}</span>
+      </button>`;
+    }).join('');
+  }
+
+  document.getElementById('heroList').onclick = e => {
+    const b = e.target.closest('[data-id]');
+    if (!b) return;
+    window.BB_SFX.unlock();
+    const h = ROSTER.find(x => x.id === b.dataset.id);
+    if (h) { selectHero(h); fireAb(units[0], units[1], false); }
+  };
+  document.getElementById('clsFilt').onchange = renderList;
+  document.getElementById('searchIn').oninput = renderList;
+  document.getElementById('btnAtk').onclick = () => { window.BB_SFX.unlock(); if (chaos) { chaos = false; document.getElementById('btnChaos').classList.remove('on'); setupSolo(); } fireAtk(units[0], units[1]); };
+  document.getElementById('btnAb').onclick = () => { window.BB_SFX.unlock(); if (chaos) { chaos = false; document.getElementById('btnChaos').classList.remove('on'); setupSolo(); } fireAb(units[0], units[1], false); };
+  document.getElementById('btnNat20').onclick = () => { window.BB_SFX.unlock(); if (chaos) { chaos = false; document.getElementById('btnChaos').classList.remove('on'); setupSolo(); } fireAb(units[0], units[1], true); };
+  document.getElementById('btnFizz').onclick = () => { window.BB_SFX.unlock(); fx.spawnFizzle(units[0]); floaters.push({ x: units[0].x, y: units[0].y - 0.5, text: 'FIZZLE!', col: '#ff7068', t: 0, dur: 0.9, big: true }); };
+  document.getElementById('btnChaos').onclick = () => {
+    window.BB_SFX.unlock();
+    chaos = !chaos;
+    document.getElementById('btnChaos').classList.toggle('on', chaos);
+    if (chaos) setupChaos(); else setupSolo();
+  };
+  document.getElementById('btnMute').onclick = () => {
+    window.BB_SFX.setEnabled(!window.BB_SFX.enabled);
+    document.getElementById('btnMute').textContent = window.BB_SFX.enabled ? '🔊 Sound ON' : '🔇 Muted';
+  };
+  document.getElementById('volRange').oninput = e => window.BB_SFX.setVolume(Number(e.target.value) / 100);
+
+  function frame(ts) {
+    const spd = Number(document.getElementById('spdSel').value) || 1;
+    const dt = Math.min(0.06, (ts - lastTs) / 1000) * spd;
+    lastTs = ts;
+    fx.step(dt);
+    tickPersistent(dt);
+
+    if (chaos) {
+      chaosT -= dt;
+      if (chaosT <= 0) {
+        chaosT = 0.28 + Math.random() * 0.24;
+        const heroes = units.filter(u => u.side === 'H');
+        const foes = units.filter(u => u.side === 'E');
+        const isHeroTurn = Math.random() < 0.72;
+        const src = isHeroTurn ? heroes[Math.floor(Math.random() * heroes.length)] : foes[Math.floor(Math.random() * foes.length)];
+        const tgt = isHeroTurn ? foes[Math.floor(Math.random() * foes.length)] : heroes[Math.floor(Math.random() * heroes.length)];
+        if (isHeroTurn && Math.random() < 0.36) fireAb(src, tgt, Math.random() < 0.14);
+        else fireAtk(src, tgt);
+      }
+    }
+
+    const m = metrics();
+    const F_MOCK = { t: simT, units, pods, fireTiles };
+    ctx.save();
+    ctx.fillStyle = '#18130d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (fx.shake > 0.2) ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake);
+
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        ctx.fillStyle = (x + y) % 2 === 0 ? (y >= 4 ? '#2d261c' : '#261e19') : (y >= 4 ? '#262018' : '#201814');
+        ctx.fillRect(m.ox + x * m.cw, m.oy + y * m.ch, m.cw, m.ch);
+      }
+    }
+    ctx.strokeStyle = 'rgba(200,165,90,0.22)'; ctx.strokeRect(m.ox, m.oy, COLS * m.cw, ROWS * m.ch);
+
+    if (window.BB_PersistentFX) window.BB_PersistentFX.drawGround(ctx, F_MOCK, cc, m.sz, simT);
+    fx.drawLayer(ctx, 'ground', cc, m.sz);
+
+    for (const u of units) {
+      u.lx *= Math.max(0, 1 - dt * 13);
+      u.ly *= Math.max(0, 1 - dt * 13);
+      u.flash = Math.max(0, u.flash - dt * 5);
+      u.castGlow = Math.max(0, u.castGlow - dt * 2.2);
+      const { cx, cy } = cc(u.x, u.y);
+      const r = m.sz * 0.34;
+      const hfx = u.side === 'H' ? window.BB_HERO_FX[u.id] : null;
+      const px = cx + u.lx, py = cy + u.ly + Math.sin(ts / 240 + u.fid) * 1.4;
+      ctx.save();
+      if (u.st && u.st.stealth > 0) ctx.globalAlpha = 0.52;
+      if (u.castGlow > 0.05) {
+        ctx.save(); ctx.globalAlpha = u.castGlow;
+        ctx.beginPath(); ctx.arc(px, py, r + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = hfx ? hfx.col : '#e35d44'; ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = u.side === 'H' ? '#2c241b' : '#3a1d19'; ctx.fill();
+      ctx.strokeStyle = hfx ? hfx.col : '#d65242'; ctx.lineWidth = 3; ctx.stroke();
+      if (u.flash > 0.05) {
+        ctx.save(); ctx.globalAlpha = u.flash * 0.55;
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#f5ead6'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(u.name.slice(0, 12), px, py + 4);
+      ctx.restore();
+      if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, px, py, r, simT);
+    }
+
+    fx.drawLayer(ctx, 'air', cc, m.sz);
+
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const fl = floaters[i];
+      fl.t += dt;
+      if (fl.t >= fl.dur) { floaters.splice(i, 1); continue; }
+      const p = fl.t / fl.dur, pos = cc(fl.x, fl.y);
+      ctx.save(); ctx.globalAlpha = 1 - p * p;
+      ctx.font = `800 ${fl.big ? 15 : 13}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillStyle = '#000'; ctx.fillText(fl.text, pos.cx + 1, pos.cy - 24 - p * 32 + 1);
+      ctx.fillStyle = fl.col; ctx.fillText(fl.text, pos.cx, pos.cy - 24 - p * 32);
+      ctx.restore();
+    }
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+
+  selectHero(ROSTER[0]);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

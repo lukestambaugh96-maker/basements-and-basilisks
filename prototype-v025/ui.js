@@ -88,7 +88,10 @@
   }
   function heroImg(id, u) {
     if (u && u.side === 'H') {
+      if (u.minionTag === 'homunculus' && IMG_CACHE.flesh_homunculus) return IMG_CACHE.flesh_homunculus;
       if (id === 'kaska' && u.form && IMG_CACHE.kaska_form) return IMG_CACHE.kaska_form;
+      if (id === 'morel' && u.form && IMG_CACHE.morel_form) return IMG_CACHE.morel_form;
+      if (id === 'thia' && u.form && IMG_CACHE.thia_form) return IMG_CACHE.thia_form;
       if (id === 'arthur' && u.st && u.st.dodge > 0 && IMG_CACHE.arthur_form) return IMG_CACHE.arthur_form;
       if (id === 'pillar' && (u.rage2 > 0 || u.ward > 0) && IMG_CACHE.pillar_form) return IMG_CACHE.pillar_form;
     }
@@ -115,8 +118,9 @@
     tickAcc: 0,
     lastFrame: 0,
     rafId: 0,
-    visUnits: new Map(), // fid -> { x, y, lx, ly, flash }
-    visFx: [], // projectiles / rings
+    visUnits: new Map(), // fid -> { x, y, lx, ly, flash, castGlow }
+    visFx: [], // legacy fallback
+    combatFx: (typeof window !== 'undefined' && window.BB_CombatFX) ? new window.BB_CombatFX() : null,
     floaters: [],
     evCursor: 0,
     fxCursor: 0,
@@ -217,12 +221,14 @@
 
   function launchFight() {
     if (!onBoard(S.run).length) return toast('Place at least 1 hero on the board!');
+    if (window.BB_SFX) window.BB_SFX.unlock();
     S.fight = startRunFight(S.run, { headless: false });
     S.visUnits.clear();
     for (const u of S.fight.units) {
-      S.visUnits.set(u.fid, { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0 });
+      S.visUnits.set(u.fid, { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0 });
     }
     S.visFx = [];
+    if (S.combatFx) S.combatFx.reset();
     S.floaters = [];
     S.evCursor = 0;
     S.fxCursor = 0;
@@ -695,6 +701,7 @@
             <button class="btn sm ${!S.paused && S.speed === 2 ? 'active' : ''}" data-spd="2">2&times;</button>
             <button class="btn sm ${!S.paused && S.speed === 4 ? 'active' : ''}" data-spd="4">4&times;</button>
           </div>
+          <button class="btn sm" id="btnSound">${window.BB_SFX && !window.BB_SFX.enabled ? '🔇 Muted' : '🔊 SFX'}</button>
           <button class="btn sm" id="btnSkip">Skip</button>
         </div>
       `;
@@ -702,6 +709,12 @@
       bar.querySelectorAll('[data-spd]').forEach(b => {
         b.onclick = () => { S.paused = false; S.speed = Number(b.dataset.spd); render(); };
       });
+      $('#btnSound', bar).onclick = () => {
+        if (!window.BB_SFX) return;
+        window.BB_SFX.setEnabled(!window.BB_SFX.enabled);
+        if (window.BB_SFX.enabled) { window.BB_SFX.unlock(); window.BB_SFX.play('radiantChime', { ui: true, gainScale: 0.7 }); }
+        render();
+      };
       $('#btnSkip', bar).onclick = () => {
         if (!S.fight || S.fight.over) return;
         while (!S.fight.over) stepFight(S.fight);
@@ -1074,10 +1087,20 @@
   }
 
   function drawUnitToken(ctx, opts) {
-    const { cx, cy, r, side, id, name, tier, hp, maxHp, ward, formHp, charge, maxCharge, selected, unit } = opts;
+    const { cx, cy: rawCy, r, side, id, name, tier, hp, maxHp, ward, formHp, charge, maxCharge, selected, unit, flash, castGlow } = opts;
+    const isAir = !!(unit && unit.st && unit.st.airborne > 0);
+    const cy = isAir ? rawCy - r * 0.55 : rawCy;
     ctx.save();
-    if (unit && unit.st && unit.st.stealth > 0) ctx.globalAlpha = 0.55;
-    if (unit && unit.summon) ctx.globalAlpha = 0.78;
+    if (unit && unit.st && unit.st.stealth > 0) ctx.globalAlpha = 0.52;
+    if (unit && unit.summon) ctx.globalAlpha = 0.85;
+
+    // Ground shadow when airborne (e.g. Falcorn dive)
+    if (isAir) {
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, rawCy + r * 0.45, r * 0.75, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Selection halo
     if (selected) {
@@ -1088,13 +1111,17 @@
       ctx.stroke();
     }
 
-    // Cast glow
-    if (unit && unit.casting) {
+    // Cast glow (using hero signature colour when available)
+    if ((unit && unit.casting) || (castGlow && castGlow > 0.05)) {
+      const hfx = side === 'H' && window.BB_resolveHeroFx ? window.BB_resolveHeroFx(unit || id) : null;
+      ctx.save();
+      ctx.globalAlpha = Math.max(unit && unit.casting ? 0.9 : 0, castGlow || 0);
       ctx.beginPath();
-      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-      ctx.strokeStyle = '#6ec8ff';
-      ctx.lineWidth = 3;
+      ctx.arc(cx, cy, r + 4 + (1 - (castGlow || 0)) * 5, 0, Math.PI * 2);
+      ctx.strokeStyle = hfx ? hfx.col : '#6ec8ff';
+      ctx.lineWidth = 3.5;
       ctx.stroke();
+      ctx.restore();
     }
 
     if (side === 'H') {
@@ -1119,6 +1146,17 @@
     } else {
       const def = ENEMIES[id] || { rank: 'Regular' };
       drawEnemyEmblem(ctx, id, cx, cy, r, def.rank);
+    }
+
+    // Brief white hit-flash overlay on damage impact
+    if (flash && flash > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = flash * 0.55;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
     }
 
     // Bars below token
@@ -1257,32 +1295,68 @@
 
   function ingestFightEvents() {
     const F = S.fight;
+    const fxMgr = S.combatFx;
     while (S.evCursor < F.ev.length) {
       const e = F.ev[S.evCursor++];
       if (e.k === 'hit' && e.t) {
-        if (e.s) {
-          const vs = S.visUnits.get(e.s.fid);
-          if (vs) {
+        const vt = S.visUnits.get(e.t.fid);
+        if (vt) {
+          vt.flash = Math.max(vt.flash || 0, e.ability || e.crit ? 1.0 : 0.65);
+          if (e.s && e.s !== e.t) {
             const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
-            vs.lx = dx * 10; vs.ly = dy * 10;
-          }
-          if (dist(e.s, e.t) > 1) {
-            S.visFx.push({ kind: 'bolt', sx: e.s.x, sy: e.s.y, tx: e.t.x, ty: e.t.y, color: e.s.side === 'H' ? '#f5cb69' : '#e85d48', t: 0, dur: 0.24 });
+            const rec = e.ability || e.crit ? 6 : 3.5;
+            vt.lx += dx * rec; vt.ly += dy * rec;
           }
         }
-        S.floaters.push({ x: e.t.x, y: e.t.y, text: `-${Math.round(e.v)}`, color: '#ffebe0', t: 0, dur: 0.85 });
+        if (e.dot) {
+          if (fxMgr) fxMgr.spawnDot(e.t, e.dot);
+        } else if (e.s) {
+          const vs = S.visUnits.get(e.s.fid);
+          let lunge = 10;
+          if (e.attack && fxMgr) {
+            const prof = fxMgr.spawnAttack(e.s, e.t, { crit: e.crit });
+            if (prof && prof.lunge) lunge = prof.lunge;
+          } else if (!e.ability && fxMgr) {
+            // On-hit / mark / passive proc
+            fxMgr.burstParticles(e.t.x, e.t.y, e.type === 'radiant' ? '#ffe27a' : '#7ce8ff', '#ffffff', 5, 1.3, 0.3, 'diamond');
+          }
+          if (vs && e.attack) {
+            const dx = Math.sign(e.t.x - e.s.x), dy = Math.sign(e.t.y - e.s.y);
+            vs.lx = dx * lunge; vs.ly = dy * lunge;
+          }
+        }
+        const dmgCol = e.crit ? '#ffe066' : e.dot === 'burn' ? '#ff9c4a' : e.dot === 'poison' ? '#9be858' : e.dot === 'bleed' ? '#ff6464' : e.type === 'radiant' ? '#fff098' : e.type === 'magic' ? '#a6dcff' : '#ffebe0';
+        S.floaters.push({ x: e.t.x, y: e.t.y, text: `${e.crit ? '★' : ''}-${Math.round(e.v)}`, color: dmgCol, t: 0, dur: e.crit ? 1.0 : 0.82, big: !!e.crit });
+      } else if (e.k === 'pulse' && e.u) {
+        if (fxMgr) fxMgr.spawnAttack(e.u, { x: e.u.x, y: e.u.y - 1 }, {});
       } else if (e.k === 'heal' && e.t) {
+        if (fxMgr) fxMgr.spawnHeal(e.s, e.t);
         S.floaters.push({ x: e.t.x, y: e.t.y, text: `+${Math.round(e.v)}`, color: '#6df09b', t: 0, dur: 0.85 });
       } else if (e.k === 'ward' && e.t) {
+        if (fxMgr) fxMgr.spawnWard(e.s, e.t);
         S.floaters.push({ x: e.t.x, y: e.t.y, text: `🛡${Math.round(e.v)}`, color: '#6cd8ff', t: 0, dur: 0.85 });
       } else if ((e.k === 'dodge' || e.k === 'evade') && e.t) {
+        if (fxMgr) fxMgr.spawnDodge(e.t);
         S.floaters.push({ x: e.t.x, y: e.t.y, text: e.k === 'dodge' ? 'DODGE' : 'EVADE', color: '#c4dcff', t: 0, dur: 0.75 });
       } else if (e.k === 'd20' && e.u) {
         const col = e.nat === 20 ? '#ffe066' : e.nat === 1 ? '#ff6b6b' : '#e0d6c2';
         const lbl = e.nat === 20 ? 'NAT 20!' : e.nat === 1 ? 'FIZZLE!' : `d20:${e.nat}`;
         S.floaters.push({ x: e.u.x, y: e.u.y - 0.35, text: lbl, color: col, t: 0, dur: 1.05, big: e.nat === 20 || e.nat === 1 });
-        S.visFx.push({ kind: 'ring', x: e.u.x, y: e.u.y, color: e.u.side === 'H' ? '#f5cb69' : '#e35d44', t: 0, dur: 0.38 });
+        if (e.fizzle && fxMgr) fxMgr.spawnFizzle(e.u);
         F.log.push(`[${(e.t0 || F.t).toFixed(1)}s] ${e.u.name} casts (${lbl}).`);
+      } else if (e.k === 'cast' && e.u) {
+        const vu = S.visUnits.get(e.u.fid);
+        if (vu) vu.castGlow = 1.0;
+        const ab = fxMgr ? fxMgr.spawnAbility(e.u, e.target, { nat: e.nat, crit: e.crit }) : null;
+        if (ab && ab.label && e.u.side === 'H') {
+          S.floaters.push({ x: e.u.x, y: e.u.y - 0.65, text: ab.label, color: ab.col || '#ffe088', t: 0, dur: 0.95, big: true });
+        }
+      } else if (e.k === 'summon' && e.t) {
+        if (fxMgr) fxMgr.spawnSummon(e.s, e.t);
+      } else if (e.k === 'steal' && e.t) {
+        if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
+      } else if (e.k === 'die' && e.t) {
+        if (fxMgr) fxMgr.spawnDeath(e.t);
       }
     }
     while (S.fxCursor < F.fx.length) {
@@ -1307,72 +1381,68 @@
     if (!canvas || !S.fight) return;
     const ctx = canvas.getContext('2d');
     const F = S.fight;
+    const fxMgr = S.combatFx;
+    if (fxMgr && !S.paused) fxMgr.step(dtReal);
+
+    ctx.save();
+    if (fxMgr && fxMgr.shake > 0.2 && !S.paused) {
+      ctx.translate((Math.random() - 0.5) * fxMgr.shake, (Math.random() - 0.5) * fxMgr.shake);
+    }
+
     drawBoardBase(ctx, canvas, F.enc, F.fireTiles, false);
 
     const m = cellMetrics(canvas);
-    const r = Math.min(m.cw, m.ch) * 0.34;
+    const cellSize = Math.min(m.cw, m.ch);
+    const r = cellSize * 0.34;
     const lerpK = Math.min(1, dtReal * 14);
+    const cc = (gx, gy) => cellCenter(canvas, gx, gy);
 
-    // Draw units
+    // Persistent state-driven ground zones & tethers (Cloud of Daggers, Mushroom Pods, Fire Tiles, Bond/Taunt tethers, Bees, Auras)
+    if (window.BB_PersistentFX) window.BB_PersistentFX.drawGround(ctx, F, cc, cellSize, F.t);
+
+    // One-shot ground-layer ability VFX (beneath tokens)
+    if (fxMgr) fxMgr.drawLayer(ctx, 'ground', cc, cellSize);
+
+    // Draw units + persistent state-driven unit auras/statuses
     for (const u of F.units) {
       if (!u.alive) continue;
       let v = S.visUnits.get(u.fid);
-      if (!v) { v = { x: u.x, y: u.y, lx: 0, ly: 0 }; S.visUnits.set(u.fid, v); }
+      if (!v) { v = { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0, prevWard: u.ward || 0 }; S.visUnits.set(u.fid, v); }
+      if (v.prevWard > 0 && (u.ward || 0) <= 0 && fxMgr) fxMgr.spawnWardBreak(u);
+      v.prevWard = u.ward || 0;
       v.x += (u.x - v.x) * lerpK;
       v.y += (u.y - v.y) * lerpK;
-      v.lx *= Math.max(0, 1 - dtReal * 12);
-      v.ly *= Math.max(0, 1 - dtReal * 12);
+      v.lx *= Math.max(0, 1 - dtReal * 13);
+      v.ly *= Math.max(0, 1 - dtReal * 13);
+      v.flash = Math.max(0, (v.flash || 0) - dtReal * 5.2);
+      v.castGlow = Math.max(0, (v.castGlow || 0) - dtReal * 2.2);
 
-      const { cx, cy } = cellCenter(canvas, v.x, v.y);
+      const bob = Math.sin(F.t * 4.2 + u.fid * 1.7) * 1.4;
+      const { cx, cy } = cc(v.x, v.y);
+      const tx = cx + v.lx, ty = cy + v.ly + bob;
       drawUnitToken(ctx, {
-        cx: cx + v.lx, cy: cy + v.ly, r, side: u.side, id: u.id, name: u.name,
+        cx: tx, cy: ty, r, side: u.side, id: u.id, name: u.name,
         tier: u.tier, hp: u.hp, maxHp: u.maxHp, ward: u.ward, formHp: u.formHp || 0,
         charge: u.charge, maxCharge: u.maxCharge,
         selected: S.inspectTarget && S.inspectTarget.kind === 'unit' && S.inspectTarget.data === u,
-        unit: u,
+        unit: u, flash: v.flash, castGlow: v.castGlow,
       });
+      if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, tx, ty, r, F.t);
     }
 
-    // Visual projectiles & cast rings
-    for (let i = S.visFx.length - 1; i >= 0; i--) {
-      const fx = S.visFx[i];
-      fx.t += dtReal;
-      if (fx.t >= fx.dur) { S.visFx.splice(i, 1); continue; }
-      const p = fx.t / fx.dur;
-      ctx.save();
-      if (fx.kind === 'bolt') {
-        const a = cellCenter(canvas, fx.sx, fx.sy);
-        const b = cellCenter(canvas, fx.tx, fx.ty);
-        const bx = a.cx + (b.cx - a.cx) * p;
-        const by = a.cy + (b.cy - a.cy) * p;
-        ctx.strokeStyle = fx.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(a.cx + (b.cx - a.cx) * Math.max(0, p - 0.25), a.cy + (b.cy - a.cy) * Math.max(0, p - 0.25));
-        ctx.lineTo(bx, by);
-        ctx.stroke();
-      } else if (fx.kind === 'ring') {
-        const c = cellCenter(canvas, fx.x, fx.y);
-        ctx.strokeStyle = fx.color;
-        ctx.globalAlpha = 1 - p;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(c.cx, c.cy, r * (0.9 + p * 1.1), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+    // Air-layer projectiles, slashes, beams & faceted particles (above tokens)
+    if (fxMgr) fxMgr.drawLayer(ctx, 'air', cc, cellSize);
 
-    // Floating numbers
+    // Floating numbers & ability callouts
     for (let i = S.floaters.length - 1; i >= 0; i--) {
       const fl = S.floaters[i];
       fl.t += dtReal;
       if (fl.t >= fl.dur) { S.floaters.splice(i, 1); continue; }
       const p = fl.t / fl.dur;
-      const c = cellCenter(canvas, fl.x, fl.y);
+      const c = cc(fl.x, fl.y);
       ctx.save();
       ctx.globalAlpha = 1 - p * p;
-      ctx.font = `800 ${fl.big ? 15 : 12.5}px sans-serif`;
+      ctx.font = `800 ${fl.big ? 14.5 : 12.5}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000';
       ctx.fillText(fl.text, c.cx + 1, c.cy - r * 0.5 - p * 34 + 1);
@@ -1380,6 +1450,7 @@
       ctx.fillText(fl.text, c.cx, c.cy - r * 0.5 - p * 34);
       ctx.restore();
     }
+    ctx.restore();
   }
 
   // ---------------- Choice Cards Screen ----------------
