@@ -650,6 +650,8 @@ Object.assign(KITS2, {
           const add = perCast * casts;
           u.flameStacks = (u.flameStacks || 0) + add;
           u.as += BV.asPerStack * add;
+          fx(F, u, `FLAME ×${u.flameStacks}`, '#ff9438', true);
+          logF(F, `${u.name} ignites Living Flame (${u.flameStacks} stacks, +${Math.round(u.flameStacks * BV.asPerStack * 100)}% AS).`);
           return;
         }
         const A = c.ability, SE = u.t2 === 0 && K.t2.scorchedEarth;
@@ -1001,22 +1003,41 @@ Object.assign(KITS2, {
       }
       return true;
     };
+    const findSW = (F, u) => F.units.find(o => o.alive && o.summon && o.owner === u && o.minionTag === 'spiritual_weapon');
+    const ensureSW = (F, u, bt) => {
+      if (!bt) return findSW(F, u);
+      let sw = findSW(F, u);
+      if (!sw) {
+        sw = summonMinion(F, u, {
+          name: 'Spiritual Weapon', tag: 'spiritual_weapon', near: bt, maxR: 2, hp: 1,
+          untargetable: true, ghost: true, creditOwner: true, creditAsAb: false, vanishWithOwner: true,
+          atk: { name: 'Spiritual Warhammer', dice: K.spiritualWeapon.dice, type: 'radiant', iv: 99 },
+          def: { inert: true },
+        });
+      } else if (dist(sw, bt) > 1) {
+        const cl = freeCellNear(F, bt.x, bt.y, 'H', 2);
+        if (cl) moveTo(F, sw, cl.x, cl.y);
+      }
+      return sw;
+    };
     const swHit = (F, u, crit, diceCfg, isAb) => {
       const bt = farthestFoe(F, u); if (!bt) return;
+      const sw = ensureSW(F, u, bt);
+      const src = sw || u;
       const p = parseDice(diceCfg.dice);
       const n = diceCfg.perTier ? p.n * u.tier : p.n + (RULES.attackGrowth ? RULES.attackGrowth.extraDicePerTier * (u.tier - 1) : 0);
-      const dmg = dealDamage(F, u, bt, rollDice(n, p.x, crit), 'radiant', { attack: !isAb, ability: !!isAb, crit, ignoreEvasion: crit });
+      const dmg = dealDamage(F, src, bt, rollDice(n, p.x, crit), 'radiant', { attack: !isAb, ability: !!isAb, crit, ignoreEvasion: crit });
       const CM = u.t2 === 0 && K.t2.crusadersMantle;
       if (CM && dmg > 0) {
         const sp = spec(u, CM.splash);
-        for (const o of adjUnits(F, bt, 'E')) dealDamage(F, u, o, rollDice(sp.n, sp.x) + sp.flat, 'radiant', { area: true, ability: !!isAb });
+        for (const o of adjUnits(F, bt, 'E')) dealDamage(F, src, o, rollDice(sp.n, sp.x) + sp.flat, 'radiant', { area: true, ability: !!isAb });
       }
       const WB = u.t2 === 1 && K.t2.warGodsBlessing;
       if (WB && WB.restoreOnce && !bt.alive && !u.cdRestored) { u.cdRestored = true; u.cd = 1; }
     };
     return {
       dmgAb: true,
-      onStart(F, u) { u.cd = 1; u.cdRestored = false; },
+      onStart(F, u) { u.cd = 1; u.cdRestored = false; ensureSW(F, u, farthestFoe(F, u)); },
       onAttack(F, u) {
         const crit = !!u.swGuided; u.swGuided = false;
         swHit(F, u, crit, K.spiritualWeapon, false);

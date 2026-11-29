@@ -54,12 +54,20 @@ function buildPortraits() {
     const abs = path.join(enemyDir, `${id}.png`);
     if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs, maxDim: 256 });
   }
-  if (fs.existsSync(npcDir)) {
-    for (const fname of fs.readdirSync(npcDir).sort()) {
+  const addSceneDir = (dir, maxDim) => {
+    if (!fs.existsSync(dir)) return;
+    for (const fname of fs.readdirSync(dir).sort()) {
       if (!fname.toLowerCase().endsWith('.png') || fname.startsWith('._')) continue;
       const key = fname.replace(/\.png$/i, '').replace(/-/g, '_');
-      wanted.push({ group: 'npc', key, abs: path.join(npcDir, fname), maxDim: 512 });
+      wanted.push({ group: 'npc', key, abs: path.join(dir, fname), maxDim });
     }
+  };
+  addSceneDir(npcDir, 960);
+  addSceneDir(path.join(root, 'assets', 'scenes', 'act2'), 960);
+  addSceneDir(path.join(root, 'assets', 'scenes', 'act3'), 960);
+  const titleArt = path.join(root, 'assets', 'scenes', 'title.png');
+  if (fs.existsSync(titleArt)) {
+    wanted.push({ group: 'npc', key: 'title', abs: titleArt, maxDim: 1280 });
   }
 
   const out = {};
