@@ -1629,3 +1629,335 @@ body {
   border: 1px solid rgba(226, 178, 86, 0.38);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
 }
+
+/* ==========================================================================
+   VELLUM & INK FOLIO THEME — Faded Map & Art Edges, Page-Wide Shopkeeper
+   with Bottom-Half Shop Window, and Zero-Flash Curtain Transition Fix
+   ========================================================================== */
+
+.screen-wipe.no-trans {
+  transition: none !important;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 35%, #f5edd8 0%, #e8dac0 58%, #d7c4a1 100%);
+  color: #231a12;
+}
+
+/* ---------- Vellum & Ink Topbar ---------- */
+.topbar {
+  background: rgba(248, 240, 222, 0.92);
+  border: 1.5px solid rgba(128, 92, 38, 0.42);
+  box-shadow: 0 6px 20px rgba(42, 28, 12, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: #231a12;
+}
+.top-brand h2 { color: #231a12; }
+.top-brand .ver { color: #7a5216; }
+.pill {
+  background: rgba(35, 26, 18, 0.08);
+  border: 1px solid rgba(112, 82, 38, 0.30);
+  color: #2a1f15;
+}
+.pill.piggy { color: #7a3c28; background: rgba(168, 74, 46, 0.10); }
+.pill.broken { color: #7b6e5e; }
+.pill.elite { color: #9c3812; background: rgba(208, 88, 34, 0.14); border-color: rgba(180, 68, 24, 0.42); }
+
+/* Vellum-friendly secondary buttons */
+.btn {
+  background: linear-gradient(180deg, #f7efe0, #e6d7b9);
+  color: #231a12;
+  border: 1.5px solid rgba(126, 90, 38, 0.45);
+  box-shadow: 0 2px 6px rgba(35, 26, 18, 0.12);
+}
+.btn:hover:not(:disabled) {
+  filter: none;
+  background: linear-gradient(180deg, #fff8ea, #efe2c6);
+  border-color: #9e6c1c;
+}
+.btn.primary {
+  background: linear-gradient(180deg, #d89f3c, #a46e1c);
+  color: #19120a;
+  border-color: #7c5010;
+}
+.btn.emerald {
+  background: linear-gradient(180deg, #378b59, #24613c);
+  color: #f4fff8;
+  border-color: #1d4e30;
+}
+.btn.danger {
+  background: linear-gradient(180deg, #b53a2f, #82221a);
+  color: #fff6f2;
+  border-color: #631812;
+}
+
+/* ---------- Full-Viewport Battle Arena on Vellum Folio ---------- */
+.arena-stage {
+  background:
+    radial-gradient(ellipse at 50% 50%, #f3ead4 0%, #e5d6b8 62%, #d3bf98 100%);
+}
+
+.arena-canvas-wrap {
+  height: calc(100vh - 10px);
+  width: calc(100vw - 10px);
+}
+
+/* Battle map edges softly feather directly into the vellum page */
+.arena-canvas-wrap #battleCanvas {
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(48, 32, 14, 0.28);
+  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, rgba(0, 0, 0, 0.85) 92%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 84%, rgba(0, 0, 0, 0.85) 92%, transparent 100%);
+}
+
+/* Vellum & Ink Floating HUDs over Battle Arena */
+.hud-float {
+  background: rgba(248, 240, 222, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(124, 88, 34, 0.48);
+  box-shadow: 0 8px 24px rgba(42, 28, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  color: #231a12;
+}
+.hud-enc-title { color: #231a12; }
+.hud-enc-sub { color: #614d36; }
+.hud-clock { color: #8c530e; }
+
+.hud-deploy-hint {
+  background: rgba(248, 240, 222, 0.92);
+  border: 1.5px solid rgba(124, 88, 34, 0.45);
+  color: #2a1e13;
+  box-shadow: 0 6px 18px rgba(42, 28, 12, 0.18);
+}
+
+.hud-inspector {
+  background: rgba(248, 241, 225, 0.94);
+  border: 1.5px solid rgba(124, 88, 34, 0.46);
+  color: #231a12;
+  box-shadow: 0 12px 34px rgba(42, 28, 12, 0.26);
+}
+.hud-inspector .sec-label,
+.hud-inspector h3 { color: #231a12; }
+.hud-inspector .muted { color: #5f4c38; }
+.hud-inspector .insp-stat { background: rgba(35, 26, 18, 0.06); border-color: rgba(124, 88, 34, 0.25); color: #231a12; }
+
+.hud-log-drawer {
+  background: rgba(248, 241, 225, 0.92);
+  border: 1.5px solid rgba(124, 88, 34, 0.45);
+  color: #231a12;
+  box-shadow: 0 10px 26px rgba(42, 28, 12, 0.22);
+}
+.hud-log-drawer .combat-log { color: #35271a; }
+
+.speed-group .btn.active {
+  background: linear-gradient(180deg, #d89f3c, #a46e1c);
+  color: #19120a;
+  border-color: #7c5010;
+}
+
+/* ---------- Page-Wide Shopkeeper Background + Bottom-Half Shop Window ---------- */
+.app.shop-mode {
+  max-width: none;
+  width: 100vw;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 62vh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shop-page-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
+}
+.shop-page-bg-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(235, 221, 194, 0.72) 0%, transparent 14%, transparent 86%, rgba(235, 221, 194, 0.72) 100%),
+    linear-gradient(180deg, rgba(28, 20, 12, 0.45) 0%, transparent 28%, rgba(235, 221, 194, 0.92) 94%, #ebe0c8 100%);
+}
+
+.shop-top-hud {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 18px;
+}
+.shop-top-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(248, 240, 222, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(124, 88, 34, 0.45);
+  box-shadow: 0 6px 20px rgba(32, 22, 10, 0.24);
+}
+
+.shop-vendor-caption {
+  position: relative;
+  z-index: 4;
+  margin-top: auto;
+  padding: 0 24px 10px;
+  max-width: 1460px;
+  width: 100%;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-height: 22vh;
+}
+.shop-vendor-plate {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(248, 240, 222, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(124, 88, 34, 0.45);
+  box-shadow: 0 6px 18px rgba(32, 22, 10, 0.20);
+}
+.shop-vendor-plate .v-place {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #231a12;
+}
+.shop-vendor-plate .v-quip {
+  font-size: 13px;
+  font-style: italic;
+  color: #54422f;
+}
+
+/* Bottom-Half Shop Window (Vellum & Ink) */
+.shop-bottom-window {
+  position: relative;
+  z-index: 5;
+  max-width: 1460px;
+  width: calc(100% - 28px);
+  margin: 0 auto 16px;
+  background: linear-gradient(180deg, rgba(249, 242, 226, 0.96) 0%, rgba(238, 226, 200, 0.98) 100%);
+  border: 2px solid rgba(132, 94, 38, 0.55);
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+  box-shadow: 0 -8px 32px rgba(42, 28, 12, 0.18), 0 12px 32px rgba(42, 28, 12, 0.24);
+  color: #231a12;
+}
+
+.shop-bottom-window .shop-tabs {
+  background: rgba(35, 26, 18, 0.08);
+  border: 1px solid rgba(124, 88, 34, 0.32);
+}
+.shop-bottom-window .shop-tab-btn {
+  color: #54422f;
+}
+.shop-bottom-window .shop-tab-btn:hover {
+  color: #231a12;
+  background: rgba(186, 134, 46, 0.14);
+}
+.shop-bottom-window .shop-tab-btn.active {
+  background: linear-gradient(180deg, #d89f3c, #a46e1c);
+  color: #19120a;
+  border-color: #7c5010;
+}
+
+.shop-bottom-window .item-card {
+  background: #faf4e6;
+  color: #231a12;
+  border: 1.5px solid #c4b08b;
+  box-shadow: 0 4px 12px rgba(42, 28, 12, 0.10);
+}
+.shop-bottom-window .item-card .serif { color: #231a12; }
+.shop-bottom-window .item-card .muted { color: #5c4a37; }
+
+.shop-bottom-window .homebrew-shelf {
+  background: rgba(35, 26, 18, 0.05);
+  border: 1.5px dashed rgba(132, 94, 38, 0.42);
+}
+.shop-bottom-window .homebrew-shelf .hb-title { color: #7a4f10; }
+.shop-bottom-window .homebrew-shelf .hb-desc { color: #5c4a37; }
+
+.shop-bottom-window .party-panel {
+  background: rgba(242, 232, 210, 0.78);
+  border: 1.5px solid rgba(132, 94, 38, 0.35);
+  color: #231a12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.shop-bottom-window .party-panel .sec-label { color: #6e4a14; }
+.shop-bottom-window .party-panel .roster-card {
+  background: #faf4e6;
+  color: #231a12;
+  border-color: #c4b08b;
+}
+.shop-bottom-window .party-panel .roster-card.equip-target {
+  background: #ebf8ef;
+  outline: 2px solid #2f8554;
+}
+.shop-bottom-window .party-panel .roster-card .muted { color: #5f4d3a; }
+.shop-bottom-window .party-panel .slot-chip {
+  background: #ece0c7;
+  border-color: #bda880;
+  color: #231a12;
+}
+.shop-bottom-window .party-panel .slot-chip.empty { color: #8c7a60; }
+.shop-bottom-window .party-panel .stash-chip {
+  background: #faf4e6;
+  border-color: #bfa982;
+  color: #231a12;
+}
+
+/* Run Scaling Stat-Track Pill */
+.scale-track-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(186, 126, 26, 0.16);
+  border: 1px solid rgba(164, 108, 18, 0.42);
+  color: #6e4208;
+  margin-top: 3px;
+}
+
+/* Starter / Choice / Campfire Vellum readability */
+.starter-wrap h2,
+.starter-wrap p {
+  color: #231a12 !important;
+}
+.starter-wrap p { color: #5a4835 !important; }
+
+/* Act Rousing / Transition Art Banner */
+.act-banner-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}

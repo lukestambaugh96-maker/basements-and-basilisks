@@ -41,18 +41,24 @@ function buildPortraits() {
     const abs = path.join(heroDir, `${formKey}.png`);
     if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs, maxDim: 384 });
   }
-  const enemyDefs = CFG.enemies.enemies || CFG.enemies;
-  for (const id of Object.keys(enemyDefs)) {
-    const abs = path.join(enemyDir, `${id}.png`);
-    if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs, maxDim: 256 });
-  }
-  if (fs.existsSync(npcDir)) {
-    for (const fname of fs.readdirSync(npcDir).sort()) {
+  if (fs.existsSync(enemyDir)) {
+    for (const fname of fs.readdirSync(enemyDir).sort()) {
       if (!fname.toLowerCase().endsWith('.png') || fname.startsWith('._')) continue;
-      const key = fname.replace(/\.png$/i, '').replace(/-/g, '_');
-      wanted.push({ group: 'npc', key, abs: path.join(npcDir, fname), maxDim: 512 });
+      const id = fname.replace(/\.png$/i, '');
+      wanted.push({ group: 'enemy', key: id, abs: path.join(enemyDir, fname), maxDim: 256 });
     }
   }
+  const addSceneDir = (dir, maxDim) => {
+    if (!fs.existsSync(dir)) return;
+    for (const fname of fs.readdirSync(dir).sort()) {
+      if (!fname.toLowerCase().endsWith('.png') || fname.startsWith('._')) continue;
+      const key = fname.replace(/\.png$/i, '').replace(/-/g, '_');
+      wanted.push({ group: 'npc', key, abs: path.join(dir, fname), maxDim });
+    }
+  };
+  addSceneDir(npcDir, 960);
+  addSceneDir(path.join(root, 'assets', 'scenes', 'act2'), 960);
+  addSceneDir(path.join(root, 'assets', 'scenes', 'act3'), 960);
   const titleArt = path.join(root, 'assets', 'scenes', 'title.png');
   if (fs.existsSync(titleArt)) {
     wanted.push({ group: 'npc', key: 'title', abs: titleArt, maxDim: 1280 });
@@ -97,11 +103,12 @@ sys.stdout.write(json.dumps(res))
 const { portraits, enemyPortraits, npcArt, count, enemyCount, npcCount, mode } = buildPortraits();
 const css = read(path.join(proto, 'styles.css'));
 
-// Bundle exact locked engine + behaviour + run + VFX/SFX + UI into one clean IIFE (zero global leaks)
+// Bundle exact locked engine + behaviour + run + 3-Act campaign + VFX/SFX + UI into one clean IIFE (zero global leaks)
 const engineSrc = [
   read(path.join(tb, 'engine.js')),
   read(path.join(tb, 'behaviour.js')),
   read(path.join(tb, 'run.js')),
+  read(path.join(proto, 'acts-data.js')),
   read(path.join(proto, 'cards-data.js')),
   read(path.join(proto, 'vfx-sfx.js')),
   read(path.join(proto, 'ui.js')),
@@ -112,8 +119,8 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Basements &amp; Basilisks v0.25 · Act 1 Playable Prototype</title>
-  <meta name="description" content="Basements &amp; Basilisks v0.25 playable Act 1 (Lost Mine of Phandelver) prototype: 48 heroes, 31 three-tier stat items, 8x8 South-vs-North Phandelver battlefields, procedural encounters, and Nezznar boss encounter." />
+  <title>Basements &amp; Basilisks v0.25 · 3-Act Playable Prototype</title>
+  <meta name="description" content="Basements &amp; Basilisks v0.25 3-Act playable prototype: Act 1 Phandelver, Act 2 White Plume Mountain, Act 3 The Nine Hells — 48 heroes, 31 three-tier stat items, 43 enemies." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />

@@ -181,6 +181,7 @@
     combatFx: (typeof window !== 'undefined' && window.BB_CombatFX) ? new window.BB_CombatFX() : null,
     floaters: [],
     delayedEvs: [],
+    deathAnims: [],
     shopTab: 'inn',
     showInspector: false,
     showLog: false,
@@ -304,7 +305,7 @@
     }
     $('#wipeTitle', wipeEl).textContent = title || '';
     $('#wipeSub', wipeEl).textContent = sub || '';
-    wipeEl.classList.remove('wipe-in', 'wipe-out');
+    wipeEl.classList.remove('no-trans', 'wipe-in', 'wipe-out');
     void wipeEl.offsetWidth; // force reflow so transition restarts from left
     wipeEl.classList.add('wipe-in');
     setTimeout(() => {
@@ -313,10 +314,13 @@
         wipeEl.classList.remove('wipe-in');
         wipeEl.classList.add('wipe-out');
         setTimeout(() => {
+          wipeEl.classList.add('no-trans');
           wipeEl.classList.remove('wipe-out');
+          void wipeEl.offsetWidth;
+          wipeEl.classList.remove('no-trans');
           S.wiping = false;
-        }, 370);
-      }, 880);
+        }, 380);
+      }, 680);
     }, 360);
   }
 
@@ -407,9 +411,11 @@
   // ---------------- Flow ----------------
   function startNewRun(customSeed) {
     cancelFightLoop();
+    if (typeof EXTRA_ENEMY_NOTES !== 'undefined') Object.assign(ENEMY_NOTES, EXTRA_ENEMY_NOTES);
     const parsed = parseInt(customSeed, 10);
     S.seed = Number.isFinite(parsed) && parsed > 0 ? parsed : (Math.floor(Math.random() * 900000) + 100000);
     S.run = newRun(S.seed);
+    S.run.act = 1;
     S.starters = starterOffers();
     S.selectedStashIdx = -1;
     S.selectedDeployUid = null;
@@ -422,11 +428,49 @@
     });
   }
 
+  function cellOpenForRun(run, x, y) {
+    const enc = getRunEncounter(run);
+    if (SOUTH_NORTH && y < 5) return false;
+    if (!SOUTH_NORTH && x > 3) return false;
+    return !(enc.terrain || []).some(([k, tx, ty]) => tx === x && ty === y && ['wall', 'chasm', 'water', 'crates', 'forge', 'gate', 'rock'].includes(k));
+  }
+
+  function canBuyHeroInRun(run, id) {
+    const maxTier = getActMeta(run.act).maxTier || 2;
+    const owned = run.roster.find(r => r.id === id);
+    if (owned) return owned.tier < maxTier;
+    return run.roster.length < ECON.boardMax + ECON.benchMax;
+  }
+
+  function buyOfferInRun(run, o) {
+    if (o.kind !== 'hero') return buyOffer(run, o);
+    if (o.sold) return { ok: false, why: 'Sold out' };
+    const p = offerPrice(run, o);
+    if (run.gold < p) return { ok: false, why: 'Not enough gold' };
+    if (!canBuyHeroInRun(run, o.id)) return { ok: false, why: 'Party full or max tier for this Act' };
+    run.gold -= p; o.sold = true;
+    const owned = run.roster.find(r => r.id === o.id);
+    if (owned) {
+      owned.copies++; owned.spent += p;
+      const maxTier = getActMeta(run.act).maxTier || 2;
+      const nextTier = owned.copies >= 6 ? 4 : owned.copies >= 4 ? 3 : owned.copies >= 2 ? 2 : 1;
+      if (nextTier > owned.tier && nextTier <= maxTier) {
+        const wasT1 = owned.tier < 2;
+        owned.tier = nextTier;
+        run.rankUps = (run.rankUps || 0) + 1;
+        return { ok: true, rankUp: wasT1 ? owned : null, tierUp: owned };
+      }
+      return { ok: true };
+    }
+    addHero(run, o.id, { spent: p });
+    return { ok: true };
+  }
+
   function pickStarter(id) {
     addHero(S.run, id, { spent: 0 });
     S.run.starter = id;
     const def = HEROES[id];
-    wipeTo('Camp Shop', 'Prepare for Fight 1 of 6', () => {
+    wipeTo('Act 1 · Camp Shop', 'Prepare for Fight 1 of 6', () => {
       enterShop(S.run);
       S.screen = 'shop';
       render();
@@ -443,15 +487,15 @@
 
   function goToDeploy() {
     if (!onBoard(S.run).length) return toast('Place at least 1 hero on the board!');
-    // Re-validate positions against this fight's terrain
     for (const r of onBoard(S.run)) {
-      if (!cellOpenForHero(S.run, r.pos.x, r.pos.y)) {
+      if (!cellOpenForRun(S.run, r.pos.x, r.pos.y)) {
         r.pos = null;
         autoPlace(S.run, r, false);
       }
     }
-    const enc = encOf(S.run);
-    wipeTo(`Fight ${S.run.fight + 1} / 6`, enc.name, () => {
+    const enc = getRunEncounter(S.run);
+    const meta = getActMeta(S.run.act);
+    wipeTo(`${meta.short} · Fight ${S.run.fight + 1}/6`, enc.name, () => {
       S.selectedDeployUid = onBoard(S.run)[0] ? onBoard(S.run)[0].uid : null;
       S.inspectTarget = onBoard(S.run)[0] ? { kind: 'rec', data: onBoard(S.run)[0] } : null;
       S.screen = 'deploy';
@@ -463,15 +507,21 @@
   function launchFight() {
     if (!onBoard(S.run).length) return toast('Place at least 1 hero on the board!');
     if (window.BB_SFX) window.BB_SFX.unlock();
-    S.fight = startRunFight(S.run, { headless: false });
+    const enc = getRunEncounter(S.run);
+    const units = onBoard(S.run).map(r => makeHeroUnit(r));
+    const F = makeFight(enc, units, { headless: false, extraElite: S.run.bargainElite && S.run.fight < 5, campWard: S.run.fight === 5 && S.run.campWard, runGold: S.run.gold });
+    F.isBoss = S.run.fight === 5;
+    F.doubleGold = S.run.bargainElite && S.run.fight < 5;
+    S.fight = F;
     S.visUnits.clear();
     for (const u of S.fight.units) {
-      S.visUnits.set(u.fid, { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0 });
+      S.visUnits.set(u.fid, { x: u.x, y: u.y, lx: 0, ly: 0, flash: 0, castGlow: 0, dispHp: u.hp });
     }
     S.visFx = [];
     if (S.combatFx) S.combatFx.reset();
     S.floaters = [];
     S.delayedEvs = [];
+    S.deathAnims = [];
     S.evCursor = 0;
     S.fxCursor = 0;
     S.paused = false;
@@ -491,47 +541,75 @@
     cancelFightLoop();
     const F = S.fight;
     const res = finishFight(S.run, F);
+    res.name = F.enc.name;
     S.lastRes = res;
     S.modal = { kind: 'autopsy', res };
     render();
     drawFightCanvas(0);
   }
 
+  function advanceToNextAct() {
+    const run = S.run;
+    run.act = (run.act || 1) + 1;
+    run.fight = 0;
+    run.won = false;
+    run.campWard = false;
+    run.bargainElite = false;
+    run.gold += 15;
+    if (run.piggy.broken) { run.piggy.broken = false; run.piggy.amt = 4; }
+    const meta = getActMeta(run.act);
+    wipeTo(meta.name, meta.sub, () => {
+      enterShop(run);
+      S.screen = 'shop';
+      render();
+    });
+  }
+
   function proceedAfterAutopsy() {
     const res = S.lastRes;
     S.modal = null;
-    const phase = S.run.phase;
+    const run = S.run;
+    const act = run.act || 1;
+    const meta = getActMeta(act);
+    const phase = run.phase;
     if (phase === 'rousing') {
-      wipeTo('Victory!', 'Nezznar, the Black Spider Falls', () => { S.screen = 'victory'; render(); });
+      if (act < 3) {
+        wipeTo(`Act ${act} Cleared!`, act === 1 ? 'Onward to White Plume Mountain' : 'Descend to the Nine Hells', () => {
+          S.screen = 'act_clear';
+          render();
+        });
+      } else {
+        wipeTo('Campaign Victory!', 'Orcus Falls · All 3 Acts Cleared', () => { S.screen = 'victory'; render(); });
+      }
     } else if (phase === 'defeat') {
-      wipeTo('Defeat', `Fallen at Fight ${S.run.fight + 1}`, () => { S.screen = 'defeat'; render(); });
+      wipeTo('Defeat', `${meta.short} · Fallen at Fight ${run.fight + 1}`, () => { S.screen = 'defeat'; render(); });
     } else if (phase === 'shop-retry') {
       const payout = (res && res.piggyPayout) || 0;
       wipeTo('Camp Shop', 'Regroup & Retry', () => {
-        enterShop(S.run);
+        enterShop(run);
         S.screen = 'shop';
         render();
         showEventPopup({
           svg: piggyIconSVG(true, 58),
           eyebrow: 'Safety Net Triggered',
           title: 'Piggy Bank Shattered!',
-          html: `Your Piggy Bank broke and saved your run, paying out <b>+${payout}g</b>!<br/>Upgrade your party and retry Fight ${S.run.fight + 1}. <i>(Your next defeat ends the run unless mended at Campfire.)</i>`,
+          html: `Your Piggy Bank broke and saved your run, paying out <b>+${payout}g</b>!<br/>Upgrade your party and retry Fight ${run.fight + 1}. <i>(Your next defeat ends the run unless mended at Campfire.)</i>`,
           tone: 'crimson',
           cta: 'Shop & Retry',
         });
       });
     } else if (phase === 'campfire') {
-      wipeTo('Campfire Rest', 'Before the Act 1 Boss', () => { S.screen = 'campfire'; render(); });
+      wipeTo('Campfire Rest', `Before the Act ${act} Boss`, () => { S.screen = 'campfire'; render(); });
     } else if (phase === 'choice') {
       wipeTo('Aftermath', 'Choose Your Reward', () => {
-        S.choices = drawChoices(S.run);
+        S.choices = drawChoices(run);
         S.choiceSub = null;
         S.screen = 'choice';
         render();
       });
     } else {
-      wipeTo('Camp Shop', `Prepare for Fight ${S.run.fight + 1} of 6`, () => {
-        enterShop(S.run);
+      wipeTo(`${meta.short} · Shop`, `Prepare for Fight ${run.fight + 1} of 6`, () => {
+        enterShop(run);
         S.screen = 'shop';
         render();
       });
@@ -543,11 +621,12 @@
     render();
   }
 
-  // ---------------- Live Stats Helper ----------------
+  // ---------------- Live Stats & Run-Scaling Tracker ----------------
   function previewStats(rec) {
     const u = makeHeroUnit(rec);
+    const bonusHp = (rec.carry && rec.carry.conquestHp) ? rec.carry.conquestHp : 0;
     return {
-      hp: u.maxHp,
+      hp: u.maxHp + bonusHp,
       ac: u.ac,
       sr: u.sr,
       eva: u.eva,
@@ -563,6 +642,30 @@
       cr: u.cr,
       regen: u.regen,
     };
+  }
+
+  function runScalingHTML(rec, run) {
+    if (!rec) return '';
+    const pills = [];
+    if (rec.id === 'dane' && rec.tier >= 2 && rec.t2 === 0) {
+      const st = (rec.carry && rec.carry.duelStacks) || 0;
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Run Scaling · Duelist', 'Permanent Smite bonus earned from Duel kills across the run.')}>⚔ Duelist: ${st} kills (+${st}d4 Radiant)</span>`);
+    }
+    if (rec.id === 'lady_malice') {
+      const hp = (rec.carry && rec.carry.conquestHp) || 0;
+      const cap = (rec.tier >= 2 && rec.t2 === 0 ? 120 : 60) * (rec.tier || 1);
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Run Scaling · Conquest Aura', 'Permanent Max HP harvested from kills inside Conquest Aura across the run.')}>🩸 Harvested: +${hp}/${cap} Max HP</span>`);
+    }
+    if (rec.id === 'gains' && rec.tier >= 2 && rec.t2 === 0) {
+      const g = (run && run.gold) || 0;
+      const bonus = 3 + Math.min(8, 2 * Math.floor(g / 10));
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Live Scaling · Compound Interest', 'Bonus Gilded Beam dice from your current gold hoard.')}>💰 Hoard Bonus: +${bonus}d8 (${g}g)</span>`);
+    }
+    if (rec.train) {
+      const tr = Object.entries(rec.train).filter(([, v]) => v > 0).map(([k, v]) => `+${v} ${k}`).join(', ');
+      if (tr) pills.push(`<span class="scale-track-pill">▲ Trained: ${esc(tr)}</span>`);
+    }
+    return pills.length ? `<div class="row" style="gap:4px;flex-wrap:wrap;">${pills.join('')}</div>` : '';
   }
 
   // ---------------- Hero Card HTML ----------------
@@ -636,6 +739,7 @@
         <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${annotateKw(dispAbText)}</div>
         ${card.feature ? `<div class="hc-feat">${annotateKw(card.feature)}</div>` : ''}
         ${pathInfo ? `<div class="row">${pathInfo}</div>` : ''}
+        ${runScalingHTML(rec, S.run)}
         ${mcBox}
       </div>
     `;
@@ -661,17 +765,20 @@
     const app = $('#app');
     app.innerHTML = '';
     const isArena = S.screen === 'deploy' || S.screen === 'fight';
+    const isShop = S.screen === 'shop';
     app.classList.toggle('arena-mode', isArena || S.screen === 'title');
+    app.classList.toggle('shop-mode', isShop);
 
     if (S.screen === 'title') { renderTitle(app); return; }
 
-    if (!isArena) app.appendChild(renderTopbar());
+    if (!isArena && !isShop) app.appendChild(renderTopbar());
 
     if (S.screen === 'starter') renderStarter(app);
-    else if (S.screen === 'shop') renderShop(app);
+    else if (isShop) renderShop(app);
     else if (isArena) renderBattleScreen(app);
     else if (S.screen === 'choice') renderChoiceScreen(app);
     else if (S.screen === 'campfire') renderCampfireScreen(app);
+    else if (S.screen === 'act_clear') renderActClearScreen(app);
     else if (S.screen === 'victory' || S.screen === 'defeat') renderEndScreen(app);
 
     if (S.modal) renderModal(app);
@@ -684,12 +791,12 @@
       ${titleSrc ? `<img class="title-hero-bg" src="${titleSrc}" alt="Basements & Basilisks" />` : ''}
       <div class="title-hero-scrim"></div>
       <div class="title-hero-top">
-        <div class="title-sub">Version 0.25 · Act 1: Lost Mine of Phandelver</div>
+        <div class="title-sub">Version 0.25 · 3-Act Campaign · Phandelver &rarr; White Plume &rarr; The Nine Hells</div>
         <h1 class="title-h1">Basements <span class="amp">&amp;</span> Basilisks</h1>
       </div>
       <div class="title-hero-bottom">
         <div class="title-actions-dock">
-          <button class="btn primary lg" id="btnNewRun">⚔ Start New Act 1 Run</button>
+          <button class="btn primary lg" id="btnNewRun">⚔ Start 3-Act Campaign</button>
           <input class="seed-input" id="seedInput" placeholder="Seed (optional)" value="" />
           <button class="btn lg" id="btnRules">v0.25 Rules</button>
         </div>
@@ -703,8 +810,9 @@
   function renderTopbar() {
     const run = S.run;
     const bar = el('header', 'topbar');
+    const act = run.act || 1;
+    const meta = getActMeta(act);
     const fightNum = Math.min(6, run.fight + 1);
-    const enc = encOf(run);
     const piggyCls = run.piggy.broken ? 'pill broken' : 'pill piggy';
     const piggyTxt = run.piggy.broken ? 'Piggy Broken' : `Piggy: ${run.piggy.amt}g`;
     const piggyTip = tipAttr('Piggy Bank (Safety Net)', run.piggy.broken ? 'Already broken! Your next defeat ends the run (can be mended at the Campfire).' : `Grows by +${ECON.piggyPerWin}g each win. On your first defeat, it breaks, pays out ${run.piggy.amt}g, and lets you shop and retry the fight.`);
@@ -712,7 +820,7 @@
     bar.innerHTML = `
       <div class="top-brand">
         <h2>Basements &amp; Basilisks</h2>
-        <span class="ver">v0.25 · Fight ${fightNum}/6 · Seed #${S.seed}</span>
+        <span class="ver">${esc(meta.short)} · Fight ${fightNum}/6 · Seed #${S.seed}</span>
       </div>
       <div class="top-pills">
         ${goldVaultHTML(run, false)}
@@ -746,73 +854,85 @@
 
   function renderShop(app) {
     const run = S.run;
-    const enc = encOf(run);
-    const scout = el('div', 'shop-scout-bar');
-    const enemyCounts = {};
-    for (const e of enc.enemies) enemyCounts[e.id] = (enemyCounts[e.id] || 0) + 1;
-    const terrTypes = [...new Set((enc.terrain || []).map(t => t[0]))];
-    scout.innerHTML = `
-      <div>
-        <div class="small" style="color:var(--brass-hi);font-weight:700;text-transform:uppercase;letter-spacing:.08em;">
-          Next Encounter · Fight ${run.fight + 1}/6${run.fight === 5 ? ' (ACT 1 BOSS)' : ''}${enc.biome ? ` · ${esc(enc.biome)}` : ''}
-        </div>
-        <div class="serif" style="font-size:18px;color:#fff2d6;">${esc(enc.name)}</div>
-        <div class="scout-enemies">
-          ${Object.entries(enemyCounts).map(([eid, c]) => `<span class="enemy-pill ${ENEMIES[eid].rank === 'Boss' ? 'boss' : ''}" ${tipAttr(`${ENEMIES[eid].name} (${ENEMIES[eid].rank})`, ENEMY_NOTES[eid] || '')}>${c > 1 ? c + 'x ' : ''}${esc(ENEMIES[eid].name)}</span>`).join('')}
-          ${terrTypes.map(t => { const ti = TERRAIN_INFO[t]; return `<span class="pill" style="font-size:11.5px;padding:2px 7px;" ${ti ? tipAttr(ti.name, ti.desc) : ''}>${esc(ti ? ti.name : t)}</span>`; }).join('')}
-        </div>
-      </div>
-      <div class="row">
-        <button class="btn primary lg" id="btnDeployFight">Deploy &amp; Fight &rarr;</button>
-      </div>
-    `;
-    $('#btnDeployFight', scout).onclick = goToDeploy;
-    app.appendChild(scout);
-
-    const grid = el('div', 'shop-grid');
-
-    // Rotating named innkeepers & shopkeepers (deterministic per fight visit, zero RNG drift)
-    const INNKEEPERS = [
-      { key: 'npc_toblen', name: 'Toblen Stonehill', place: 'Stonehill Inn', quip: 'Pull up a stool — fresh blades are always looking for coin.' },
-    ];
-    const SHOPKEEPERS = [
-      { key: 'npc_barthen', name: 'Elmar Barthen', place: "Barthen's Provisions", quip: 'Rope, rations, and a few relics left behind by old caravans.' },
-      { key: 'npc_linene', name: 'Linene Graywind', place: 'Lionshield Coster', quip: "If you're marching on Cragmaw, bring proper steel." },
-    ];
-    const inn = INNKEEPERS[(S.seed + run.fight * 13) % INNKEEPERS.length];
-    const shop = SHOPKEEPERS[(S.seed + run.fight * 17) % SHOPKEEPERS.length];
+    const act = run.act || 1;
+    const meta = getActMeta(act);
+    const enc = getRunEncounter(run);
     const activeTab = S.shopTab === 'shop' ? 'shop' : 'inn';
+    const inn = meta.innkeepers[(S.seed + run.fight * 13) % meta.innkeepers.length];
+    const shop = meta.shopkeepers[(S.seed + run.fight * 17) % meta.shopkeepers.length];
     const vendor = activeTab === 'inn' ? inn : shop;
     const bgSrc = npcArtSrc(vendor.key);
 
-    // Left column: Tabbed Shopkeeper Backdrop Stage
-    const left = el('div', 'vendor-stage');
-    left.innerHTML = `
-      ${bgSrc ? `<img class="vendor-bg-img" src="${bgSrc}" alt="${esc(vendor.name)}" />` : ''}
-      <div class="vendor-bg-scrim"></div>
-      <div class="vendor-stage-inner">
-        <div class="shop-tabs-bar">
-          <div class="shop-tabs">
-            <button class="shop-tab-btn ${activeTab === 'inn' ? 'active' : ''}" id="tabInn">🍺 The Inn · Heroes</button>
-            <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew</button>
-          </div>
-          <button class="btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>🎲 Reroll (${run.rerollCost}g)</button>
+    // 1. Page-wide Shopkeeper Background (edges smoothly fade into vellum)
+    const bgLayer = el('div', 'shop-page-bg');
+    bgLayer.innerHTML = `${bgSrc ? `<img src="${bgSrc}" alt="${esc(vendor.name)}" />` : ''}<div class="shop-page-bg-tint"></div>`;
+    app.appendChild(bgLayer);
+
+    // 2. Slim Vellum Floating Top HUD over the shopkeeper
+    const piggyCls = run.piggy.broken ? 'pill broken' : 'pill piggy';
+    const piggyTxt = run.piggy.broken ? 'Piggy Broken' : `Piggy: ${run.piggy.amt}g`;
+    const topHud = el('div', 'shop-top-hud');
+    topHud.innerHTML = `
+      <div class="shop-top-pill-group">
+        ${goldVaultHTML(run, true)}
+        <div>
+          <div class="serif" style="font-size:15px;font-weight:800;color:#231a12;">${esc(meta.short)} · Fight ${run.fight + 1}/6${run.fight === 5 ? ' (BOSS)' : ''}</div>
+          <div class="small" style="color:#614d36;">Next: <b>${esc(enc.name)}</b></div>
         </div>
-        <div class="vendor-header-line">
-          <div class="vendor-title">${esc(vendor.place)} <span class="small" style="color:var(--brass-hi);font-family:inherit;font-weight:700;">· ${esc(vendor.name)}</span></div>
-          <div class="vendor-quote">&ldquo;${esc(vendor.quip)}&rdquo;</div>
-        </div>
-        ${activeTab === 'inn' ? '<div class="offer-row" id="heroOffers"></div>' : `
-          <div class="offer-row" id="itemOffers"></div>
-          <div class="homebrew-shelf">
-            <div>
-              <div class="hb-title">✦ Homebrew &amp; House Rules</div>
-              <div class="hb-desc">Class relics, tavern brews, and table house rules are locked for Act 1 prototype — this shelf will host Homebrew wares in the next build.</div>
-            </div>
-            <span class="pill" style="font-size:11.5px;color:#c9b48a;">Coming Soon</span>
-          </div>
-        `}
+        <span class="${piggyCls}">${piggyTxt}</span>
+        ${run.bargainElite ? '<span class="pill elite">+1 Elite (2x Gold)</span>' : ''}
       </div>
+      <div class="shop-top-pill-group">
+        <button class="btn sm" id="btnShopRules">Rules</button>
+        <button class="btn sm" id="btnShopRestart">New Run</button>
+        <button class="btn primary" id="btnDeployFight">⚔ Deploy &amp; Fight &rarr;</button>
+      </div>
+    `;
+    $('#btnShopRules', topHud).onclick = () => { S.modal = { kind: 'rules' }; render(); };
+    $('#btnShopRestart', topHud).onclick = () => { cancelFightLoop(); S.screen = 'title'; S.modal = null; render(); };
+    $('#btnDeployFight', topHud).onclick = goToDeploy;
+    app.appendChild(topHud);
+
+    // 3. Vendor Plate & Enemy Scout Strip sitting just above the bottom-half window
+    const enemyCounts = {};
+    for (const e of enc.enemies) enemyCounts[e.id] = (enemyCounts[e.id] || 0) + 1;
+    const cap = el('div', 'shop-vendor-caption');
+    cap.innerHTML = `
+      <div class="shop-vendor-plate">
+        <div class="v-place">${esc(vendor.place)} <span class="small" style="color:#7a5216;font-family:inherit;font-weight:700;">· ${esc(vendor.name)}</span></div>
+        <div class="v-quip">&ldquo;${esc(vendor.quip)}&rdquo;</div>
+      </div>
+      <div class="shop-top-pill-group" style="padding:6px 10px;">
+        <span class="small" style="font-weight:800;color:#6e4a14;text-transform:uppercase;letter-spacing:.06em;">Scouting:</span>
+        ${Object.entries(enemyCounts).map(([eid, c]) => `<span class="enemy-pill ${ENEMIES[eid] && ENEMIES[eid].rank === 'Boss' ? 'boss' : ''}" ${tipAttr(`${ENEMIES[eid] ? ENEMIES[eid].name : eid}`, ENEMY_NOTES[eid] || '')}>${c > 1 ? c + 'x ' : ''}${esc(ENEMIES[eid] ? ENEMIES[eid].name : eid)}</span>`).join('')}
+      </div>
+    `;
+    app.appendChild(cap);
+
+    // 4. Bottom-Half Vellum Shop Window (Tabs right above what is on sale)
+    const win = el('div', 'shop-bottom-window');
+    const grid = el('div', 'shop-grid');
+
+    // Left side: Tabs + Offers
+    const left = el('div');
+    left.innerHTML = `
+      <div class="shop-tabs-bar">
+        <div class="shop-tabs">
+          <button class="shop-tab-btn ${activeTab === 'inn' ? 'active' : ''}" id="tabInn">🍺 The Inn · Heroes</button>
+          <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew</button>
+        </div>
+        <button class="btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>🎲 Reroll (${run.rerollCost}g)</button>
+      </div>
+      ${activeTab === 'inn' ? '<div class="offer-row mt-8" id="heroOffers"></div>' : `
+        <div class="offer-row mt-8" id="itemOffers"></div>
+        <div class="homebrew-shelf mt-12">
+          <div>
+            <div class="hb-title">✦ Homebrew &amp; House Rules</div>
+            <div class="hb-desc">Class relics, tavern brews, and table house rules — ready for your custom Homebrew expansions.</div>
+          </div>
+          <span class="pill" style="font-size:11.5px;">Coming Soon</span>
+        </div>
+      `}
     `;
     $('#tabInn', left).onclick = () => { S.shopTab = 'inn'; render(); };
     $('#tabShop', left).onclick = () => { S.shopTab = 'shop'; render(); };
@@ -827,9 +947,10 @@
         const def = HEROES[o.id];
         const price = offerPrice(run, o);
         const owned = run.roster.find(r => r.id === o.id);
-        const isRankUp = owned && owned.tier < 2;
-        const offerTier = isRankUp ? Math.min(4, owned.tier + 1) : 1;
-        const canBuy = !o.sold && run.gold >= price && canBuyHero(run, o.id);
+        const maxTier = meta.maxTier || 2;
+        const isRankUp = owned && owned.tier < maxTier;
+        const offerTier = isRankUp ? Math.min(maxTier, owned.tier + 1) : 1;
+        const canBuy = !o.sold && run.gold >= price && canBuyHeroInRun(run, o.id);
         const c = el('div', heroCardClass(offerTier, `${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
         c.innerHTML = `
           ${heroCardHTML(o.id, { compact: true, displayTier: offerTier, rankUp: isRankUp })}
@@ -844,10 +965,20 @@
         `;
         $('[data-inspect]', c).onclick = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
         $('[data-buy]', c).onclick = () => {
-          const res = buyOffer(run, o);
+          const res = buyOfferInRun(run, o);
           if (!res.ok) return toast(res.why);
           if (res.rankUp) {
             openPathPicker(res.rankUp, () => render());
+          } else if (res.tierUp) {
+            render();
+            showEventPopup({
+              img: portraitSrc(o.id),
+              eyebrow: `Tier ${res.tierUp.tier} Rank-Up!`,
+              title: `${def.name} Reaches Tier ${res.tierUp.tier}!`,
+              body: `+1 weapon die, higher HP, and stronger Tier ${res.tierUp.tier} scaling.`,
+              tone: 'gold',
+              cta: 'Awesome',
+            });
           } else {
             render();
             showEventPopup({
@@ -902,12 +1033,12 @@
       }
     }
 
-    // Right column: Unified Dark Stash & Party Panel
+    // Right side: Party & Stash
     const right = el('div', 'party-panel');
     right.innerHTML = `
       <div class="sec-head">
         <span class="sec-label">Item Stash (${run.stash.length})</span>
-        <span class="small" style="color:${S.selectedStashIdx >= 0 ? '#6df09b' : '#b2a38a'};">${S.selectedStashIdx >= 0 ? 'Click a hero below to equip!' : 'Click item to equip'}</span>
+        <span class="small" style="color:${S.selectedStashIdx >= 0 ? '#1f7a46' : '#5f4d3a'};font-weight:700;">${S.selectedStashIdx >= 0 ? 'Click a hero below to equip!' : 'Click item to equip'}</span>
       </div>
       <div class="stash-list" id="stashList"></div>
       <div class="sec-head mt-12">
@@ -918,7 +1049,7 @@
 
     const stashList = $('#stashList', right);
     if (!run.stash.length) {
-      stashList.innerHTML = '<span class="small" style="color:#8f806b;">No items in stash. Switch to The Shop tab to browse wares.</span>';
+      stashList.innerHTML = '<span class="small muted">No items in stash. Switch to The Shop tab to browse wares.</span>';
     } else {
       run.stash.forEach((ir, idx) => {
         const it = ITEMS[ir.id];
@@ -953,10 +1084,11 @@
             <span class="tier-pip">T${rec.tier}</span>
           </div>
           <div class="hc-title">
-            <div class="hc-name" style="font-size:14.5px;color:#f6ebd4;">${esc(def.name)}</div>
+            <div class="hc-name" style="font-size:14.5px;">${esc(def.name)}</div>
             <div class="small muted">${rec.pos ? `Board (${rec.pos.x + 1},${rec.pos.y + 1})` : 'Bench'} · ${st.hp} HP · AC ${st.ac} · SR ${st.sr}</div>
             ${pathObj ? `<div class="hc-path-tag" ${tipAttr(`Path: ${pathObj.name}`, pathObj.text)}>${esc(pathObj.name)}</div>` : ''}
-            ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(68,140,220,0.22);color:#98ccf8;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
+            ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(44,98,156,0.14);color:#1d4e85;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
+            ${runScalingHTML(rec, run)}
           </div>
         </div>
         <div class="item-slots" id="slots_${rec.uid}"></div>
@@ -1003,14 +1135,16 @@
 
     grid.appendChild(left);
     grid.appendChild(right);
-    app.appendChild(grid);
+    win.appendChild(grid);
+    app.appendChild(win);
   }
 
   // ---------------- Deployment & Live Battle Screen ----------------
   function renderBattleScreen(app) {
     const isFight = S.screen === 'fight';
     const run = S.run;
-    const enc = (isFight && S.fight) ? S.fight.enc : encOf(run);
+    const meta = getActMeta(run.act);
+    const enc = (isFight && S.fight) ? S.fight.enc : getRunEncounter(run);
     const fightNum = Math.min(6, run.fight + 1);
 
     const stage = el('div', 'arena-stage');
@@ -1031,7 +1165,7 @@
       <div>
         <div class="hud-enc-title">${esc(enc.name)}</div>
         <div class="hud-enc-sub">
-          <span>Fight ${fightNum}/6${run.fight === 5 ? ' · BOSS' : ''}</span>
+          <span>${esc(meta.short)} · Fight ${fightNum}/6${run.fight === 5 ? ' · BOSS' : ''}</span>
           ${isFight ? `<span>·</span><span id="fightClock" class="hud-clock">${S.fight ? S.fight.t.toFixed(1) : '0.0'}s</span>` : '<span>· Deploy Phase</span>'}
         </div>
       </div>
@@ -1229,7 +1363,7 @@
       const cell = pointerToCell(canvas, e);
       if (!cell) return;
       if (S.screen === 'deploy') {
-        const enc = encOf(S.run);
+        const enc = getRunEncounter(S.run);
         const heroAt = onBoard(S.run).find(r => r.pos && r.pos.x === cell.x && r.pos.y === cell.y);
         const enemyAt = enc.enemies.find(en => en.x === cell.x && en.y === cell.y);
         if (heroAt) {
@@ -1242,7 +1376,7 @@
           S.inspectTarget = { kind: 'enemy', data: enemyAt };
           revealInspector();
           drawDeployCanvas();
-        } else if (S.selectedDeployUid && cellOpenForHero(S.run, cell.x, cell.y)) {
+        } else if (S.selectedDeployUid && cellOpenForRun(S.run, cell.x, cell.y)) {
           const rec = onBoard(S.run).find(r => r.uid === S.selectedDeployUid);
           if (rec) {
             rec.pos = { x: cell.x, y: cell.y };
@@ -1260,7 +1394,7 @@
       const cell = pointerToCell(canvas, e);
       const rec = onBoard(S.run).find(r => r.uid === S.draggingUid);
       S.draggingUid = null;
-      if (!cell || !rec || !cellOpenForHero(S.run, cell.x, cell.y)) return;
+      if (!cell || !rec || !cellOpenForRun(S.run, cell.x, cell.y)) return;
       const other = onBoard(S.run).find(r => r.uid !== rec.uid && r.pos && r.pos.x === cell.x && r.pos.y === cell.y);
       if (other) {
         const old = rec.pos;
@@ -1274,11 +1408,17 @@
   }
 
   const BIOME_PALETTES = {
-    forest:  { bg: '#121811', hA: '#263021', hB: '#20291c', eA: '#23291e', eB: '#1d2219', grid: 'rgba(186,214,158,0.10)', accent: '#628a46', frame: '#6e8c4e' },
-    cave:    { bg: '#121418', hA: '#252930', hB: '#1f2329', eA: '#222228', eB: '#1c1d22', grid: 'rgba(166,184,212,0.10)', accent: '#5f7696', frame: '#6a7c94' },
-    dungeon: { bg: '#14110e', hA: '#2b241d', hB: '#241e18', eA: '#261e1a', eB: '#201916', grid: 'rgba(224,194,142,0.10)', accent: '#b8843c', frame: '#9e7538' },
-    ruins:   { bg: '#151513', hA: '#2e2c26', hB: '#272520', eA: '#292622', eB: '#22201c', grid: 'rgba(216,208,184,0.11)', accent: '#8c9c6b', frame: '#8a8268' },
-    boss:    { bg: '#100c12', hA: '#231b29', hB: '#1c1522', eA: '#211524', eB: '#1a101d', grid: 'rgba(212,168,92,0.13)', accent: '#c9973e', frame: '#c9973e' },
+    forest:   { bg: '#121811', hA: '#263021', hB: '#20291c', eA: '#23291e', eB: '#1d2219', grid: 'rgba(186,214,158,0.10)', accent: '#628a46', frame: '#6e8c4e' },
+    cave:     { bg: '#121418', hA: '#252930', hB: '#1f2329', eA: '#222228', eB: '#1c1d22', grid: 'rgba(166,184,212,0.10)', accent: '#5f7696', frame: '#6a7c94' },
+    dungeon:  { bg: '#14110e', hA: '#2b241d', hB: '#241e18', eA: '#261e1a', eB: '#201916', grid: 'rgba(224,194,142,0.10)', accent: '#b8843c', frame: '#9e7538' },
+    ruins:    { bg: '#151513', hA: '#2e2c26', hB: '#272520', eA: '#292622', eB: '#22201c', grid: 'rgba(216,208,184,0.11)', accent: '#8c9c6b', frame: '#8a8268' },
+    boss:     { bg: '#100c12', hA: '#231b29', hB: '#1c1522', eA: '#211524', eB: '#1a101d', grid: 'rgba(212,168,92,0.13)', accent: '#c9973e', frame: '#c9973e' },
+    plume:    { bg: '#131618', hA: '#283033', hB: '#21282b', eA: '#2b2522', eB: '#231e1c', grid: 'rgba(176,206,214,0.11)', accent: '#7da6b0', frame: '#7d9aa3' },
+    crypt:    { bg: '#121216', hA: '#26242d', hB: '#1f1d26', eA: '#241f28', eB: '#1d1921', grid: 'rgba(196,186,214,0.10)', accent: '#8f7ea8', frame: '#7e6e94' },
+    volcano:  { bg: '#18100d', hA: '#30201a', hB: '#261914', eA: '#341c16', eB: '#291510', grid: 'rgba(235,148,86,0.12)', accent: '#d96e2c', frame: '#c25e22' },
+    styx:     { bg: '#0e1318', hA: '#1e2832', hB: '#172029', eA: '#1c222b', eB: '#151a22', grid: 'rgba(138,186,214,0.11)', accent: '#4f82a8', frame: '#4a7899' },
+    hellfire: { bg: '#1a0c0a', hA: '#331915', hB: '#291310', eA: '#381512', eB: '#2c100e', grid: 'rgba(242,118,68,0.13)', accent: '#d94828', frame: '#c43e22' },
+    throne:   { bg: '#14090c', hA: '#2b141a', hB: '#210f14', eA: '#2e1118', eB: '#230c12', grid: 'rgba(232,172,76,0.15)', accent: '#d99e36', frame: '#d49a38' },
   };
   function tileHash(x, y, s = 0) {
     const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453;
@@ -1810,7 +1950,7 @@
     const canvas = $('#battleCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const enc = encOf(S.run);
+    const enc = getRunEncounter(S.run);
     drawBoardBase(ctx, canvas, enc, null, true);
 
     const m = cellMetrics(canvas);
@@ -1870,16 +2010,18 @@
         S.tickAcc -= DT;
         ingestFightEvents();
       }
-      if (S.fight.over) {
-        finishLiveFight();
-        return;
-      }
     }
 
     drawFightCanvas(dtReal);
     const clk = $('#fightClock');
     if (clk) clk.textContent = `${S.fight.t.toFixed(1)}s`;
     refreshInspector();
+
+    // Combat officially ends only once all 1.5s death slice animations & staggered hits finish
+    if (S.fight.over && S.deathAnims.length === 0 && S.delayedEvs.length === 0) {
+      finishLiveFight();
+      return;
+    }
     S.rafId = requestAnimationFrame(fightLoop);
   }
 
@@ -1906,7 +2048,6 @@
       } else if (e.ability && staggerIdx > 0 && fxMgr && fxMgr.spawnSecondaryHit) {
         fxMgr.spawnSecondaryHit(e.s, e.t, { crit: e.crit, type: e.type, ability: true });
       } else if (!e.ability && fxMgr) {
-        // On-hit / mark / Smite / Sneak Attack / passive proc
         if (fxMgr.spawnSecondaryHit) fxMgr.spawnSecondaryHit(e.s, e.t, { crit: e.crit, type: e.type, ability: false });
         else fxMgr.burstParticles(e.t.x, e.t.y, e.type === 'radiant' ? '#ffe27a' : '#7ce8ff', '#ffffff', 5, 1.3, 0.3, 'diamond');
       }
@@ -1972,6 +2113,15 @@
         if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
       } else if (e.k === 'die' && e.t) {
         if (fxMgr) fxMgr.spawnDeath(e.t);
+        const vu = S.visUnits.get(e.t.fid);
+        S.deathAnims.push({
+          u: e.t,
+          x: vu ? vu.x : e.t.x,
+          y: vu ? vu.y : e.t.y,
+          t: 0,
+          dur: 1.5,
+          angle: -0.58 + (Math.random() - 0.5) * 0.35,
+        });
       }
     }
     while (S.fxCursor < F.fx.length) {
@@ -1979,6 +2129,84 @@
       S.floaters.push({ x: f.x, y: f.y - 0.2, text: f.text, color: f.color || '#ffe399', t: 0, dur: 1.0, big: f.big });
     }
     syncCombatLog();
+  }
+
+  function drawDeathSlices(ctx, cc, dtReal, r, cellSize) {
+    for (let i = S.deathAnims.length - 1; i >= 0; i--) {
+      const d = S.deathAnims[i];
+      if (!S.paused) d.t += dtReal;
+      if (d.t >= d.dur) { S.deathAnims.splice(i, 1); continue; }
+      const p = d.t / d.dur;
+      const ease = 1 - Math.pow(1 - p, 2.4);
+      const alpha = Math.max(0, 1 - Math.pow(p, 1.45));
+      const { cx, cy: rawCy } = cc(d.x, d.y);
+      const cy = rawCy + cellSize * 0.11;
+      const u = d.u;
+      const img = u.side === 'H' ? IMG_CACHE[heroImgKey(u.id, u)] : ENEMY_IMG_CACHE[u.id];
+      const hKey = u.side === 'H' ? heroImgKey(u.id, u) : u.id;
+      const spread = ease * r * 0.68;
+      const rot = ease * 0.24;
+
+      // Draw each half of the sliced icon drifting apart & fading
+      for (const sideSign of [-1, 1]) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.rotate(d.angle);
+        ctx.translate(0, sideSign * spread);
+        ctx.rotate(sideSign * rot);
+
+        // Clip to upper or lower half of the cut line
+        ctx.beginPath();
+        if (sideSign < 0) ctx.rect(-r * 1.5, -r * 1.5, r * 3, r * 1.5);
+        else ctx.rect(-r * 1.5, 0, r * 3, r * 1.5);
+        ctx.clip();
+
+        // Undo cut angle so portrait stays upright inside its sliced half
+        ctx.rotate(-d.angle);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = u.side === 'H' ? '#241c14' : '#351f1b';
+        ctx.fill();
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+          ctx.clip();
+          drawTokenPortrait(ctx, img, hKey, 0, 0, r);
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.strokeStyle = u.side === 'H' ? '#f2c155' : '#d65040';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Bright red/gold edge highlight along the slice seam
+        ctx.rotate(d.angle);
+        ctx.strokeStyle = 'rgba(255, 224, 130, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Initial bright slash flash across the cut (first 0.35s)
+      if (p < 0.28) {
+        const sp = 1 - p / 0.28;
+        ctx.save();
+        ctx.globalAlpha = sp;
+        ctx.translate(cx, cy);
+        ctx.rotate(d.angle);
+        ctx.strokeStyle = '#fff5cc';
+        ctx.lineWidth = 4.5 * sp;
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.45, 0); ctx.lineTo(r * 1.45, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
   }
 
   function syncCombatLog() {
@@ -2057,6 +2285,9 @@
       });
       if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, tx, ty + cellSize * 0.11, r, F.t);
     }
+
+    // 1.5s sliced-in-half fading death animations
+    if (S.deathAnims.length) drawDeathSlices(ctx, cc, dtReal, r, cellSize);
 
     // Air-layer projectiles, slashes, beams & faceted particles (above tokens)
     if (fxMgr) fxMgr.drawLayer(ctx, 'air', cc, cellSize);
@@ -2312,17 +2543,21 @@
   // ---------------- Campfire Screen ----------------
   function renderCampfireScreen(app) {
     const run = S.run;
+    const act = run.act || 1;
+    const meta = getActMeta(act);
+    const bossEnc = getRunEncounter(run);
     const panel = el('section', 'vellum-panel');
     panel.style.maxWidth = '920px';
     panel.style.margin = '12px auto';
-    const t1Heroes = run.roster.filter(r => r.tier === 1);
-    const campSrc = npcArtSrc('event_campfire');
+    const maxTier = meta.maxTier || 2;
+    const promoHeroes = run.roster.filter(r => r.tier < maxTier);
+    const campSrc = npcArtSrc(meta.campfireArt || 'event_campfire');
 
     panel.innerHTML = `
-      <div class="sec-label">Campfire Before the Act 1 Boss</div>
-      <h2 class="serif mt-8" style="font-size:24px;">Rest Before Nezznar, the Black Spider</h2>
+      <div class="sec-label">Campfire Before the Act ${act} Boss</div>
+      <h2 class="serif mt-8" style="font-size:24px;">Rest Before ${esc(bossEnc.name)}</h2>
       ${campSrc ? `<img class="campfire-scene" src="${campSrc}" alt="Campfire Rest" />` : ''}
-      <p class="small muted">Ahead waits Nezznar (Web every 6s on 3 heroes, Darkness at 50% HP) + 3 Giant Spiders on webbed ground. Choose one Campfire blessing:</p>
+      <p class="small muted">Choose one Campfire blessing before facing the Act ${act} Boss:</p>
       <div class="choice-grid" id="campGrid"></div>
     `;
     const g = $('#campGrid', panel);
@@ -2332,20 +2567,22 @@
     c1.innerHTML = `
       <div>
         <div class="choice-icon">⚔</div>
-        <div class="choice-title mt-8">Rank Up a Hero to Tier 2</div>
-        <p class="small muted mt-8">Promote any Tier 1 hero to Tier 2 and choose their specialization path.</p>
+        <div class="choice-title mt-8">Rank Up a Hero</div>
+        <p class="small muted mt-8">Promote a hero to their next tier (up to Tier ${maxTier} in Act ${act}).</p>
       </div>
       <div class="row" id="campRankBtns"></div>
     `;
     const rb = $('#campRankBtns', c1);
-    if (!t1Heroes.length) {
-      rb.innerHTML = '<span class="small muted">All heroes are already Tier 2.</span>';
+    if (!promoHeroes.length) {
+      rb.innerHTML = `<span class="small muted">All heroes are already Tier ${maxTier}.</span>`;
     } else {
-      for (const rec of t1Heroes) {
-        const b = el('button', 'btn emerald sm', `Promote ${esc(HEROES[rec.id].name)}`);
+      for (const rec of promoHeroes) {
+        const b = el('button', 'btn emerald sm', `Promote ${esc(HEROES[rec.id].name)} → T${rec.tier + 1}`);
         b.onclick = () => {
-          rec.tier = 2;
-          openPathPicker(rec, () => wipeToShop(run));
+          const wasT1 = rec.tier < 2;
+          rec.tier++;
+          if (wasT1) openPathPicker(rec, () => wipeToShop(run));
+          else wipeToShop(run);
         };
         rb.appendChild(b);
       }
@@ -2358,7 +2595,7 @@
       <div>
         <div class="choice-icon">🛡</div>
         <div class="choice-title mt-8">Campfire Ward</div>
-        <p class="small muted mt-8">Every hero begins the boss fight against Nezznar with a 4d10 + CON Ward.</p>
+        <p class="small muted mt-8">Every hero begins the Act ${act} Boss fight with a 4d10 + CON Ward.</p>
       </div>
       <span class="btn primary sm">Bless Party</span>
     `;
@@ -2368,7 +2605,7 @@
         svg: itemIconSVG('shield', 'Rare', 52),
         eyebrow: 'Campfire Blessing',
         title: 'Campfire Ward Bestowed!',
-        body: 'Every hero will begin the boss battle against Nezznar with a 4d10 + CON Ward.',
+        body: `Every hero will begin ${bossEnc.name} with a 4d10 + CON Ward.`,
         tone: 'cobalt',
         cta: 'Final Shop',
         onClose: () => wipeToShop(run),
@@ -2394,7 +2631,7 @@
           svg: piggyIconSVG(false, 56),
           eyebrow: 'Campfire Repair',
           title: 'Piggy Bank Mended!',
-          body: 'Your Piggy Bank is whole again, restoring your free-loss safety net before Nezznar.',
+          body: `Your Piggy Bank is whole again before ${bossEnc.name}.`,
           tone: 'emerald',
           cta: 'Final Shop',
           onClose: () => wipeToShop(run),
@@ -2406,19 +2643,50 @@
     app.appendChild(panel);
   }
 
+  // ---------------- Act Clear / Rousing Screen (Act 1 -> 2, Act 2 -> 3) ----------------
+  function renderActClearScreen(app) {
+    const run = S.run;
+    const act = run.act || 1;
+    const nextMeta = getActMeta(act + 1);
+    const artKey = act === 1 ? 'event_rousing_act2' : 'event_campfire_act3';
+    const artSrc = npcArtSrc(artKey);
+    const panel = el('section', 'vellum-panel');
+    panel.style.maxWidth = '920px';
+    panel.style.margin = '14px auto';
+    panel.style.textAlign = 'center';
+    panel.innerHTML = `
+      <div class="sec-label">Act ${act} Cleared — Rousing!</div>
+      <h2 class="serif mt-8" style="font-size:28px;color:var(--emerald);">
+        ${act === 1 ? 'Nezznar Falls! Onward to White Plume Mountain' : 'Blackrazor Shattered! Descend to the Nine Hells'}
+      </h2>
+      ${artSrc ? `<img class="act-banner-img mt-12" src="${artSrc}" alt="${esc(nextMeta.name)}" />` : ''}
+      <p class="muted" style="max-width:640px;margin:0 auto;">
+        Your party claims <b>+15g</b> spoil bonus, mends its Piggy Bank, and unlocks <b>Tier ${nextMeta.maxTier}</b> hero rank-ups for <b>${esc(nextMeta.name)}</b>.
+      </p>
+      <div class="row mt-12" style="justify-content:center;">
+        <button class="btn primary lg" id="btnNextAct">⚔ Enter ${esc(nextMeta.name)} &rarr;</button>
+      </div>
+    `;
+    $('#btnNextAct', panel).onclick = advanceToNextAct;
+    app.appendChild(panel);
+  }
+
   // ---------------- End Screen ----------------
   function renderEndScreen(app) {
     const run = S.run;
+    const act = run.act || 1;
     const won = S.screen === 'victory';
+    const vicSrc = won ? npcArtSrc('event_victory_act3') : null;
     const panel = el('section', 'vellum-panel');
     panel.style.maxWidth = '920px';
     panel.style.margin = '16px auto';
     panel.style.textAlign = 'center';
     panel.innerHTML = `
-      <div class="sec-label">${won ? 'Act 1 Cleared — Rousing!' : 'Run Ended in Defeat'}</div>
+      <div class="sec-label">${won ? 'All 3 Acts Cleared — Campaign Victory!' : `Run Ended in Defeat · Act ${act}`}</div>
       <h2 class="serif mt-8" style="font-size:30px;color:${won ? 'var(--emerald)' : 'var(--crimson)'};">
-        ${won ? 'Nezznar, the Black Spider Falls!' : `Defeated at Fight ${run.fight + 1}: ${esc(encOf(run).name)}`}
+        ${won ? 'Orcus Falls · Heroes of the Nine Hells!' : `Defeated at Act ${act} Fight ${run.fight + 1}: ${esc(getRunEncounter(run).name)}`}
       </h2>
+      ${vicSrc ? `<img class="act-banner-img mt-12" src="${vicSrc}" alt="Campaign Victory" />` : ''}
       <p class="muted">Seed #${S.seed} · Final Gold: ${run.gold}g · Fights Played: ${run.history.length}</p>
       <div class="party-grid mt-12" style="text-align:left;" id="endParty"></div>
       <div class="row mt-12" style="justify-content:center;">
