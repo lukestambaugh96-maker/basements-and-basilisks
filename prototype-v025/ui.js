@@ -182,6 +182,9 @@
     evCursor: 0,
     fxCursor: 0,
     toastTimer: 0,
+    popupQueue: [],
+    popupOpen: false,
+    wiping: false,
   };
 
   function toast(msg) {
@@ -191,6 +194,166 @@
     t.hidden = false;
     clearTimeout(S.toastTimer);
     S.toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  // ---------------- Generic Low-Poly SVG Item & Event Icons ----------------
+  const RAR_COL = { Uncommon: '#4cc47c', Rare: '#54a6f5', Epic: '#b978ff' };
+  const STONE_COL = {
+    stone_str: ['#e65548', '#ff9b8e'],
+    stone_dex: ['#48c978', '#a0f2bc'],
+    stone_con: ['#e89c38', '#ffd285'],
+    stone_int: ['#4898f0', '#9cd0ff'],
+    stone_wis: ['#38c4b8', '#98f2ea'],
+    stone_cha: ['#d65cc2', '#f7a8ec'],
+  };
+  function itemIconSVG(id, rar, size = 32) {
+    const col = RAR_COL[rar] || '#e8b848';
+    const hi = '#fff4d6';
+    let body = '';
+    if (STONE_COL[id]) {
+      const [c1, c2] = STONE_COL[id];
+      body = `<polygon points="16,3 27,12 23,28 9,28 5,12" fill="${c1}" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="16,3 23,12 16,18 9,12" fill="${c2}"/>
+              <polygon points="16,18 23,12 23,28 16,28" fill="${c1}" opacity="0.72"/>`;
+    } else if (id === 'shield') {
+      body = `<polygon points="16,3 27,7 25,20 16,29 7,20 5,7" fill="#8b98a8" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="16,3 27,7 25,20 16,29" fill="#637080"/>
+              <polygon points="16,11 20,15 16,20 12,15" fill="${col}"/>`;
+    } else if (/cloak|arachnida|displacement/.test(id)) {
+      const c1 = id === 'arachnida' ? '#5c3880' : id === 'displacement' ? '#4a7cc8' : id === 'elven_cloak' ? '#3d8a56' : '#7a4b34';
+      const c2 = id === 'arachnida' ? '#9e62e0' : id === 'displacement' ? '#8ec8ff' : id === 'elven_cloak' ? '#6cc986' : '#c9935a';
+      body = `<polygon points="16,4 22,8 27,27 16,25 5,27 10,8" fill="${c1}" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="16,4 21,10 16,13 11,10" fill="${c2}"/>
+              <polygon points="16,13 21,26 16,25 11,26" fill="${c2}" opacity="0.45"/>`;
+    } else if (/weapon1|frost_brand|vicious|flame_tongue|holy_weapon/.test(id)) {
+      const blade = id === 'frost_brand' ? '#7ce4ff' : id === 'flame_tongue' ? '#ff7a28' : id === 'holy_weapon' ? '#ffe066' : id === 'vicious' ? '#d94444' : '#cbd4de';
+      body = `<polygon points="26,4 28,6 15,21 11,17" fill="${blade}" stroke="#140f0a" stroke-width="1.3"/>
+              <polygon points="9,15 17,23 15,25 7,17" fill="${col}" stroke="#140f0a" stroke-width="1.2"/>
+              <polygon points="10,20 12,22 7,27 5,25" fill="#7a4c28" stroke="#140f0a" stroke-width="1.2"/>`;
+    } else if (/gloves|bracers/.test(id)) {
+      body = `<polygon points="8,11 22,7 26,18 20,27 9,25" fill="${col}" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="12,13 20,11 22,18 14,20" fill="${hi}" opacity="0.55"/>
+              <polyline points="11,21 16,17 21,20" fill="none" stroke="${hi}" stroke-width="1.8"/>`;
+    } else if (id === 'belt_hill') {
+      body = `<rect x="4" y="11" width="24" height="10" rx="2" fill="#824d26" stroke="#140f0a" stroke-width="1.4"/>
+              <rect x="11" y="9" width="10" height="14" rx="2" fill="${col}" stroke="#140f0a" stroke-width="1.4"/>
+              <rect x="14" y="13" width="4" height="6" fill="#2a1b10"/>`;
+    } else if (id === 'bodkin_quiver') {
+      body = `<polygon points="10,11 20,8 25,25 14,28" fill="#8f5b30" stroke="#140f0a" stroke-width="1.4"/>
+              <line x1="12" y1="10" x2="8" y2="4" stroke="${hi}" stroke-width="2"/>
+              <line x1="16" y1="9" x2="14" y2="3" stroke="${col}" stroke-width="2"/>
+              <line x1="19" y1="9" x2="20" y2="4" stroke="${hi}" stroke-width="2"/>`;
+    } else if (/potion|quicksilver/.test(id)) {
+      const liq = id === 'quicksilver' ? '#9be0ff' : '#e03e3e';
+      body = `<rect x="13" y="4" width="6" height="5" fill="#b89456" stroke="#140f0a" stroke-width="1.2"/>
+              <polygon points="13,9 19,9 26,20 22,28 10,28 6,20" fill="#dfe8f2" opacity="0.35" stroke="#eef4fa" stroke-width="1.4"/>
+              <polygon points="9,18 23,18 22,27 10,27" fill="${liq}"/>`;
+    } else if (id === 'spell_storing') {
+      body = `<circle cx="16" cy="18" r="8.5" fill="none" stroke="#e8b848" stroke-width="3.6"/>
+              <polygon points="16,4 21,10 16,14 11,10" fill="${col}" stroke="#140f0a" stroke-width="1.2"/>`;
+    } else if (id === 'staff_power') {
+      body = `<line x1="8" y1="27" x2="22" y2="9" stroke="#8a5a30" stroke-width="3.4" stroke-linecap="round"/>
+              <polygon points="23,3 28,8 23,13 18,8" fill="${col}" stroke="${hi}" stroke-width="1.3"/>`;
+    } else if (id === 'whetstone') {
+      body = `<polygon points="5,20 21,8 27,13 11,25" fill="#9ea8b3" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="11,25 27,13 27,18 11,28" fill="#68727d" stroke="#140f0a" stroke-width="1.2"/>
+              <polygon points="18,6 20,9 23,8 20,11" fill="${hi}"/>`;
+    } else {
+      // Amulets, charms, pearls, periapt, scarab
+      body = `<path d="M9,6 Q16,13 23,6" fill="none" stroke="#e8b848" stroke-width="2"/>
+              <polygon points="16,10 24,18 16,28 8,18" fill="${col}" stroke="#140f0a" stroke-width="1.4"/>
+              <polygon points="16,13 20,18 16,23 12,18" fill="${hi}" opacity="0.72"/>`;
+    }
+    return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+  }
+
+  function piggyIconSVG(broken, size = 56) {
+    const crack = broken
+      ? `<polyline points="16,8 14,14 18,18 15,24" fill="none" stroke="#26120b" stroke-width="2.2"/>
+         <polygon points="24,6 28,9 25,12" fill="#f7c846"/><polygon points="6,8 10,6 9,11" fill="#f7c846"/>`
+      : `<rect x="13" y="9" width="6" height="2" rx="1" fill="#5e2a20"/>`;
+    return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">
+      <ellipse cx="16" cy="18" rx="11" ry="8.5" fill="${broken ? '#d9887a' : '#f29ea6'}" stroke="#26120b" stroke-width="1.5"/>
+      <ellipse cx="26" cy="18" rx="3.2" ry="2.6" fill="#e07c86" stroke="#26120b" stroke-width="1.3"/>
+      <polygon points="10,11 13,6 15,10" fill="#e07c86" stroke="#26120b" stroke-width="1.2"/>
+      <rect x="10" y="24" width="3" height="4" rx="1" fill="#d97c84" stroke="#26120b" stroke-width="1.2"/>
+      <rect x="19" y="24" width="3" height="4" rx="1" fill="#d97c84" stroke="#26120b" stroke-width="1.2"/>
+      <circle cx="21" cy="15.5" r="1.3" fill="#26120b"/>
+      ${crack}
+    </svg>`;
+  }
+
+  // ---------------- Curtain Screen-Wipe Transition ----------------
+  let wipeEl = null;
+  function wipeTo(title, sub, swapFn) {
+    if (S.wiping) {
+      swapFn();
+      return;
+    }
+    S.wiping = true;
+    if (!wipeEl) {
+      wipeEl = el('div', 'screen-wipe');
+      wipeEl.innerHTML = '<div class="screen-wipe-title" id="wipeTitle"></div><div class="screen-wipe-sub" id="wipeSub"></div>';
+      document.body.appendChild(wipeEl);
+    }
+    $('#wipeTitle', wipeEl).textContent = title || '';
+    $('#wipeSub', wipeEl).textContent = sub || '';
+    wipeEl.classList.remove('wipe-in', 'wipe-out');
+    void wipeEl.offsetWidth; // force reflow so transition restarts from left
+    wipeEl.classList.add('wipe-in');
+    setTimeout(() => {
+      try { swapFn(); } catch (err) { console.error(err); }
+      setTimeout(() => {
+        wipeEl.classList.remove('wipe-in');
+        wipeEl.classList.add('wipe-out');
+        setTimeout(() => {
+          wipeEl.classList.remove('wipe-out');
+          S.wiping = false;
+        }, 250);
+      }, 95);
+    }, 240);
+  }
+
+  // ---------------- Dismissible Event Pop-Up Queue ----------------
+  function showEventPopup(opts) {
+    S.popupQueue.push(opts);
+    if (!S.popupOpen) pumpEventPopup();
+  }
+  function pumpEventPopup() {
+    if (!S.popupQueue.length) { S.popupOpen = false; return; }
+    S.popupOpen = true;
+    const o = S.popupQueue.shift();
+    const bg = el('div', 'event-popup-backdrop');
+    const card = el('div', `event-popup${o.tone ? ' tone-' + o.tone : ''}`);
+    let visual = '';
+    if (o.img) visual = `<div class="event-popup-visual"><img src="${o.img}" alt="" /></div>`;
+    else if (o.svg) visual = `<div class="event-popup-visual">${o.svg}</div>`;
+    else if (o.icon) visual = `<div class="event-popup-visual" style="font-size:36px;">${o.icon}</div>`;
+
+    card.innerHTML = `
+      <button class="event-popup-close" aria-label="Close">&times;</button>
+      ${visual}
+      ${o.eyebrow ? `<div class="event-popup-eyebrow">${esc(o.eyebrow)}</div>` : ''}
+      <div class="event-popup-title">${esc(o.title || 'Notice')}</div>
+      <div class="event-popup-body">${o.html || esc(o.body || '')}</div>
+      <button class="btn primary" style="min-width:140px;" data-ep-ok>${esc(o.cta || 'Continue')}</button>
+    `;
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      bg.remove();
+      S.popupOpen = false;
+      if (o.onClose) o.onClose();
+      pumpEventPopup();
+    };
+    const onKey = e => {
+      if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); }
+    };
+    document.addEventListener('keydown', onKey);
+    $('.event-popup-close', card).onclick = close;
+    $('[data-ep-ok]', card).onclick = close;
+    bg.onclick = e => { if (e.target === bg) close(); };
+    bg.appendChild(card);
+    document.body.appendChild(bg);
   }
 
   // ---------------- Economy UI helpers (kept outside run.js so testbench stays untouched) ----------------
@@ -247,17 +410,29 @@
     S.modal = null;
     S.choiceSub = null;
     S.lastRes = null;
-    S.screen = 'starter';
-    render();
+    wipeTo('Act 1 · Phandelver', `Seed #${S.seed}`, () => {
+      S.screen = 'starter';
+      render();
+    });
   }
 
   function pickStarter(id) {
     addHero(S.run, id, { spent: 0 });
     S.run.starter = id;
-    enterShop(S.run);
-    S.screen = 'shop';
-    toast(`${HEROES[id].name} joins your party! Visit the shop before Fight 1.`);
-    render();
+    const def = HEROES[id];
+    wipeTo('Camp Shop', 'Prepare for Fight 1 of 6', () => {
+      enterShop(S.run);
+      S.screen = 'shop';
+      render();
+      showEventPopup({
+        img: portraitSrc(id),
+        eyebrow: 'Party Formed',
+        title: `${def.name} Joins Your Party!`,
+        body: `You begin with ${ECON.start}g. Recruit allies or pick up gear before Fight 1.`,
+        tone: 'gold',
+        cta: 'To the Shop',
+      });
+    });
   }
 
   function goToDeploy() {
@@ -269,11 +444,14 @@
         autoPlace(S.run, r, false);
       }
     }
-    S.selectedDeployUid = onBoard(S.run)[0] ? onBoard(S.run)[0].uid : null;
-    S.inspectTarget = onBoard(S.run)[0] ? { kind: 'rec', data: onBoard(S.run)[0] } : null;
-    S.screen = 'deploy';
-    render();
-    drawDeployCanvas();
+    const enc = encOf(S.run);
+    wipeTo(`Fight ${S.run.fight + 1} / 6`, enc.name, () => {
+      S.selectedDeployUid = onBoard(S.run)[0] ? onBoard(S.run)[0].uid : null;
+      S.inspectTarget = onBoard(S.run)[0] ? { kind: 'rec', data: onBoard(S.run)[0] } : null;
+      S.screen = 'deploy';
+      render();
+      drawDeployCanvas();
+    });
   }
 
   function launchFight() {
@@ -313,27 +491,44 @@
   }
 
   function proceedAfterAutopsy() {
+    const res = S.lastRes;
     S.modal = null;
     const phase = S.run.phase;
     if (phase === 'rousing') {
-      S.screen = 'victory';
+      wipeTo('Victory!', 'Nezznar, the Black Spider Falls', () => { S.screen = 'victory'; render(); });
     } else if (phase === 'defeat') {
-      S.screen = 'defeat';
+      wipeTo('Defeat', `Fallen at Fight ${S.run.fight + 1}`, () => { S.screen = 'defeat'; render(); });
     } else if (phase === 'shop-retry') {
-      enterShop(S.run);
-      S.screen = 'shop';
-      toast('Piggy Bank broke! Retry the fight after shopping.');
+      const payout = (res && res.piggyPayout) || 0;
+      wipeTo('Camp Shop', 'Regroup & Retry', () => {
+        enterShop(S.run);
+        S.screen = 'shop';
+        render();
+        showEventPopup({
+          svg: piggyIconSVG(true, 58),
+          eyebrow: 'Safety Net Triggered',
+          title: 'Piggy Bank Shattered!',
+          html: `Your Piggy Bank broke and saved your run, paying out <b>+${payout}g</b>!<br/>Upgrade your party and retry Fight ${S.run.fight + 1}. <i>(Your next defeat ends the run unless mended at Campfire.)</i>`,
+          tone: 'crimson',
+          cta: 'Shop & Retry',
+        });
+      });
     } else if (phase === 'campfire') {
-      S.screen = 'campfire';
+      wipeTo('Campfire Rest', 'Before the Act 1 Boss', () => { S.screen = 'campfire'; render(); });
     } else if (phase === 'choice') {
-      S.choices = drawChoices(S.run);
-      S.choiceSub = null;
-      S.screen = 'choice';
+      wipeTo('Aftermath', 'Choose Your Reward', () => {
+        S.choices = drawChoices(S.run);
+        S.choiceSub = null;
+        S.screen = 'choice';
+        render();
+      });
     } else {
-      enterShop(S.run);
-      S.screen = 'shop';
+      wipeTo('Camp Shop', `Prepare for Fight ${S.run.fight + 1} of 6`, () => {
+        enterShop(S.run);
+        S.screen = 'shop';
+        render();
+      });
     }
-    render();
   }
 
   function openPathPicker(rec, onDone) {
@@ -622,8 +817,15 @@
         if (res.rankUp) {
           openPathPicker(res.rankUp, () => render());
         } else {
-          toast(`Recruited ${def.name}!`);
           render();
+          showEventPopup({
+            img: portraitSrc(o.id),
+            eyebrow: 'Tavern Recruit',
+            title: `${def.name} Joined Your Party!`,
+            body: `${def.name} (${def.cls}) is ready on your roster.`,
+            tone: 'emerald',
+            cta: 'Awesome',
+          });
         }
       };
       hRow.appendChild(c);
@@ -641,7 +843,10 @@
             <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar)}</span>
             ${o.sale && !o.sold ? '<span class="sale-badge">SALE -25%</span>' : ''}
           </div>
-          <div class="serif mt-8" style="font-size:15px;font-weight:700;">${esc(it.name)}</div>
+          <div class="item-head">
+            <div class="item-ico-box rar-${esc(it.rar)}">${itemIconSVG(it.id, it.rar, 32)}</div>
+            <div class="serif" style="font-size:15px;font-weight:700;line-height:1.2;">${esc(it.name)}</div>
+          </div>
           <div class="small muted mt-8">${annotateKw(it.text)}</div>
         </div>
         <button class="btn primary sm mt-8" data-buy ${canBuy ? '' : 'disabled'}>${o.sold ? 'Sold' : `Buy ${price}g`}</button>
@@ -650,8 +855,16 @@
         const res = buyOffer(run, o);
         if (!res.ok) return toast(res.why);
         S.selectedStashIdx = run.stash.length - 1;
-        toast(`Bought ${it.name} — click a hero on the right to equip!`);
         render();
+        const tone = it.rar === 'Epic' ? 'purple' : it.rar === 'Rare' ? 'cobalt' : 'emerald';
+        showEventPopup({
+          svg: itemIconSVG(it.id, it.rar, 52),
+          eyebrow: `${it.rar} Item Acquired`,
+          title: it.name,
+          html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash — click a hero on the right to equip!</span>`,
+          tone,
+          cta: 'Got It',
+        });
       };
       iRow.appendChild(c);
     }
@@ -679,7 +892,7 @@
         const chip = el('div', `stash-chip${S.selectedStashIdx === idx ? ' selected' : ''}`);
         chip.setAttribute('data-tip-title', `${it.name} (${it.rar})`);
         chip.setAttribute('data-tip-body', `${it.text} Click to select, then click a hero to equip.`);
-        chip.innerHTML = `<span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar[0])}</span> <span>${esc(it.name)}</span> <button class="btn sm vellum-btn" style="padding:1px 5px;" data-sell ${tipAttr('Sell Item', `Sell for +${Math.max(1, Math.floor((ir.paid || it.price) * ECON.sellBack))}g (66% refund).`)}>&times;</button>`;
+        chip.innerHTML = `<span class="item-ico-inline">${itemIconSVG(it.id, it.rar, 18)}</span> <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar[0])}</span> <span>${esc(it.name)}</span> <button class="btn sm vellum-btn" style="padding:1px 5px;" data-sell ${tipAttr('Sell Item', `Sell for +${Math.max(1, Math.floor((ir.paid || it.price) * ECON.sellBack))}g (66% refund).`)}>&times;</button>`;
         chip.onclick = e => {
           if (e.target.closest('[data-sell]')) return;
           S.selectedStashIdx = S.selectedStashIdx === idx ? -1 : idx;
@@ -728,7 +941,7 @@
         const ir = rec.items[i];
         if (ir) {
           const it = ITEMS[ir.id];
-          const sc = el('button', 'slot-chip', `${esc(it.name)} &times;`);
+          const sc = el('button', 'slot-chip', `<span class="item-ico-inline">${itemIconSVG(it.id, it.rar, 16)}</span><span>${esc(it.name)} &times;</span>`);
           sc.setAttribute('data-tip-title', `${it.name} (${it.rar})`);
           sc.setAttribute('data-tip-body', `${it.text} Click to unequip back to stash.`);
           sc.onclick = e => { e.stopPropagation(); unequipItem(rec, i); };
@@ -1620,33 +1833,93 @@
     app.appendChild(panel);
   }
 
+  function wipeToShop(run) {
+    wipeTo('Camp Shop', `Prepare for Fight ${run.fight + 1} of 6`, () => {
+      enterShop(run);
+      S.screen = 'shop';
+      render();
+    });
+  }
+
   function handleChoiceCard(c) {
     const run = S.run;
     if (c.id === 'purse') {
       run.gold += ECON.purse;
-      toast(`Gained +${ECON.purse} gold!`);
-      enterShop(run); S.screen = 'shop'; render();
+      showEventPopup({
+        img: npcArtSrc('npc_peddler'),
+        eyebrow: 'Aftermath Reward',
+        title: `Coin Purse (+${ECON.purse}g)`,
+        body: `You pocket +${ECON.purse} gold for the next Camp Shop.`,
+        tone: 'gold',
+        cta: 'To the Shop',
+        onClose: () => wipeToShop(run),
+      });
     } else if (c.id === 'freeitem') {
       const it = pick(ITEM_LIST.filter(i => i.rar === 'Uncommon'));
       run.stash.push({ id: it.id, wins: 0, paid: 0 });
-      toast(`Found ${it.name} (${it.text})!`);
-      enterShop(run); S.screen = 'shop'; render();
+      showEventPopup({
+        svg: itemIconSVG(it.id, it.rar, 52),
+        eyebrow: 'Item Added to Inventory',
+        title: it.name,
+        html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash!</span>`,
+        tone: 'emerald',
+        cta: 'To the Shop',
+        onClose: () => wipeToShop(run),
+      });
     } else if (c.id === 'bargain_elite') {
       run.bargainElite = true;
-      toast('Bargain struck: +1 Elite next fight for DOUBLE gold!');
-      enterShop(run); S.screen = 'shop'; render();
+      showEventPopup({
+        img: npcArtSrc('npc_peddler'),
+        eyebrow: "Broker's Bargain",
+        title: 'Elite Bounty Accepted!',
+        body: 'Your next fight gains +1 extra Elite enemy — win to earn DOUBLE combat gold!',
+        tone: 'crimson',
+        cta: 'Bring It On',
+        onClose: () => wipeToShop(run),
+      });
     } else if (c.id === 'bargain_more') {
       run.extraCard = true;
-      toast('Patience: your next Choice will offer 3 cards.');
-      enterShop(run); S.screen = 'shop'; render();
+      showEventPopup({
+        img: npcArtSrc('npc_peddler'),
+        eyebrow: "Broker's Bargain",
+        title: 'Patience Rewarded',
+        body: 'Your next Aftermath reward screen will offer 3 choice cards instead of 2.',
+        tone: 'purple',
+        cta: 'To the Shop',
+        onClose: () => wipeToShop(run),
+      });
     } else if (c.id === 'training') {
       S.choiceSub = { kind: 'training' }; render();
     } else if (c.id === 'multiclass') {
       const eligible = run.roster.filter(r => !r.mc);
-      if (!eligible.length) { toast('All heroes already have a Multiclass! +15g instead.'); run.gold += 15; enterShop(run); S.screen = 'shop'; render(); return; }
+      if (!eligible.length) {
+        run.gold += 15;
+        showEventPopup({
+          img: npcArtSrc('npc_trainer'),
+          eyebrow: 'Training Bonus',
+          title: '+15g Compensation',
+          body: 'Every hero in your party already has a Multiclass! The trainer hands you +15g instead.',
+          tone: 'gold',
+          cta: 'To the Shop',
+          onClose: () => wipeToShop(run),
+        });
+        return;
+      }
       S.choiceSub = { kind: 'multiclass', hero: null }; render();
     } else if (c.id === 'recruit') {
-      if (run.roster.length >= ECON.boardMax + ECON.benchMax) { toast('Roster full! +15g instead.'); run.gold += 15; enterShop(run); S.screen = 'shop'; render(); return; }
+      if (run.roster.length >= ECON.boardMax + ECON.benchMax) {
+        run.gold += 15;
+        showEventPopup({
+          img: npcArtSrc('npc_toblen'),
+          eyebrow: 'Roster Full',
+          title: '+15g Tavern Rebate',
+          body: 'Your board and bench are full! Toblen slides you +15g instead.',
+          tone: 'gold',
+          cta: 'To the Shop',
+          onClose: () => wipeToShop(run),
+        });
+        return;
+      }
       S.choiceSub = { kind: 'recruit', offers: shuffle(Object.keys(HEROES)).slice(0, 3) }; render();
     }
   }
@@ -1667,8 +1940,16 @@
         b.innerHTML = `<div class="hc-top"><div class="portrait sm"><img src="${portraitSrc(rec.id)}" /></div><div><div class="choice-title">${esc(def.name)}</div><div class="small muted">+2 ${def.key} (now ${previewStats(rec).stats[def.key]} &rarr; ${previewStats(rec).stats[def.key] + 2})</div></div></div>`;
         b.onclick = () => {
           rec.train[def.key] = (rec.train[def.key] || 0) + 2;
-          toast(`${def.name} gained +2 ${def.key}!`);
-          S.choiceSub = null; enterShop(run); S.screen = 'shop'; render();
+          S.choiceSub = null;
+          showEventPopup({
+            img: portraitSrc(rec.id),
+            eyebrow: 'Training Complete',
+            title: `${def.name} Gained +2 ${def.key}!`,
+            body: `${def.name}'s ${STAT_NAME[def.key]} is now ${previewStats(rec).stats[def.key]}.`,
+            tone: 'emerald',
+            cta: 'To the Shop',
+            onClose: () => wipeToShop(run),
+          });
         };
         g.appendChild(b);
       }
@@ -1695,8 +1976,16 @@
           b.onclick = () => {
             rec.mc = kw;
             if (kw === 'Metamagic') rec.mcMeta = 'Quickened';
-            toast(`${HEROES[rec.id].name} learned ${kw}!`);
-            S.choiceSub = null; enterShop(run); S.screen = 'shop'; render();
+            S.choiceSub = null;
+            showEventPopup({
+              img: portraitSrc(rec.id),
+              eyebrow: 'Multiclass Mastered',
+              title: `${HEROES[rec.id].name} Learned ${kw}!`,
+              html: annotateKw(desc),
+              tone: 'cobalt',
+              cta: 'To the Shop',
+              onClose: () => wipeToShop(run),
+            });
           };
           g.appendChild(b);
         }
@@ -1709,8 +1998,16 @@
         c.innerHTML = heroCardHTML(id, { compact: true }) + `<div class="hc-actions"><button class="btn primary sm" style="width:100%;" data-pick>Recruit ${esc(HEROES[id].name)}</button></div>`;
         $('[data-pick]', c).onclick = () => {
           addHero(run, id, { spent: 0 });
-          toast(`${HEROES[id].name} joined your roster!`);
-          S.choiceSub = null; enterShop(run); S.screen = 'shop'; render();
+          S.choiceSub = null;
+          showEventPopup({
+            img: portraitSrc(id),
+            eyebrow: 'New Ally Recruited',
+            title: `${HEROES[id].name} Joined Your Roster!`,
+            body: `${HEROES[id].name} (${HEROES[id].cls}) joins your party free of charge.`,
+            tone: 'emerald',
+            cta: 'To the Shop',
+            onClose: () => wipeToShop(run),
+          });
         };
         g.appendChild(c);
       }
@@ -1753,7 +2050,7 @@
         const b = el('button', 'btn emerald sm', `Promote ${esc(HEROES[rec.id].name)}`);
         b.onclick = () => {
           rec.tier = 2;
-          openPathPicker(rec, () => { enterShop(run); S.screen = 'shop'; render(); });
+          openPathPicker(rec, () => wipeToShop(run));
         };
         rb.appendChild(b);
       }
@@ -1772,8 +2069,15 @@
     `;
     c2.onclick = () => {
       run.campWard = true;
-      toast('Party blessed with 4d10 + CON Ward for Nezznar!');
-      enterShop(run); S.screen = 'shop'; render();
+      showEventPopup({
+        svg: itemIconSVG('shield', 'Rare', 52),
+        eyebrow: 'Campfire Blessing',
+        title: 'Campfire Ward Bestowed!',
+        body: 'Every hero will begin the boss battle against Nezznar with a 4d10 + CON Ward.',
+        tone: 'cobalt',
+        cta: 'Final Shop',
+        onClose: () => wipeToShop(run),
+      });
     };
     g.appendChild(c2);
 
@@ -1782,7 +2086,7 @@
     c3.disabled = !run.piggy.broken;
     c3.innerHTML = `
       <div>
-        <div class="choice-icon">🐷</div>
+        <div class="choice-icon">${piggyIconSVG(false, 32)}</div>
         <div class="choice-title mt-8">Mend Piggy Bank</div>
         <p class="small muted mt-8">${run.piggy.broken ? 'Restore your broken Piggy Bank for another free loss safety net.' : 'Your Piggy Bank is still intact!'}</p>
       </div>
@@ -1791,8 +2095,15 @@
     if (run.piggy.broken) {
       c3.onclick = () => {
         run.piggy.broken = false;
-        toast('Piggy Bank restored!');
-        enterShop(run); S.screen = 'shop'; render();
+        showEventPopup({
+          svg: piggyIconSVG(false, 56),
+          eyebrow: 'Campfire Repair',
+          title: 'Piggy Bank Mended!',
+          body: 'Your Piggy Bank is whole again, restoring your free-loss safety net before Nezznar.',
+          tone: 'emerald',
+          cta: 'Final Shop',
+          onClose: () => wipeToShop(run),
+        });
       };
     }
     g.appendChild(c3);
@@ -1824,7 +2135,7 @@
     for (const rec of onBoard(run)) {
       const c = el('div', heroCardClass(rec.tier));
       c.innerHTML = heroCardHTML(rec.id, { rec, compact: true })
-        + `<div class="hc-actions"><div class="item-slots">${rec.items.map(ir => `<span class="slot-chip">${esc(ITEMS[ir.id].name)}</span>`).join('') || '<span class="small muted">No items</span>'}</div></div>`;
+        + `<div class="hc-actions"><div class="item-slots">${rec.items.map(ir => { const it = ITEMS[ir.id]; return `<span class="slot-chip"><span class="item-ico-inline">${itemIconSVG(it.id, it.rar, 16)}</span><span>${esc(it.name)}</span></span>`; }).join('') || '<span class="small muted">No items</span>'}</div></div>`;
       pg.appendChild(c);
     }
     $('#btnPlayAgain', panel).onclick = () => startNewRun();
