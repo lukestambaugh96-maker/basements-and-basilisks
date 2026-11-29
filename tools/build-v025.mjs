@@ -29,25 +29,34 @@ const CFG = {
 function buildPortraits() {
   const heroDir = path.join(root, 'assets', 'heroes');
   const enemyDir = path.join(root, 'assets', 'enemies');
+  const npcDir = path.join(root, 'assets', 'npcs');
   const wanted = [];
   for (const [id, h] of Object.entries(CFG.heroes.heroes)) {
     if (h.enabled === false) continue;
     const fname = id === 'laurel' ? 'mother_laurel.png' : `${id}.png`;
     const abs = path.join(heroDir, fname);
-    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: id, abs });
+    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: id, abs, maxDim: 384 });
   }
   for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon']) {
     const abs = path.join(heroDir, `${formKey}.png`);
-    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs });
+    if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs, maxDim: 384 });
   }
   const enemyDefs = CFG.enemies.enemies || CFG.enemies;
   for (const id of Object.keys(enemyDefs)) {
     const abs = path.join(enemyDir, `${id}.png`);
-    if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs });
+    if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs, maxDim: 256 });
+  }
+  if (fs.existsSync(npcDir)) {
+    for (const fname of fs.readdirSync(npcDir).sort()) {
+      if (!fname.toLowerCase().endsWith('.png') || fname.startsWith('._')) continue;
+      const key = fname.replace(/\.png$/i, '').replace(/-/g, '_');
+      wanted.push({ group: 'npc', key, abs: path.join(npcDir, fname), maxDim: 512 });
+    }
   }
 
   const out = {};
   const enemyOut = {};
+  const npcOut = {};
   try {
     const py = `
 import sys, json, io, base64
@@ -56,7 +65,8 @@ entries = json.loads(sys.stdin.read())
 res = []
 for e in entries:
     im = Image.open(e["abs"]).convert("RGBA")
-    im.thumbnail((256, 256), Image.Resampling.LANCZOS)
+    m = int(e.get("maxDim", 256))
+    im.thumbnail((m, m), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, format="WEBP", quality=82, method=6)
     res.append({"group": e["group"], "key": e["key"], "uri": "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")})
@@ -65,20 +75,22 @@ sys.stdout.write(json.dumps(res))
     const encoded = JSON.parse(execFileSync('python3', ['-c', py], { input: JSON.stringify(wanted), maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }));
     for (const item of encoded) {
       if (item.group === 'enemy') enemyOut[item.key] = item.uri;
+      else if (item.group === 'npc') npcOut[item.key] = item.uri;
       else out[item.key] = item.uri;
     }
-    return { portraits: out, enemyPortraits: enemyOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, mode: 'webp-256' };
+    return { portraits: out, enemyPortraits: enemyOut, npcArt: npcOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, npcCount: Object.keys(npcOut).length, mode: 'webp' };
   } catch {
     for (const e of wanted) {
       const uri = 'data:image/png;base64,' + fs.readFileSync(e.abs).toString('base64');
       if (e.group === 'enemy') enemyOut[e.key] = uri;
+      else if (e.group === 'npc') npcOut[e.key] = uri;
       else out[e.key] = uri;
     }
-    return { portraits: out, enemyPortraits: enemyOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, mode: 'png-raw' };
+    return { portraits: out, enemyPortraits: enemyOut, npcArt: npcOut, count: Object.keys(out).length, enemyCount: Object.keys(enemyOut).length, npcCount: Object.keys(npcOut).length, mode: 'png-raw' };
   }
 }
 
-const { portraits, enemyPortraits, count, enemyCount, mode } = buildPortraits();
+const { portraits, enemyPortraits, npcArt, count, enemyCount, npcCount, mode } = buildPortraits();
 const css = read(path.join(proto, 'styles.css'));
 
 // Bundle exact locked engine + behaviour + run + VFX/SFX + UI into one clean IIFE (zero global leaks)
@@ -111,6 +123,7 @@ ${css}
 window.CFG = ${JSON.stringify(CFG)};
 window.PORTRAITS = ${JSON.stringify(portraits)};
 window.ENEMY_PORTRAITS = ${JSON.stringify(enemyPortraits)};
+window.NPC_ART = ${JSON.stringify(npcArt)};
 (function () {
 ${engineSrc}
 })();
@@ -124,4 +137,4 @@ const distOut = path.join(root, 'dist', 'Basements_&_Basilisks_0.25.html');
 fs.mkdirSync(path.dirname(distOut), { recursive: true });
 fs.writeFileSync(rootOut, html, 'utf8');
 fs.writeFileSync(distOut, html, 'utf8');
-console.log(`Built v0.25 prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} hero + ${enemyCount} enemy portraits via ${mode})`);
+console.log(`Built v0.25 prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} hero + ${enemyCount} enemy + ${npcCount} npc/scene via ${mode})`);

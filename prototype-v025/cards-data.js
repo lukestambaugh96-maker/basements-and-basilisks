@@ -210,6 +210,231 @@ const HERO_CARDS = {
       { name: 'Dire Bear', text: 'Start every fight in Dire Bear form (5d10/tier + CON bonus HP, +3 AC, 2d6 attacks, 1d4/tier cleave, Taunt adjacent foes 2s).' },
     ],
   },
+  toot: {
+    feature: 'Bardic Inspiration: Grants an ally a 1d6/tier Inspiration die and 3d6/tier + CHA Ward, healing Coin Soldiers for 1d8/tier and granting them +25% attack speed (3s). Surviving Coins drop +1 gold each.',
+    abilityName: 'Animate Gold',
+    ability: 'Summon 1 / 1 / 2 Coin Soldiers (max 3 alive; 30% HP, +2 AC, 1d4/tier attacks) and inspire an ally.',
+    paths: [
+      { name: 'Mint Condition', text: 'Start every fight with 1 Coin Soldier, max alive rises to 5, and Coin Soldiers attack 35% faster.' },
+      { name: 'Golden Wall', text: 'Coin Soldiers gain +4 AC, Taunt adjacent foes (1.5s) on spawn, and explode for 2d6/tier magic damage on death.' },
+    ],
+  },
+  father_gorr: {
+    feature: 'Channel Divinity (1/fight): When an ally drops below 50% HP, empower your next strike & Spiritual Weapon to Crit and ignore defenses. Spiritual Weapon strikes the farthest foe for 1d4 Radiant on attack.',
+    abilityName: "War Priest's Command",
+    ability: 'Strike your foe for 2d8/tier + STR, Spiritual Weapon blasts the farthest foe for 2d6/tier Radiant, gain 2d6/tier + WIS Ward, and +25% attack speed for 3 / 4 / 5s.',
+    paths: [
+      { name: "Crusader's Mantle", text: 'Spiritual Weapon strikes splash 1d6/tier Radiant damage to all foes adjacent to the target.' },
+      { name: "War God's Blessing", text: 'Channel Divinity refreshes once per fight and grants all allies guaranteed Crit on their next strike plus +15 charge.' },
+    ],
+  },
+  morel: {
+    feature: 'Wild Shape: Symbiotic Entity grants 2d6/tier + CON bonus HP and speeds up Mushroom Pods by 25%, doubling their Poison from 1 to 2.',
+    abilityName: 'Symbiotic Bloom',
+    ability: 'Enter Symbiotic Entity, deal 1d6/tier magic damage, and sprout 1 / 1 / 2 Mushroom Pods (max 3) that pulse Poison every 3.2s.',
+    paths: [
+      { name: 'Spore Detonation', text: 'Pods detonate on replacement or death, dealing 1d6/tier magic damage and applying Poison to adjacent foes.' },
+      { name: 'Mycelial Network', text: 'Every Mushroom Pod pulse also heals allies within 2 squares for 2d6/tier HP.' },
+    ],
+  },
+  tova: {
+    feature: "Favored Foe: Starts combat with a Falcon (45% HP, 15 AC, 20% Evasion). Every 3rd attack against a Hunter's Marked foe commands the Falcon to dive for 3d6/tier + WIS physical damage.",
+    abilityName: "Falconer's Call",
+    ability: "Apply Hunter's Mark to the farthest foe, heal or resummon your Falcon (60 / 80 / 100% HP), and command an immediate Falcon dive.",
+    paths: [
+      { name: 'Twin Hunt', text: 'Falcon gains +40% HP and +25% Evasion, dives every 2nd Marked attack, and deals +1d6/tier bonus dive damage.' },
+      { name: 'Golden Talons', text: 'Falcon attacks 30% faster; every 3rd Marked strike or Marked kill drops +1 gold (max 3/fight) and grants Tova +30% attack speed (4s).' },
+    ],
+  },
+  bellin: {
+    feature: 'Arcane Recovery: Starts with a Flesh Homunculus (45% HP, 14 AC). Whenever an enemy dies, Bellin recovers +35 charge and grafts +25% max HP, 35% heal, and +1d6/tier bonus strike damage onto the Homunculus.',
+    abilityName: 'Death Knell',
+    ability: 'Toll the bell for 3d6/tier magic damage (4d6/tier vs wounded foes; +1 die on High), apply Reverberate (8s), and revive a fallen Homunculus at 50% HP.',
+    paths: [
+      { name: 'Ossuary Abomination', text: 'Homunculus starts with 1 graft, deals +20% bonus damage chunks, and cleaves adjacent foes at 2+ grafts.' },
+      { name: 'Soul Echo', text: 'Death Knell applies Reverberate to all foes and Necrosis (6s); Reverberating foes explode for 3d6/tier magic damage on death.' },
+    ],
+  },
+  thia: {
+    feature: 'Wild Shape: Flaming Squirrel grants 2d8/tier + WIS bonus HP and +35% attack speed. Flaming Acorn basic attacks splash 1d4 magic damage and 1 Burn.',
+    abilityName: 'Pinecone Barrage',
+    ability: 'Enter or refresh Flaming Squirrel (+1d8/tier form HP) and lob 1 / 2 / 2 explosive pinecones dealing 2d4/tier magic damage + 2 Burn in an area.',
+    paths: [
+      { name: 'Nutty Barrage', text: 'Start every fight in Flaming Squirrel form; every 3rd attack hurls a bonus pinecone dealing 2d6/tier magic damage and 3 Burn.' },
+      { name: 'Cauterizing Flame', text: 'Pinecone Barrage also heals the lowest-HP ally for 2d6/tier and restores +1d8/tier bonus form HP.' },
+    ],
+  },
+  orlo: {
+    feature: 'Arcane Recovery: Arcane Spark never misses (ignores Evasion). Each Magic Missile fired restores +3 charge (up to +15 per cast).',
+    abilityName: 'Magic Missile',
+    ability: 'Fire 2 / 2 / 3 guaranteed-hit missiles dealing 1d4/tier magic damage each; every cast permanently adds +1 missile for the rest of the fight.',
+    paths: [
+      { name: 'Seeking Barrage', text: 'Start with +1 bonus missile, each hit shreds -2 SR (max -8, 4s), and hitting evasive foes restores +10 extra charge.' },
+      { name: 'Arcane Warhead', text: 'Every 3rd cast launches a massive warhead dealing 10d8/tier magic damage in a 1-square blast radius.' },
+    ],
+  },
+  leagues: {
+    feature: 'Pact: Spectral tentacle lashes Hexed foes every 2.5s for 1d8/tier + CHA magic damage and Slows them 30% (2s).',
+    abilityName: 'Abyssal Surge',
+    ability: 'Apply Hex, blast the target for 3d6/tier + CHA magic damage, and push them 1 square back.',
+    paths: [
+      { name: 'Riptide Torrent', text: 'Basic attacks pierce behind the target for 1d8/tier + CHA magic damage and push Hexed foes 1 square.' },
+      { name: 'Grasping Tentacles', text: 'Hex the nearest foe at fight start; tentacles lash twice as fast (1.25s) and Restrain every 2nd lash (1.5s).' },
+    ],
+  },
+  ylowyn: {
+    feature: 'Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.',
+    abilityName: "Flumphry's Spores",
+    ability: 'Grant the frontmost wounded ally +20% Evasion (3 / 4 / 5s) and 3d6/tier + CHA Ward, heal the lowest-HP ally (1d8/tier + CHA), and impose Disadvantage on a foe (2.5s).',
+    paths: [
+      { name: 'Telepathic Bond', text: 'Start at 4 SP (refund 1 SP on Twincast); triggering Twincast grants both Ylowyn and the ally +40 charge and 2d6/tier Ward.' },
+      { name: 'Protective Spores', text: 'Grants the whole party +15% Evasion (3s), imposes Disadvantage on 2 foes, and heals allies for 2d6/tier whenever they evade.' },
+    ],
+  },
+  chuk: {
+    feature: 'Metamagic: Starts with 1 Sorcery Point (max 4), building chaotic energy on casts and rolls to unleash amplified Wild Surges.',
+    abilityName: 'Wild Surge',
+    ability: 'Unleash 5d8/tier + CHA magic damage with chaotic band effects: Low weakens 30% + 2d6/tier splash; Mid splashes 3d6/tier; High strikes 2 extra foes for 3d6/tier and restores +25 charge.',
+    paths: [
+      { name: 'Controlled Chaos', text: 'Start with 3 Sorcery Points and grant the party Advantage on their next d20 ability rolls.' },
+      { name: 'Spell Bombardment', text: 'High rolls bounce a 3d8/tier chaotic bolt to another foe and refund 2 Sorcery Points.' },
+    ],
+  },
+  durn: {
+    feature: 'Rage: Spiked armor reflects AC/8 thorns damage to melee attackers (0.75s cd) and builds Rage when hit, applying Bleed every 3s.',
+    abilityName: 'Spiked Hug',
+    ability: 'Crush an adjacent foe for 1d8/tier + 50% AC physical damage, gain 2d6/tier + CON Ward, Restrain (1 / 1.5 / 2s), and inflict 2 / 3 / 4 Bleed.',
+    paths: [
+      { name: 'Ironhide Spikes', text: 'Thorns double to AC/4 damage and Spiked Hug grants an extra 2d6/tier + CON Ward.' },
+      { name: 'Bloodied Chicken', text: 'At half HP, instantly gain +3 Rage and heal 2d6/tier whenever hitting a Bleeding foe.' },
+    ],
+  },
+  corporal_tobbin: {
+    feature: 'Bardic Inspiration: Rallying Horn grants 1 / 1 / 2 allies a 1d8/tier Inspiration die for their next cast.',
+    abilityName: 'Rallying Horn',
+    ability: 'Grant allies +3 / +4 / +5 AC (4s) and 2d8/tier + CHA Ward, bash an adjacent foe for 1d6/tier + STR, and hand out Bardic Inspiration.',
+    paths: [
+      { name: 'Hold the Line', text: 'Rallying Horn also grants +3 SR, and allies heal 1d6/tier whenever they spend Inspiration.' },
+      { name: 'Over the Top', text: 'Inspired allies gain +35% attack speed (4s) and +15 ability charge.' },
+    ],
+  },
+  vela: {
+    feature: 'Ki: Builds up to 5 Ki on attacks; each Ki adds 1d4 necrotic damage to Hand of Harm.',
+    abilityName: 'Hand of Harm',
+    ability: 'Strike for 1d8/tier + WIS (+Ki dice) magic damage, inflict Necrosis (4s, blocks healing), and heal the lowest-HP ally for 1d6/tier + CON + damage dealt.',
+    paths: [
+      { name: 'Plague Mask', text: 'Basic attacks apply 1 Poison, and casting Hand of Harm at 5 Ki splashes to all adjacent foes.' },
+      { name: 'Hand of Mercy', text: 'Hand of Harm also shields the healed ally with a 2d6/tier Ward.' },
+    ],
+  },
+  lady_malice: {
+    feature: 'Smite: Conquest Aura (2 squares) permanently grants +6 max HP per kill inside it (cap 60/tier). Smite deals 1d6/tier + bonus Radiant scaling with harvested HP.',
+    abilityName: 'Conquering Presence',
+    ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + CON Ward.',
+    paths: [
+      { name: 'Aura of Dominion', text: 'Aura Slows foes by 25%, Weakens them by 15%, and doubles max harvested HP cap to 120.' },
+      { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Lady Malice for 15% max HP and restore +25 charge.' },
+    ],
+  },
+  malthrax: {
+    feature: 'Pact: Basic attacks against Hexed foes trigger a blood slash (2s cd) dealing +1d6/tier magic damage and healing Malthrax for 35% of the damage.',
+    abilityName: "Hexblade's Curse",
+    ability: 'Apply Hex, cleave for 2d8/tier + CHA magic damage, and gain 2d6/tier + CON Ward (High grants +20% Evasion for 3s).',
+    paths: [
+      { name: 'Crimson Hunger', text: 'Below 60% HP, Pact blood slash cooldown drops from 2s to 1s.' },
+      { name: 'Frost and Blood', text: "Hexblade's Curse Slows 30% (2.5s) and deals +1d6/tier bonus damage per adjacent enemy." },
+    ],
+  },
+  falcorn: {
+    feature: 'Rage: Kills grant +2 Rage stacks; each Rage stack adds +1 damage to Talon Greataxe and +2 to Falcon Dive.',
+    abilityName: 'Falcon Dive',
+    ability: 'Soar untargetable into the air (0.8s), then slam down on the farthest foe for 3d8/tier + STR physical damage (High Stuns 1s).',
+    paths: [
+      { name: 'Apex Predator', text: 'Kills restore +60 charge (3s cd) so Falcorn chains dives across the backline.' },
+      { name: 'Gale Wings', text: 'Falcon Dive always Stuns (1.2s), grants 2d6/tier + STR Ward, and +30% Evasion for 3s.' },
+    ],
+  },
+  moxie: {
+    feature: 'Bardic Inspiration: Builds up to 3 Juggled Daggers on attacks (+1d4 blade damage each) and grants allies a 1d6/tier Inspiration die on cast.',
+    abilityName: 'Cloud of Daggers',
+    ability: 'Summon a swirling 2×2 dagger vortex lasting 3 / 4 / 5s that slashes all foes inside for 1d8/tier physical damage every second.',
+    paths: [
+      { name: 'Grand Finale', text: 'Start with 2 Juggled Daggers (max 5); High casts fan bonus daggers across up to 3 foes.' },
+      { name: 'Razor Encore', text: 'When an ally spends Inspiration, every active Cloud of Daggers pulses 3d6/tier damage and restores +25 charge to Moxie.' },
+    ],
+  },
+  maxim: {
+    feature: 'Action Surge: Every 5th crossbow bolt fires a rapid twin burst automatically.',
+    abilityName: 'Sharpshooter Shot',
+    ability: 'Snipe the target for 3d6 / 4d6 / 5d6 per tier + DEX physical damage (High shreds -4 AC for 4s).',
+    paths: [
+      { name: 'Crossbow Master', text: 'Action Surge triggers every 4th attack, fires 2 extra bolts, and ignores Evasion.' },
+      { name: 'Bursting Arrow', text: 'Sharpshooter Shot splashes 3d6/tier physical damage, shreds -3 AC (3s), and grants +20% Pierce (4s).' },
+    ],
+  },
+  suna: {
+    feature: 'Ki: Builds up to 3 Ki on heavy Yumi Longbow shots; each Ki adds +1d4 bonus damage to Deft Shot.',
+    abilityName: 'Deft Shot',
+    ability: 'Loose a precision arrow dealing 3d8/tier + DEX (+1d4 per Ki) physical damage.',
+    paths: [
+      { name: 'One with the Bow', text: 'Start with 1 Ki; at 2+ Ki, Deft Shot pierces through foes within 2 squares for 3d6/tier physical damage.' },
+      { name: 'Patient Aim', text: 'Start with 2 Ki; Deft Shot shreds -4 AC (4s) and Slows the target by 30% (2s).' },
+    ],
+  },
+  petra: {
+    feature: 'Smite: Dragonnel momentum grants +25% attack speed and +25% Crit chance while chasing down priority targets.',
+    abilityName: 'Dragonnel Charge',
+    ability: 'Charge the farthest foe for 2d10/tier + STR + 2d8/tier Radiant Smite, push them 1 square, and gain 2d6/tier + CHA Ward.',
+    paths: [
+      { name: 'Platinum Rival', text: 'Dragonnel Charge triggers an immediate follow-up lance strike, and kills refund +90 charge.' },
+      { name: "Bahamut's Banner", text: 'Grants nearby allies +3 AC, +3 SR, 1d6/tier Ward, and +1d4 Radiant on-hit aura.' },
+    ],
+  },
+  burbrax: {
+    feature: 'Ki: Builds up to 5 Ki on attacks; each Ki grants +5% Evasion (up to +25%).',
+    abilityName: 'Firewater Breath',
+    ability: 'Exhale blazing spirits for 2d6/tier + CON magic damage + 3 / 4 / 5 Burn, impose Disadvantage (3s), gain 1d8/tier + CON Ward, and give an ally +15% Evasion (3s).',
+    paths: [
+      { name: 'Top-Shelf Proof', text: 'Whenever Burbrax evades an attack (2s cd), splash 1d6/tier fire damage and 2 Burn back at the attacker.' },
+      { name: 'Drunken Sway', text: 'Start with 2 Ki and gain +15 ability charge every time Burbrax evades an attack.' },
+    ],
+  },
+  colony: {
+    feature: "Favored Foe: Orbiting bees sting Hunter's Marked foes every 2s for 1d4/tier damage and Slow them 30% (2s).",
+    abilityName: 'Hive Surge',
+    ability: "Mark enemies within 2 squares, deal 1d8/tier + WIS magic damage, Slow 35% (2 / 3 / 4s), and gain 2d6/tier + CON Ward.",
+    paths: [
+      { name: 'Killer Bees', text: "Bee stings apply 1 Poison, and Hunter's Mark jumps to a new foe whenever the Marked enemy dies." },
+      { name: 'Blinding Swarm', text: 'Hive Surge also grants allies within 2 squares +15% Evasion for 2.2s.' },
+    ],
+  },
+  nix: {
+    feature: 'Sneak Attack: Every 4s, Nix deals +1d4/tier bonus magic damage and steals 20 charge from the target (minimum +12 charge granted to an ally).',
+    abilityName: 'Mage Hand Sabotage',
+    ability: 'Strike for 1d4/tier magic damage, impose Disadvantage for 3 / 4 / 5s, and shield an ally with 2d6/tier + INT Ward.',
+    paths: [
+      { name: 'Versatile Trickster', text: 'Sabotage also grants the warded ally +15% Evasion (3s) and strips 2d6/tier Ward from the enemy.' },
+      { name: 'Spell Thief', text: 'Sneak Attack steals 35 charge (min +25 to an ally) and upgrades bonus damage to 2d6/tier.' },
+    ],
+  },
+  rico: {
+    feature: 'Sneak Attack: Every 2.5s, isolated or dueling strikes deal +2d6/tier + DEX physical damage.',
+    abilityName: 'Fancy Footwork',
+    ability: 'Gain 3d6/tier + CHA Ward and +20% Evasion (2.5s), and Taunt your foe for 1.5 / 2.5 / 3.5s.',
+    paths: [
+      { name: 'Master Duelist', text: 'Sneak Attacks against isolated foes always Crit, and kills reset Sneak Attack cooldown.' },
+      { name: 'Panache', text: 'Fancy Footwork steals 3 AC (4s) from the taunted foe, and evading attacks restores +15 charge.' },
+    ],
+  },
+  hewitt: {
+    feature: 'Metamagic: Starts with 1 Sorcery Point (max 4), gaining +1 every 2nd attack (1.5s cd) to amplify Clockwork Overclock.',
+    abilityName: 'Overclock',
+    ability: 'Buff an ally with +4 / +6 / +8 to their Key Stat and +35% attack speed (5s), restore +20 charge, and grant 3d6/tier + CHA Ward.',
+    paths: [
+      { name: 'Trance of Order', text: 'Overclock restores +15 extra charge and prevents the buffed ally from Fizzling for 5s.' },
+      { name: 'Clockwork Cavalcade', text: 'Start with 2 SP; at 4 SP, Overclock shields the whole party for 3d8/tier Ward and +10% Evasion (3s).' },
+    ],
+  },
 };
 
 // Exact triggers & effects granted by the Multiclass Trainer (matches tools/testbench/engine.js)
@@ -254,6 +479,9 @@ const GLOSSARY = {
   'Stealth': 'Untargetable by attacks and single-target spells. Ends on attack or cast; the first strike out of Stealth Crits.',
   'Burn': 'Deals magic damage every second for 3s. Reapplying refreshes duration.',
   'Poison': 'Deals magic damage equal to stacks every second, then decreases by 1 stack. Stacks add together.',
+  'Bleed': 'Deals physical damage equal to stacks every second, then decreases by 1 stack. Stacks add together.',
+  'Necrosis': 'Blocks incoming healing for the duration.',
+  'Reverberate': 'Echoes necrotic force on the target; triggers bonus effects when the foe is struck or slain.',
   'Crit': 'Critical hit — doubles all rolled dice (flat bonuses are not doubled). Triggered by Nat 20, Stealth, or melee vs Stunned foes.',
   'Fizzle': 'Rolling a Natural 1 on an ability d20 roll cancels the cast and refunds 50% charge.',
   'Last Stand': 'Once per fight, dropping to 0 HP leaves the hero at 1 HP and invulnerable for 1.5s.',

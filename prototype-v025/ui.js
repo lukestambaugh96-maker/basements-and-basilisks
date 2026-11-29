@@ -15,6 +15,7 @@
   const fmtMod = m => (m >= 0 ? '+' : '') + (Number.isInteger(m) ? m : m.toFixed(1));
   const portraitSrc = id => (window.PORTRAITS && (window.PORTRAITS[id] || window.PORTRAITS[id === 'laurel' ? 'mother_laurel' : ''])) || '';
   const enemyPortraitSrc = id => (window.ENEMY_PORTRAITS && window.ENEMY_PORTRAITS[id]) || '';
+  const npcArtSrc = id => (window.NPC_ART && window.NPC_ART[id]) || '';
 
   // Keyword auto-annotation for inline hover tooltips
   const KW_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
@@ -363,10 +364,15 @@
   }
 
   // ---------------- Hero Card HTML ----------------
+  function heroCardClass(tier, extra = '') {
+    const t = Math.max(1, Math.min(4, tier || 1));
+    return `hero-card card-full tier-${t}${extra ? ' ' + extra : ''}`;
+  }
   function heroCardHTML(id, opts = {}) {
     const def = HEROES[id];
     const card = HERO_CARDS[id] || {};
     const rec = opts.rec || { uid: 0, id, tier: 1, items: [], t2: null, mc: null, train: {} };
+    const tierNum = Math.max(1, Math.min(4, opts.displayTier || rec.tier || 1));
     const st = previewStats(rec);
     const clsColor = CLASS_COLORS[def.cls] || '#555';
     const hd = HIT_DIE[def.cls] || 8;
@@ -394,11 +400,13 @@
     const rngTip = tipAttr(`Attack Range: ${st.range}`, `Can target enemies up to ${st.range} square${st.range > 1 ? 's' : ''} away${st.range > 1 ? ' (requires line of sight)' : ' (melee)'}.`);
 
     return `
-      <div class="hc-top">
-        <div class="portrait">
-          <img src="${portraitSrc(id)}" alt="${esc(def.name)}" />
-          <span class="tier-pip">T${rec.tier}</span>
-        </div>
+      <div class="hc-stage">
+        <img class="hc-splash" src="${portraitSrc(id)}" alt="${esc(def.name)}" />
+        <div class="hc-stage-fade"></div>
+        ${opts.rankUp ? `<span class="hc-rankup-float">&uarr; Rank Up T${tierNum}</span>` : ''}
+        <span class="hc-tier-badge">T${tierNum}</span>
+      </div>
+      <div class="hc-body">
         <div class="hc-title">
           <div class="hc-name">${esc(def.name)}</div>
           <div class="hc-meta">
@@ -407,18 +415,18 @@
             <span ${rngTip}>Range ${st.range}</span>${evaChip}
           </div>
         </div>
+        <div class="hc-stats">
+          <div class="stat-cell" ${hpTip}><b>${st.hp}</b><span>HP</span></div>
+          <div class="stat-cell" ${acTip}><b>${st.ac}</b><span>AC (${resistPct(st.ac)}%)</span></div>
+          <div class="stat-cell" ${srTip}><b>${st.sr}</b><span>SR (${resistPct(st.sr)}%)</span></div>
+          <div class="stat-cell" ${atkTip}><b>${st.atkDice}${st.flat ? fmtMod(st.flat) : ''}</b><span>${st.iv.toFixed(2)}s</span></div>
+        </div>
+        <div class="hc-scores">${scoresHtml}</div>
+        <div class="hc-box"><b ${chgTip}>${esc(card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability')} (${st.maxCharge} chg):</b> ${annotateKw(card.ability || '')}</div>
+        ${card.feature ? `<div class="hc-feat">${annotateKw(card.feature)}</div>` : ''}
+        ${pathInfo ? `<div class="row">${pathInfo}</div>` : ''}
+        ${mcBox}
       </div>
-      <div class="hc-stats">
-        <div class="stat-cell" ${hpTip}><b>${st.hp}</b><span>HP</span></div>
-        <div class="stat-cell" ${acTip}><b>${st.ac}</b><span>AC (${resistPct(st.ac)}%)</span></div>
-        <div class="stat-cell" ${srTip}><b>${st.sr}</b><span>SR (${resistPct(st.sr)}%)</span></div>
-        <div class="stat-cell" ${atkTip}><b>${st.atkDice}${st.flat ? fmtMod(st.flat) : ''}</b><span>${st.iv.toFixed(2)}s</span></div>
-      </div>
-      <div class="hc-scores">${scoresHtml}</div>
-      <div class="hc-box"><b ${chgTip}>${esc(card.abilityName || 'Ability')} (${st.maxCharge} chg):</b> ${annotateKw(card.ability || '')}</div>
-      <div class="hc-feat">${annotateKw(card.feature || '')}</div>
-      ${pathInfo ? `<div class="row">${pathInfo}</div>` : ''}
-      ${mcBox}
     `;
   }
 
@@ -504,8 +512,8 @@
     `;
     const grid = $('#starterGrid', wrap);
     for (const id of S.starters) {
-      const card = el('div', 'hero-card');
-      card.innerHTML = heroCardHTML(id) + `<button class="btn primary mt-8" data-pick="${id}">Choose ${esc(HEROES[id].name)}</button>`;
+      const card = el('div', heroCardClass(1));
+      card.innerHTML = heroCardHTML(id) + `<div class="hc-actions"><button class="btn primary" style="width:100%;" data-pick="${id}">Choose ${esc(HEROES[id].name)}</button></div>`;
       $('[data-pick]', card).onclick = () => pickStarter(id);
       grid.appendChild(card);
     }
@@ -539,19 +547,46 @@
 
     const grid = el('div', 'shop-grid');
 
+    // Rotating named innkeepers & shopkeepers (deterministic per fight visit, zero RNG drift)
+    const INNKEEPERS = [
+      { key: 'npc_toblen', name: 'Toblen Stonehill', place: 'Stonehill Inn', quip: 'Pull up a stool — fresh blades are always looking for coin.' },
+    ];
+    const SHOPKEEPERS = [
+      { key: 'npc_barthen', name: 'Elmar Barthen', place: "Barthen's Provisions", quip: 'Rope, rations, and a few relics left behind by old caravans.' },
+      { key: 'npc_linene', name: 'Linene Graywind', place: 'Lionshield Coster', quip: "If you're marching on Cragmaw, bring proper steel." },
+    ];
+    const inn = INNKEEPERS[(S.seed + run.fight * 13) % INNKEEPERS.length];
+    const shop = SHOPKEEPERS[(S.seed + run.fight * 17) % SHOPKEEPERS.length];
+    const innSrc = npcArtSrc(inn.key);
+    const shopSrc = npcArtSrc(shop.key);
+
     // Left column: Shop offers
     const left = el('div', 'vellum-panel');
     left.innerHTML = `
-      <div class="sec-head">
-        <span class="sec-label">Tavern Recruits (Hero Offers)</span>
+      <div class="vendor-strip">
+        <div class="vendor-id">
+          ${innSrc ? `<img class="vendor-thumb" src="${innSrc}" alt="${esc(inn.name)}" />` : ''}
+          <div>
+            <div class="sec-label" style="margin-bottom:2px;">Tavern Recruits · ${esc(inn.place)}</div>
+            <div class="vendor-name">${esc(inn.name)}</div>
+            <div class="vendor-quip">&ldquo;${esc(inn.quip)}&rdquo;</div>
+          </div>
+        </div>
         <div class="row">
           <button class="btn vellum-btn sm" id="btnReroll" ${run.gold < run.rerollCost ? 'disabled' : ''}>Reroll Shop (${run.rerollCost}g)</button>
         </div>
       </div>
       <div class="offer-row" id="heroOffers"></div>
-      <div class="sec-head mt-12">
-        <span class="sec-label">Quartermaster Wares (3-Tier Items)</span>
-        <span class="small muted">Uncommon 8g · Rare 15g · Epic 24g</span>
+      <div class="vendor-strip mt-12">
+        <div class="vendor-id">
+          ${shopSrc ? `<img class="vendor-thumb" src="${shopSrc}" alt="${esc(shop.name)}" />` : ''}
+          <div>
+            <div class="sec-label" style="margin-bottom:2px;">Quartermaster Wares · ${esc(shop.place)}</div>
+            <div class="vendor-name">${esc(shop.name)}</div>
+            <div class="vendor-quip">&ldquo;${esc(shop.quip)}&rdquo;</div>
+          </div>
+        </div>
+        <span class="small muted" style="white-space:nowrap;">Uncommon 8g · Rare 15g · Epic 24g</span>
       </div>
       <div class="offer-row" id="itemOffers"></div>
     `;
@@ -566,16 +601,18 @@
       const price = offerPrice(run, o);
       const owned = run.roster.find(r => r.id === o.id);
       const isRankUp = owned && owned.tier < 2;
+      const offerTier = isRankUp ? Math.min(4, owned.tier + 1) : 1;
       const canBuy = !o.sold && run.gold >= price && canBuyHero(run, o.id);
-      const c = el('div', `hero-card${o.sold ? ' sold' : ''}${isRankUp ? ' rankup' : ''}`);
+      const c = el('div', heroCardClass(offerTier, `${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
       c.innerHTML = `
-        ${isRankUp ? '<div class="rankup-banner">&uarr; Rank Up to Tier 2!</div>' : ''}
-        ${heroCardHTML(o.id, { compact: true })}
-        <div class="row between mt-8">
-          <button class="btn vellum-btn sm" data-inspect>Inspect</button>
-          <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" data-buy ${canBuy ? '' : 'disabled'}>
-            ${o.sold ? 'Sold' : `Buy ${price}g`}${o.sale && !o.sold ? ' <span class="sale-badge">-25%</span>' : ''}
-          </button>
+        ${heroCardHTML(o.id, { compact: true, displayTier: offerTier, rankUp: isRankUp })}
+        <div class="hc-actions">
+          <div class="row between">
+            <button class="btn vellum-btn sm" data-inspect>Inspect</button>
+            <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" data-buy ${canBuy ? '' : 'disabled'}>
+              ${o.sold ? 'Sold' : `Buy ${price}g`}${o.sale && !o.sold ? ' <span class="sale-badge">-25%</span>' : ''}
+            </button>
+          </div>
         </div>
       `;
       $('[data-inspect]', c).onclick = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
@@ -813,7 +850,7 @@
       return '<div class="sec-label">Unit Inspector</div><p class="small muted mt-8">Click any hero or enemy on the battlefield to inspect their stats, abilities, and live combat output.</p>';
     }
     if (it.kind === 'rec') {
-      return `<div class="sec-label" style="margin-bottom:8px;">Hero Details</div><div class="hero-card">${heroCardHTML(it.data.id, { rec: it.data })}</div>`;
+      return `<div class="sec-label" style="margin-bottom:8px;">Hero Details</div><div class="${heroCardClass(it.data.tier)}">${heroCardHTML(it.data.id, { rec: it.data })}</div>`;
     }
     if (it.kind === 'enemy') {
       const e = ENEMIES[it.data.id];
@@ -1554,13 +1591,24 @@
       <p class="small muted">Pick one card before visiting the next Camp Shop.</p>
       <div class="choice-grid" id="choiceGrid"></div>
     `;
+    const CHOICE_NPC_ART = {
+      multiclass: 'npc_trainer',
+      training: 'npc_trainer',
+      recruit: 'npc_toblen',
+      bargain_elite: 'npc_peddler',
+      bargain_more: 'npc_peddler',
+      freeitem: 'npc_peddler',
+      purse: 'npc_peddler',
+    };
     const grid = $('#choiceGrid', panel);
     for (const c of S.choices) {
       const meta = CHOICE_META[c.id] || { icon: '★', desc: '' };
+      const artKey = CHOICE_NPC_ART[c.id];
+      const artSrc = artKey ? npcArtSrc(artKey) : '';
       const card = el('button', 'choice-card');
       card.innerHTML = `
         <div>
-          <div class="choice-icon">${meta.icon}</div>
+          ${artSrc ? `<img class="choice-art" src="${artSrc}" alt="${esc(c.name)}" />` : `<div class="choice-icon">${meta.icon}</div>`}
           <div class="choice-title mt-8">${esc(c.name)}</div>
           <p class="small muted mt-8">${esc(meta.desc)}</p>
         </div>
@@ -1606,8 +1654,12 @@
   function renderChoiceSubPicker(panel) {
     const run = S.run;
     const sub = S.choiceSub;
+    const trainerSrc = npcArtSrc('npc_trainer');
+    const trainerBanner = (title, note) => trainerSrc
+      ? `<div class="npc-banner"><img src="${trainerSrc}" alt="Class Trainer" /><div><h2 class="serif" style="margin:0;">${title}</h2>${note ? `<p class="small muted" style="margin:4px 0 0;">${note}</p>` : ''}</div></div>`
+      : `<h2 class="serif">${title}</h2>${note ? `<p class="small muted mt-8">${note}</p>` : ''}`;
     if (sub.kind === 'training') {
-      panel.innerHTML = `<h2 class="serif">Training — Pick a Hero (+2 Key Stat)</h2><div class="choice-grid" id="subGrid"></div>`;
+      panel.innerHTML = `${trainerBanner('Training — Pick a Hero (+2 Key Stat)', 'A seasoned veteran drills one hero in their primary discipline.')}<div class="choice-grid" id="subGrid"></div>`;
       const g = $('#subGrid', panel);
       for (const rec of run.roster) {
         const def = HEROES[rec.id];
@@ -1622,7 +1674,7 @@
       }
     } else if (sub.kind === 'multiclass') {
       if (!sub.hero) {
-        panel.innerHTML = `<h2 class="serif">Multiclass Trainer — Choose Hero</h2><div class="choice-grid" id="subGrid"></div>`;
+        panel.innerHTML = `${trainerBanner('Multiclass Trainer — Choose Hero', 'Teach one hero a permanent secondary class feature.')}<div class="choice-grid" id="subGrid"></div>`;
         const g = $('#subGrid', panel);
         for (const rec of run.roster.filter(r => !r.mc)) {
           const def = HEROES[rec.id];
@@ -1634,7 +1686,7 @@
       } else {
         const rec = sub.hero;
         const opts = mcOptions(rec);
-        panel.innerHTML = `<h2 class="serif">Multiclass for ${esc(HEROES[rec.id].name)} — Pick Feature</h2><p class="small muted mt-8">Each Multiclass grants a permanent secondary feature with its own combat trigger:</p><div class="choice-grid" id="subGrid"></div>`;
+        panel.innerHTML = `${trainerBanner(`Multiclass for ${esc(HEROES[rec.id].name)} — Pick Feature`, 'Each Multiclass grants a permanent secondary feature with its own combat trigger:')}<div class="choice-grid" id="subGrid"></div>`;
         const g = $('#subGrid', panel);
         for (const kw of opts) {
           const b = el('button', 'choice-card');
@@ -1653,8 +1705,8 @@
       panel.innerHTML = `<h2 class="serif">Free Recruit — Pick 1 of 3 Heroes</h2><div class="starter-grid" id="subGrid"></div>`;
       const g = $('#subGrid', panel);
       for (const id of sub.offers) {
-        const c = el('div', 'hero-card');
-        c.innerHTML = heroCardHTML(id, { compact: true }) + `<button class="btn primary sm mt-8" data-pick>Recruit ${esc(HEROES[id].name)}</button>`;
+        const c = el('div', heroCardClass(1));
+        c.innerHTML = heroCardHTML(id, { compact: true }) + `<div class="hc-actions"><button class="btn primary sm" style="width:100%;" data-pick>Recruit ${esc(HEROES[id].name)}</button></div>`;
         $('[data-pick]', c).onclick = () => {
           addHero(run, id, { spent: 0 });
           toast(`${HEROES[id].name} joined your roster!`);
@@ -1672,10 +1724,12 @@
     panel.style.maxWidth = '920px';
     panel.style.margin = '12px auto';
     const t1Heroes = run.roster.filter(r => r.tier === 1);
+    const campSrc = npcArtSrc('event_campfire');
 
     panel.innerHTML = `
       <div class="sec-label">Campfire Before the Act 1 Boss</div>
       <h2 class="serif mt-8" style="font-size:24px;">Rest Before Nezznar, the Black Spider</h2>
+      ${campSrc ? `<img class="campfire-scene" src="${campSrc}" alt="Campfire Rest" />` : ''}
       <p class="small muted">Ahead waits Nezznar (Web every 6s on 3 heroes, Darkness at 50% HP) + 3 Giant Spiders on webbed ground. Choose one Campfire blessing:</p>
       <div class="choice-grid" id="campGrid"></div>
     `;
@@ -1768,9 +1822,9 @@
     `;
     const pg = $('#endParty', panel);
     for (const rec of onBoard(run)) {
-      const c = el('div', 'hero-card');
+      const c = el('div', heroCardClass(rec.tier));
       c.innerHTML = heroCardHTML(rec.id, { rec, compact: true })
-        + `<div class="item-slots">${rec.items.map(ir => `<span class="slot-chip">${esc(ITEMS[ir.id].name)}</span>`).join('') || '<span class="small muted">No items</span>'}</div>`;
+        + `<div class="hc-actions"><div class="item-slots">${rec.items.map(ir => `<span class="slot-chip">${esc(ITEMS[ir.id].name)}</span>`).join('') || '<span class="small muted">No items</span>'}</div></div>`;
       pg.appendChild(c);
     }
     $('#btnPlayAgain', panel).onclick = () => startNewRun();
@@ -1862,8 +1916,9 @@
       `;
       $('#btnContinue', box).onclick = proceedAfterAutopsy;
     } else if (m.kind === 'hero') {
+      const mTier = m.rec ? m.rec.tier : 1;
       box.innerHTML = `
-        <div class="hero-card" style="box-shadow:none;border:none;padding:0;background:transparent;">${heroCardHTML(m.id, { rec: m.rec })}</div>
+        <div class="${heroCardClass(mTier)}">${heroCardHTML(m.id, { rec: m.rec })}</div>
         <div class="sec-label mt-12">Tier 2 Specialization Paths</div>
         <div class="choice-grid">
           ${(HERO_CARDS[m.id].paths || []).map((p, i) => `
