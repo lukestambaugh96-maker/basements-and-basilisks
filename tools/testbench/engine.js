@@ -610,7 +610,7 @@ function tickUnit(F, u) {
     if (u.alive && typeof onPerSecondHook === 'function' && (u.t3 || u.t4 || F.homebrews.length)) onPerSecondHook(F, u);
   }
   if (!u.alive) return;
-  for (const p of u.pend.slice()) { p.t -= DT; if (p.t <= 0) { const done = p.fn(F, u); if (done !== false || p.t < -4) u.pend.splice(u.pend.indexOf(p), 1); } }
+  for (const p of u.pend.slice()) { p.t -= DT; if (p.t <= 0) { let done; if (p.ab) { u._abPend = true; try { done = p.fn(F, u); } finally { u._abPend = false; } } else done = p.fn(F, u); if (done !== false || p.t < -4) u.pend.splice(u.pend.indexOf(p), 1); } }
   if (u.def.tick) u.def.tick(F, u);
   if (u.def.inert) return;
   if (S.stun > 0 || S.airborne > 0) return;
@@ -642,7 +642,8 @@ function tickUnit(F, u) {
 
 function resolveCast(F, u) {
   const r = abilityRoll(F, u);
-  u.atkT = atkIv(u);
+  // Casting pauses the attack timer; it no longer restarts it (Luke, 30 Nov). The wind-up (castT) already freezes the timer above.
+  if (RULES.charge.castResetsAttack) u.atkT = atkIv(u);
   ev(F, { k: 'd20', u, nat: r.nat, band: r.band, fizzle: !!r.fizzle, crit: !!r.crit, target: u.target || null });
   if (u.def.onSelfRoll) u.def.onSelfRoll(F, u, r);
   if (u.side === 'E') for (const h of F.units) if (h.alive && h.side === 'H' && !h.summon && h.def.onEnemyRoll) h.def.onEnemyRoll(F, h, u, r);
@@ -650,8 +651,8 @@ function resolveCast(F, u) {
   u.casts = (u.casts || 0) + 1;
   ev(F, { k: 'cast', u, nat: r.nat, band: r.band, crit: !!r.crit, target: u.target || null });
   if (u.mote && !u.def.dmgAb) { const t = acquire(F, u) || nearest(tfoes(F, u), u); if (t) { dealDamage(F, u, t, rollDice(u.mote.n, u.mote.x || 8, r.crit) + u.mote.flat, 'magic', { ability: true, crit: r.crit }); motePop(F, u, r); } u.mote = null; }
-  u._castingAb = true; u._castCrit = r.crit;
-  try { u.ab.cast(F, u, r); } finally { u._castingAb = false; u._castCrit = false; }
+  u._castingAb = true; u._castCrit = r.crit; const pend0 = u.pend.length;
+  try { u.ab.cast(F, u, r); } finally { u._castingAb = false; u._castCrit = false; for (let i = pend0; i < u.pend.length; i++) u.pend[i].ab = true; }
   if (u.side === 'H' && u.tier >= 4 && u.t4 === 'eb_spell_recall' && (r.band === 'High' || r.crit) && !u._inTwincast) u.st.twincast = 1;
   if (u.st.twincast > 0 && !u._inTwincast) {
     u.st.twincast = 0;

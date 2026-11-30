@@ -8,6 +8,11 @@ Add one entry per proposal. Luke rules: **Approved**, **Rejected**, or a note. N
 | Act 1 encounters | Encounter pass 1 (called good to go 26 Nov; card never ruled) | encounter-pass1.md | |
 | Act 1 boss | Nezznar as the single boss / Act 2 check (called good to go; card never ruled) | nezznar-boss.md | |
 
+## Ruled (30 Nov)
+| Item | Ruling |
+|---|---|
+| Step 0 rules: cast pauses the attack timer; ability-size modifier multiplier (×1/×2/×3/×4, card-printed modifiers only); frontline/support attack dice one size down (Vela exempt); item lever menu | Shipped (`step0-rules.md`). Act 1 bots 0 / 66 / 66% (was 0 / 61 / 60); all three acts sensible 26.3% (was 21.8), engine 18.2% (was 16.3); Nezznar A/B/C 78 / 72 / 35% (was 83 / 77 / 40); balanced teams fell more (84 / 76 / 51, was 96 / 88 / 58), flagged for the cast pass. |
+
 ## Ruled (28 Nov)
 | Item | Ruling |
 |---|---|

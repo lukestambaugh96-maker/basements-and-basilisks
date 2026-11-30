@@ -70,7 +70,7 @@ const _rc = resolveCast; resolveCast = function (F, u) { u._inCast = true; try {
 const _heal2 = heal; heal = function (F, src, t, amt) { const r = _heal2(F, src, t, amt) || 0; if (src && src === t) src.selfSus = (src.selfSus || 0) + r; if (src && src._inCast) src.abVal = (src.abVal || 0) + r; return r; };
 const _aw2 = addWard; addWard = function (F, src, t, amt, rep) { const before = t.ward; _aw2(F, src, t, amt, rep); const g = Math.max(0, t.ward - before); if (src && src === t) src.selfSus = (src.selfSus || 0) + g; if (src && src._inCast) src.abVal = (src.abVal || 0) + g; };
 const _ff = finishFight; finishFight = function (run, F) { const extra = F.units.filter(u => u.side === 'H' && !u.summon).map(u => ({ id: u.id, casts: u.casts || 0 })); const r = _ff(run, F); r.extra = extra; r.t = F.t; return r; };
-this.G = { HEROES, ENEMIES, ACT1, BOSSES, ACT2_BOSSES, ACT3_BOSSES, HOMEBREWS, CLASS_BOONS, EPIC_BOONS, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, runAct2From, replayAct2Fight, chooseClassBoon, runAct3From, replayAct3Fight, chooseEpicBoon, BOTS, replayFight, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
+this.G = { HEROES, ITEM_LIST, ENEMIES, ACT1, BOSSES, ACT2_BOSSES, ACT3_BOSSES, HOMEBREWS, CLASS_BOONS, EPIC_BOONS, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, runAct2From, replayAct2Fight, chooseClassBoon, runAct3From, replayAct3Fight, chooseEpicBoon, BOTS, replayFight, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
   const ctx = { console, Math, CFG: cfg }; vm.createContext(ctx);
   vm.runInContext(src + '\n' + hook, ctx);
   return ctx.G;
@@ -181,6 +181,7 @@ const COMMANDS = {
   help() {
     console.log(`B&B test bench. Numbers: config/heroes.config.json, config/enemies.config.json, config/rules.config.json.
 
+  node bench.js levers                    Items that change something outside the item lever menu (rules.config.json itemLevers).
   node bench.js stats                     Arithmetic for every hero and enemy (HP, effective HP, damage per second, cast cadence). Instant.
   node bench.js test <hero> [--n 250]     One hero in random parties: ability on vs off, each fight, deaths, damage, help given.
   node bench.js cast [heroes...] [--n 100]  The whole cast (or the heroes named): one row each, ability on vs off.
@@ -212,6 +213,21 @@ const COMMANDS = {
   --dice average        every damage, heal, Ward and bonus die rolls its average (the d20 ability roll stays random).
   --dice average-all    the d20 rolls its average too (10.5; Advantage 13.8, Disadvantage 7.2): no Low, crit or fizzle luck.
   --json                print machine-readable results.`);
+  },
+  levers() {
+    const cfg = buildConfig(); const G = loadGame(cfg); const L = cfg.rules.itemLevers;
+    const ok = new Set([...Object.keys(L.allowed), ...Object.keys(L.rare), ...L.ignore]);
+    const rows = [], rare = [];
+    for (const it of G.ITEM_LIST) {
+      const keys = Object.keys(it).filter(k => it[k] != null && it[k] !== false && it[k] !== 0);
+      const bad = keys.filter(k => !ok.has(k)); const rk = keys.filter(k => L.rare[k]);
+      if (rk.length) rare.push(it.name);
+      if (bad.length) rows.push([it.name, it.rar, bad.map(k => L.notAllowed[k] ? k + ' (' + L.notAllowed[k] + ')' : k + ' (special effect)').join(', '), it.text || '']);
+    }
+    if (opt.json) { console.log(JSON.stringify({ outside: rows, rare })); return; }
+    console.log('Item lever menu: ' + Object.values(L.allowed).join(', ') + '. Rare: ' + Object.values(L.rare).join('; ') + '.');
+    console.log(`\n${G.ITEM_LIST.length} items. ${rows.length} use something outside the menu:\n` + (rows.length ? table(['Item', 'Rarity', 'Outside the menu', 'Card text'], rows) : '(none)'));
+    console.log(`\nRare lever (evasion): ${rare.length} item(s)${rare.length > L.rareMaxItems ? ' - over the limit of ' + L.rareMaxItems : ''}: ${rare.join(', ') || '-'}`);
   },
   stats() {
     const cfg = buildConfig(); const G = loadGame(cfg);

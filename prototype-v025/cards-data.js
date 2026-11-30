@@ -6,7 +6,7 @@ const HERO_CARDS = {
   arthur: {
     feature: 'Action Surge: Whenever Arthur evades or dodges an attack, he immediately takes an extra weapon attack (6s cooldown). Starts with +25% Evasion.',
     abilityName: 'Alert Strike',
-    ability: 'Dodge all incoming attacks for 0.75 / 1.0 / 1.25s, then strike for 1d8/tier + STR (+1d8 per attack dodged, max +3d8; +1d8 on Nat 20).',
+    ability: 'Dodge all incoming attacks for 0.75 / 1.0 / 1.25s, then strike for 1d8/tier + 2×STR (+1d8 per attack dodged, max +3d8; +1d8 on Nat 20).',
     paths: [
       { name: 'Riposte Master', text: 'Action Surge cooldown drops to 3s, always Crits, and Alert Strike stores up to 3 dodge dice.' },
       { name: 'Goading Strike', text: '+10% Evasion. Alert Strike lasts +1s longer and Taunts foes within 2 squares at the start.' },
@@ -15,7 +15,7 @@ const HERO_CARDS = {
   bram: {
     feature: 'Channel Divinity (1/fight): The first time an ally drops below 33% HP, heal every ally below 50% HP for 2d8/tier + WIS.',
     abilityName: 'Cure Wounds',
-    ability: 'Heal the lowest-HP ally for 3d8/tier + WIS (+1 die on High). Also heals Bram for 75% of that amount.',
+    ability: 'Heal the lowest-HP ally for 3d8/tier + 2×WIS (+1 die on High). Also heals Bram for 75% of that amount.',
     paths: [
       { name: 'Unyielding', text: 'Self-heal doubles to 150% of Cure Wounds, and casting Taunts adjacent foes for 2s.' },
       { name: 'Shield of Faith', text: 'Cure Wounds also grants the healed ally a Ward equal to the heal.' },
@@ -24,7 +24,7 @@ const HERO_CARDS = {
   faelan: {
     feature: 'Arcane Recovery: Each time a Ward Faelan cast absorbs a hit, Faelan gains +10 charge (up to 3 times per Shield).',
     abilityName: 'Shield',
-    ability: 'Grant the lowest-HP ally a Ward of 2d10 / 3d10 / 4d10 per tier + INT.',
+    ability: 'Grant the lowest-HP ally a Ward of 2d10 / 3d10 / 4d10 per tier + 2×INT.',
     paths: [
       { name: 'Projected Ward', text: 'Casting Shield also grants a second ally a Ward for 40% of the Shield value.' },
       { name: 'Shared Recovery', text: 'Each Arcane Recovery trigger also grants +20 charge to your highest-damage ally.' },
@@ -42,7 +42,7 @@ const HERO_CARDS = {
   dane: {
     feature: 'Smite: Divine Smite deals +1d8/tier Radiant damage on hit.',
     abilityName: 'Compelled Duel',
-    ability: 'Taunt a foe within 3 squares for 2 / 3 / 4s, gain a 2d8 / 3d8 / 4d8 per tier + CHA Ward, and empower your next attack with Divine Smite.',
+    ability: 'Taunt a foe within 3 squares for 2 / 3 / 4s, gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward, and empower your next attack with Divine Smite.',
     paths: [
       { name: 'Duelist', text: 'Each dueled foe that dies permanently adds +1d8 to Divine Smite for the rest of the run (max +5d8).' },
       { name: 'Retribution', text: 'Whenever Dane is hit while his Ward holds, he triggers Divine Smite back on the attacker.' },
@@ -69,7 +69,7 @@ const HERO_CARDS = {
   rosalind: {
     feature: 'Bardic Inspiration: Grants 1 / 1 / 2 allies a 1d8/tier Inspiration die, spent automatically on their next cast for bonus damage or Ward.',
     abilityName: 'Dissonant Whispers',
-    ability: 'Deal 1d6/tier + CHA magic damage, Slow 30% for 2s (High Stuns 1s), and grant Bardic Inspiration to 1 / 1 / 2 allies.',
+    ability: 'Deal 1d6/tier + 2×CHA magic damage, Slow 30% for 2s (High Stuns 1s), and grant Bardic Inspiration to 1 / 1 / 2 allies.',
     paths: [
       { name: 'Cutting Words', text: 'Dissonant Whispers hits 2 foes. When an ally spends Inspiration, strike their attacker for 1d8/tier magic damage and Slow 35% (2s).' },
       { name: 'Heroism', text: 'Inspired allies also gain a 1d8/tier + CHA Ward and +20% attack speed for 3s.' },
@@ -132,7 +132,7 @@ const HERO_CARDS = {
   jamison: {
     feature: 'Channel Divinity (1/fight): The first time an ally drops below 35% HP, equalize HP % across all allies and grant everyone a 1d6/tier Ward.',
     abilityName: 'Emboldening Bond',
-    ability: 'Bond Jamison with 1 / 2 / 2 allies for 6s and heal the lowest bonded ally for 2d6/tier + CHA. Heals, Wards, and attack speed buffs on a bonded ally share 50% to other bonded allies.',
+    ability: 'Bond Jamison with 1 / 2 / 2 allies for 6s and heal the lowest bonded ally for 2d6/tier + 2×CHA. Heals, Wards, and attack speed buffs on a bonded ally share 50% to other bonded allies.',
     paths: [
       { name: 'Balm of Peace', text: 'Bond sharing increases to 100%, and casting also heals Jamison for 1d8/tier.' },
       { name: 'Protective Bond', text: 'Hits of 10+ damage on a bonded ally grant them a 1d6/tier Ward (3s cooldown). Every 3rd cast restores Channel Divinity.' },
@@ -150,7 +150,7 @@ const HERO_CARDS = {
   gilthrax: {
     feature: 'Action Surge: When Gilthrax’s Ward breaks, take 1 extra weapon attack per item held (up to 3). Gilded Bulwark gains +5 Ward per item (+5 more per Rare/Epic item).',
     abilityName: 'Gilded Bulwark',
-    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + CON Ward (plus item bonus) and Taunt adjacent foes.',
+    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward (plus item bonus) and Taunt adjacent foes.',
     paths: [
       { name: "Dragon's Retort", text: 'When Ward breaks, breathe fire in a 2-square cone dealing 30% (+15% per item) of absorbed damage as magic damage.' },
       { name: 'Gilded Scales', text: 'Gain +2 AC and +1 SR for every item Gilthrax holds.' },
@@ -177,7 +177,7 @@ const HERO_CARDS = {
   gains: {
     feature: 'Arcane Recovery: Whenever gold drops in combat, Gains recovers +30 charge.',
     abilityName: 'Gilded Beam',
-    ability: 'Blast the highest-HP enemy for 10d8/tier + INT magic damage, drop +1 gold on hit, and gild the target (+1 gold on death; High gilds an adjacent foe too).',
+    ability: 'Blast the highest-HP enemy for 10d8/tier + 3×INT magic damage, drop +1 gold on hit, and gild the target (+1 gold on death; High gilds an adjacent foe too).',
     paths: [
       { name: 'Compound Interest', text: 'Gilded Beam gains +3d8 damage, plus +2d8 for every 10 gold you hold (max +8d8 bonus).' },
       { name: 'Liquid Assets', text: 'Beam drops +2 gold on hit, gilded kills drop +2 gold, and gold drops grant +20 charge to all allies.' },
@@ -204,7 +204,7 @@ const HERO_CARDS = {
   kaska: {
     feature: 'Wild Shape: Moon Beast grants 4d10/tier + CON bonus HP, +25% attack speed, and heals the lowest-HP ally for 1d4/tier on hit until depleted.',
     abilityName: 'Moon Pounce',
-    ability: 'On Mid/High, leap to the farthest foe, strike for 5d8/tier + STR, Restrain them, heal the lowest-HP ally for 2d6/tier, and enter Moon Beast form.',
+    ability: 'On Mid/High, leap to the farthest foe, strike for 5d8/tier + 3×STR, Restrain them, heal the lowest-HP ally for 2d6/tier, and enter Moon Beast form.',
     paths: [
       { name: 'Panther', text: 'Start every fight in Panther form (3d10/tier + CON bonus HP, +40% attack speed, 1d10 attacks, 1d6/tier heal on hit).' },
       { name: 'Dire Bear', text: 'Start every fight in Dire Bear form (5d10/tier + CON bonus HP, +3 AC, 2d6 attacks, 1d4/tier cleave, Taunt adjacent foes 2s).' },
@@ -222,7 +222,7 @@ const HERO_CARDS = {
   father_gorr: {
     feature: 'Channel Divinity (1/fight): When an ally drops below 50% HP, empower your next strike & Spiritual Weapon to Crit and ignore defenses. Spiritual Weapon strikes the farthest foe for 1d4 Radiant on attack.',
     abilityName: "War Priest's Command",
-    ability: 'Strike your foe for 2d8/tier + STR, Spiritual Weapon blasts the farthest foe for 2d6/tier Radiant, gain 2d6/tier + WIS Ward, and +25% attack speed for 3 / 4 / 5s.',
+    ability: 'Strike your foe for 2d8/tier + 2×STR, Spiritual Weapon blasts the farthest foe for 2d6/tier Radiant, gain 2d6/tier + 2×WIS Ward, and +25% attack speed for 3 / 4 / 5s.',
     paths: [
       { name: "Crusader's Mantle", text: 'Spiritual Weapon strikes splash 1d6/tier Radiant damage to all foes adjacent to the target.' },
       { name: "War God's Blessing", text: 'Channel Divinity refreshes once per fight and grants all allies guaranteed Crit on their next strike plus +15 charge.' },
@@ -276,7 +276,7 @@ const HERO_CARDS = {
   leagues: {
     feature: 'Pact: Spectral tentacle lashes Hexed foes every 2.5s for 1d8/tier + CHA magic damage and Slows them 30% (2s).',
     abilityName: 'Abyssal Surge',
-    ability: 'Apply Hex, blast the target for 3d6/tier + CHA magic damage, and push them 1 square back.',
+    ability: 'Apply Hex, blast the target for 3d6/tier + 2×CHA magic damage, and push them 1 square back.',
     paths: [
       { name: 'Riptide Torrent', text: 'Basic attacks pierce behind the target for 1d8/tier + CHA magic damage and push Hexed foes 1 square.' },
       { name: 'Grasping Tentacles', text: 'Hex the nearest foe at fight start; tentacles lash twice as fast (1.25s) and Restrain every 2nd lash (1.5s).' },
@@ -285,7 +285,7 @@ const HERO_CARDS = {
   ylowyn: {
     feature: 'Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.',
     abilityName: "Flumphry's Spores",
-    ability: 'Grant the frontmost wounded ally +20% Evasion (3 / 4 / 5s) and 3d6/tier + CHA Ward, heal the lowest-HP ally (1d8/tier + CHA), and impose Disadvantage on a foe (2.5s).',
+    ability: 'Grant the frontmost wounded ally +20% Evasion (3 / 4 / 5s) and 3d6/tier + 2×CHA Ward, heal the lowest-HP ally (1d8/tier + 2×CHA), and impose Disadvantage on a foe (2.5s).',
     paths: [
       { name: 'Telepathic Bond', text: 'Start at 4 SP (refund 1 SP on Twincast); triggering Twincast grants both Ylowyn and the ally +40 charge and 2d6/tier Ward.' },
       { name: 'Protective Spores', text: 'Grants the whole party +15% Evasion (3s), imposes Disadvantage on 2 foes, and heals allies for 2d6/tier whenever they evade.' },
@@ -294,7 +294,7 @@ const HERO_CARDS = {
   chuk: {
     feature: 'Metamagic: Starts with 1 Sorcery Point (max 4), building chaotic energy on casts and rolls to unleash amplified Wild Surges.',
     abilityName: 'Wild Surge',
-    ability: 'Unleash 5d8/tier + CHA magic damage with chaotic band effects: Low weakens 30% + 2d6/tier splash; Mid splashes 3d6/tier; High strikes 2 extra foes for 3d6/tier and restores +25 charge.',
+    ability: 'Unleash 5d8/tier + 3×CHA magic damage with chaotic band effects: Low weakens 30% + 2d6/tier splash; Mid splashes 3d6/tier; High strikes 2 extra foes for 3d6/tier and restores +25 charge.',
     paths: [
       { name: 'Controlled Chaos', text: 'Start with 3 Sorcery Points and grant the party Advantage on their next d20 ability rolls.' },
       { name: 'Spell Bombardment', text: 'High rolls bounce a 3d8/tier chaotic bolt to another foe and refund 2 Sorcery Points.' },
@@ -303,7 +303,7 @@ const HERO_CARDS = {
   durn: {
     feature: 'Rage: Spiked armor reflects AC/8 thorns damage to melee attackers (0.75s cd) and builds Rage when hit, applying Bleed every 3s.',
     abilityName: 'Spiked Hug',
-    ability: 'Crush an adjacent foe for 1d8/tier + 50% AC physical damage, gain 2d6/tier + CON Ward, Restrain (1 / 1.5 / 2s), and inflict 2 / 3 / 4 Bleed.',
+    ability: 'Crush an adjacent foe for 1d8/tier + 50% AC physical damage, gain 2d6/tier + 2×CON Ward, Restrain (1 / 1.5 / 2s), and inflict 2 / 3 / 4 Bleed.',
     paths: [
       { name: 'Ironhide Spikes', text: 'Thorns double to AC/4 damage and Spiked Hug grants an extra 2d6/tier + CON Ward.' },
       { name: 'Bloodied Chicken', text: 'At half HP, instantly gain +3 Rage and heal 2d6/tier whenever hitting a Bleeding foe.' },
@@ -312,7 +312,7 @@ const HERO_CARDS = {
   corporal_tobbin: {
     feature: 'Bardic Inspiration: Rallying Horn grants 1 / 1 / 2 allies a 1d8/tier Inspiration die for their next cast.',
     abilityName: 'Rallying Horn',
-    ability: 'Grant allies +3 / +4 / +5 AC (4s) and 2d8/tier + CHA Ward, bash an adjacent foe for 1d6/tier + STR, and hand out Bardic Inspiration.',
+    ability: 'Grant allies +3 / +4 / +5 AC (4s) and 2d8/tier + 2×CHA Ward, bash an adjacent foe for 1d6/tier + 2×STR, and hand out Bardic Inspiration.',
     paths: [
       { name: 'Hold the Line', text: 'Rallying Horn also grants +3 SR, and allies heal 1d6/tier whenever they spend Inspiration.' },
       { name: 'Over the Top', text: 'Inspired allies gain +35% attack speed (4s) and +15 ability charge.' },
@@ -321,7 +321,7 @@ const HERO_CARDS = {
   vela: {
     feature: 'Ki: Builds up to 5 Ki on attacks; each Ki adds 1d4 necrotic damage to Hand of Harm.',
     abilityName: 'Hand of Harm',
-    ability: 'Strike for 1d8/tier + WIS (+Ki dice) magic damage, inflict Necrosis (4s, blocks healing), and heal the lowest-HP ally for 1d6/tier + CON + damage dealt.',
+    ability: 'Strike for 1d8/tier + 2×WIS (+Ki dice) magic damage, inflict Necrosis (4s, blocks healing), and heal the lowest-HP ally for 1d6/tier + 2×CON + damage dealt.',
     paths: [
       { name: 'Plague Mask', text: 'Basic attacks apply 1 Poison, and casting Hand of Harm at 5 Ki splashes to all adjacent foes.' },
       { name: 'Hand of Mercy', text: 'Hand of Harm also shields the healed ally with a 2d6/tier Ward.' },
@@ -330,7 +330,7 @@ const HERO_CARDS = {
   lady_malice: {
     feature: 'Smite: Conquest Aura (2 squares) permanently grants +6 max HP per kill inside it (cap 60/tier). Smite deals 1d6/tier + bonus Radiant scaling with harvested HP.',
     abilityName: 'Conquering Presence',
-    ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + CON Ward.',
+    ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + 2×CON Ward.',
     paths: [
       { name: 'Aura of Dominion', text: 'Aura Slows foes by 25%, Weakens them by 15%, and doubles max harvested HP cap to 120.' },
       { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Sister Victory for 15% max HP and restore +25 charge.' },
@@ -339,7 +339,7 @@ const HERO_CARDS = {
   malthrax: {
     feature: 'Pact: Basic attacks against Hexed foes trigger a blood slash (2s cd) dealing +1d6/tier magic damage and healing Malthrax for 35% of the damage.',
     abilityName: "Hexblade's Curse",
-    ability: 'Apply Hex, cleave for 2d8/tier + CHA magic damage, and gain 2d6/tier + CON Ward (High grants +20% Evasion for 3s).',
+    ability: 'Apply Hex, cleave for 2d8/tier + 2×CHA magic damage, and gain 2d6/tier + 2×CON Ward (High grants +20% Evasion for 3s).',
     paths: [
       { name: 'Crimson Hunger', text: 'Below 60% HP, Pact blood slash cooldown drops from 2s to 1s.' },
       { name: 'Frost and Blood', text: "Hexblade's Curse Slows 30% (2.5s) and deals +1d6/tier bonus damage per adjacent enemy." },
@@ -348,7 +348,7 @@ const HERO_CARDS = {
   falcorn: {
     feature: 'Rage: Kills grant +2 Rage stacks; each Rage stack adds +1 damage to Talon Greataxe and +2 to Falcon Dive.',
     abilityName: 'Falcon Dive',
-    ability: 'Soar untargetable into the air (0.8s), then slam down on the farthest foe for 3d8/tier + STR physical damage (High Stuns 1s).',
+    ability: 'Soar untargetable into the air (0.8s), then slam down on the farthest foe for 3d8/tier + 2×STR physical damage (High Stuns 1s).',
     paths: [
       { name: 'Apex Predator', text: 'Kills restore +60 charge (3s cd) so Falcorn chains dives across the backline.' },
       { name: 'Gale Wings', text: 'Falcon Dive always Stuns (1.2s), grants 2d6/tier + STR Ward, and +30% Evasion for 3s.' },
@@ -366,7 +366,7 @@ const HERO_CARDS = {
   maxim: {
     feature: 'Action Surge: Every 5th crossbow bolt fires a rapid twin burst automatically.',
     abilityName: 'Sharpshooter Shot',
-    ability: 'Snipe the target for 3d6 / 4d6 / 5d6 per tier + DEX physical damage (High shreds -4 AC for 4s).',
+    ability: 'Snipe the target for 3d6 / 4d6 / 5d6 per tier + 2×DEX physical damage (High shreds -4 AC for 4s).',
     paths: [
       { name: 'Crossbow Master', text: 'Action Surge triggers every 4th attack, fires 2 extra bolts, and ignores Evasion.' },
       { name: 'Bursting Arrow', text: 'Sharpshooter Shot splashes 3d6/tier physical damage, shreds -3 AC (3s), and grants +20% Pierce (4s).' },
@@ -375,7 +375,7 @@ const HERO_CARDS = {
   suna: {
     feature: 'Ki: Builds up to 3 Ki on heavy Yumi Longbow shots; each Ki adds +1d4 bonus damage to Deft Shot.',
     abilityName: 'Deft Shot',
-    ability: 'Loose a precision arrow dealing 3d8/tier + DEX (+1d4 per Ki) physical damage.',
+    ability: 'Loose a precision arrow dealing 3d8/tier + 2×DEX (+1d4 per Ki) physical damage.',
     paths: [
       { name: 'One with the Bow', text: 'Start with 1 Ki; at 2+ Ki, Deft Shot pierces through foes within 2 squares for 3d6/tier physical damage.' },
       { name: 'Patient Aim', text: 'Start with 2 Ki; Deft Shot shreds -4 AC (4s) and Slows the target by 30% (2s).' },
@@ -384,7 +384,7 @@ const HERO_CARDS = {
   petra: {
     feature: 'Smite: Dragonnel momentum grants +25% attack speed and +25% Crit chance while chasing down priority targets.',
     abilityName: 'Dragonnel Charge',
-    ability: 'Charge the farthest foe for 2d10/tier + STR + 2d8/tier Radiant Smite, push them 1 square, and gain 2d6/tier + CHA Ward.',
+    ability: 'Charge the farthest foe for 2d10/tier + 3×STR + 2d8/tier Radiant Smite, push them 1 square, and gain 2d6/tier + 3×CHA Ward.',
     paths: [
       { name: 'Platinum Rival', text: 'Dragonnel Charge triggers an immediate follow-up lance strike, and kills refund +90 charge.' },
       { name: "Bahamut's Banner", text: 'Grants nearby allies +3 AC, +3 SR, 1d6/tier Ward, and +1d4 Radiant on-hit aura.' },
@@ -393,7 +393,7 @@ const HERO_CARDS = {
   burbrax: {
     feature: 'Ki: Builds up to 5 Ki on attacks; each Ki grants +5% Evasion (up to +25%).',
     abilityName: 'Firewater Breath',
-    ability: 'Exhale blazing spirits for 2d6/tier + CON magic damage + 3 / 4 / 5 Burn, impose Disadvantage (3s), gain 1d8/tier + CON Ward, and give an ally +15% Evasion (3s).',
+    ability: 'Exhale blazing spirits for 2d6/tier + 2×CON magic damage + 3 / 4 / 5 Burn, impose Disadvantage (3s), gain 1d8/tier + 2×CON Ward, and give an ally +15% Evasion (3s).',
     paths: [
       { name: 'Top-Shelf Proof', text: 'Whenever Burbrax evades an attack (2s cd), splash 1d6/tier fire damage and 2 Burn back at the attacker.' },
       { name: 'Drunken Sway', text: 'Start with 2 Ki and gain +15 ability charge every time Burbrax evades an attack.' },
@@ -402,7 +402,7 @@ const HERO_CARDS = {
   colony: {
     feature: "Favored Foe: Orbiting bees sting Hunter's Marked foes every 2s for 1d4/tier damage and Slow them 30% (2s).",
     abilityName: 'Hive Surge',
-    ability: "Mark enemies within 2 squares, deal 1d8/tier + WIS magic damage, Slow 35% (2 / 3 / 4s), and gain 2d6/tier + CON Ward.",
+    ability: "Mark enemies within 2 squares, deal 1d8/tier + 2×WIS magic damage, Slow 35% (2 / 3 / 4s), and gain 2d6/tier + 2×CON Ward.",
     paths: [
       { name: 'Killer Bees', text: "Bee stings apply 1 Poison, and Hunter's Mark jumps to a new foe whenever the Marked enemy dies." },
       { name: 'Blinding Swarm', text: 'Hive Surge also grants allies within 2 squares +15% Evasion for 2.2s.' },
@@ -420,7 +420,7 @@ const HERO_CARDS = {
   rico: {
     feature: 'Sneak Attack: Every 2.5s, isolated or dueling strikes deal +2d6/tier + DEX physical damage.',
     abilityName: 'Fancy Footwork',
-    ability: 'Gain 3d6/tier + CHA Ward and +20% Evasion (2.5s), and Taunt your foe for 1.5 / 2.5 / 3.5s.',
+    ability: 'Gain 3d6/tier + 2×CHA Ward and +20% Evasion (2.5s), and Taunt your foe for 1.5 / 2.5 / 3.5s.',
     paths: [
       { name: 'Master Duelist', text: 'Sneak Attacks against isolated foes always Crit, and kills reset Sneak Attack cooldown.' },
       { name: 'Panache', text: 'Fancy Footwork steals 3 AC (4s) from the taunted foe, and evading attacks restores +15 charge.' },
@@ -429,7 +429,7 @@ const HERO_CARDS = {
   hewitt: {
     feature: 'Metamagic: Starts with 1 Sorcery Point (max 4), gaining +1 every 2nd attack (1.5s cd) to amplify Clockwork Overclock.',
     abilityName: 'Overclock',
-    ability: 'Buff an ally with +4 / +6 / +8 to their Key Stat and +35% attack speed (5s), restore +20 charge, and grant 3d6/tier + CHA Ward.',
+    ability: 'Buff an ally with +4 / +6 / +8 to their Key Stat and +35% attack speed (5s), restore +20 charge, and grant 3d6/tier + 2×CHA Ward.',
     paths: [
       { name: 'Trance of Order', text: 'Overclock restores +15 extra charge and prevents the buffed ally from Fizzling for 5s.' },
       { name: 'Clockwork Cavalcade', text: 'Start with 2 SP; at 4 SP, Overclock shields the whole party for 3d8/tier Ward and +10% Evasion (3s).' },

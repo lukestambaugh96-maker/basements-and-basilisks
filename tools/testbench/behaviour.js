@@ -10,8 +10,17 @@ function spec(u, sp, r) {
   const ov = r ? (r.band === 'Low' ? sp.low : r.band === 'High' ? sp.high : null) : null;
   if (ov != null) { if (/^[+-]\d+$/.test(String(ov))) n += +ov; else { const o = parseDice(ov); n = o.n * (sp.perTier ? u.tier : 1); x = o.x; flat = o.flat; } }
   n = Math.max(1, n);
-  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus);
+  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus) * abilityModMult(u, sp.bonus);
   return { n, x, flat };
+}
+// Ability-size multiplier (Luke, 30 Nov): an ability adds its modifier x1 / x2 / x3 / x4 by size (Small / Medium / Big / Nuke), written "+ 2xWIS" on the card.
+// Only the modifiers the card's ability sentence shows (hero config "abilityMods") are multiplied, and only while the hero's own ability resolves
+// (including a twincast and effects the cast queued for later). Attacks, passives that fire during the cast, and the d20 roll add the modifier once.
+function abilityModMult(u, stat) {
+  const M = CFG.rules.abilityScores && CFG.rules.abilityScores.abilitySizeMultiplier;
+  if (!M || u.side !== 'H' || u.summon || !(u._castingAb || u._inTwincast || u._abPend)) return 1;
+  const cfg = u.def && u.def.cfg; if (!cfg || !cfg.abilityMods || !cfg.abilityMods.includes(stat)) return 1;
+  return M[cfg.size || 'medium'] || 1;
 }
 const wardReplaces = () => CFG.rules.ward.stacking !== 'add';
 
