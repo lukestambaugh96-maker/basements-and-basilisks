@@ -40,7 +40,7 @@ function buildPortraits() {
     const abs = path.join(heroDir, fname);
     if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: id, abs, maxDim: 384 });
   }
-  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon']) {
+  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon', 'falcon', 'coin_soldier']) {
     const abs = path.join(heroDir, `${formKey}.png`);
     if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs, maxDim: 384 });
   }

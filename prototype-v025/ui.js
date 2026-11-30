@@ -100,6 +100,8 @@
     if (u && u.side === 'H') {
       if (u.minionTag === 'homunculus' && IMG_CACHE.flesh_homunculus) return 'flesh_homunculus';
       if (u.minionTag === 'spiritual_weapon' && IMG_CACHE.spiritual_weapon) return 'spiritual_weapon';
+      if (u.minionTag === 'falcon' && IMG_CACHE.falcon) return 'falcon';
+      if (u.minionTag === 'coin' && IMG_CACHE.coin_soldier) return 'coin_soldier';
       if (id === 'kaska' && u.form && IMG_CACHE.kaska_form) return 'kaska_form';
       if (id === 'morel' && u.form && IMG_CACHE.morel_form) return 'morel_form';
       if (id === 'thia' && u.form && IMG_CACHE.thia_form) return 'thia_form';
@@ -115,19 +117,25 @@
 
   // Face-focused circular token framing: [centerX, centerY, zoom] (default: [0.50, 0.28, 2.0])
   const TOKEN_CROP = {
-    burbrax:          [0.44, 0.27, 2.05],
+    toot:             [0.48, 0.32, 2.00],
+    gilthrax:         [0.45, 0.23, 2.10],
+    falcon:           [0.42, 0.48, 1.50],
+    dane:             [0.50, 0.27, 2.10],
+    coin_soldier:     [0.50, 0.40, 1.60],
+    arthur:           [0.45, 0.25, 2.10],
+    burbrax:          [0.40, 0.26, 2.10],
     cinder:           [0.53, 0.31, 2.10],
-    falcorn:          [0.38, 0.40, 2.15],
+    falcorn:          [0.47, 0.32, 2.20],
     father_gorr:      [0.53, 0.34, 2.15],
     flesh_homunculus: [0.56, 0.29, 2.05],
     flumphry:         [0.50, 0.46, 1.50],
-    kaska:            [0.54, 0.42, 2.10],
+    kaska:            [0.47, 0.38, 2.20],
     kaska_form:       [0.71, 0.46, 2.15],
     lorcan:           [0.47, 0.39, 2.15],
     lumen:            [0.57, 0.28, 2.05],
     malthrax:         [0.68, 0.28, 2.25],
     moxie:            [0.50, 0.31, 2.35],
-    petra:            [0.56, 0.26, 2.15],
+    petra:            [0.49, 0.24, 2.30],
     spiritual_weapon: [0.56, 0.42, 1.55],
     suna:             [0.49, 0.38, 2.35],
     thia_form:        [0.62, 0.48, 2.05],
