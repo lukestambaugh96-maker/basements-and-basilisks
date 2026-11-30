@@ -61,7 +61,9 @@
     "minSecondsBetweenCasts": 1,
     "refundShare": 0.5,
     "_refund": "A Fizzle, or a Stun during a cast, leaves the hero with this share of their charge-to-cast.",
-    "_chargeToCast": "Each hero needs chargeToCast charge to cast (default 100). Gains per job stay the same; a bigger number means a bigger, rarer ability."
+    "_chargeToCast": "Each hero needs chargeToCast charge to cast (default 100). Gains per job stay the same; a bigger number means a bigger, rarer ability.",
+    "castResetsAttack": false,
+    "_castResetsAttack": "false = casting pauses the attack timer (Luke, 30 Nov). true restores the old rule, where every cast restarted the attack timer and gave hit-charged frontliners extra attacks from attack speed."
   },
   "abilityRoll": {
     "lowAtOrBelow": 5,
@@ -69,7 +71,14 @@
   },
   "abilityScores": {
     "modifier": "half",
-    "_modifier": "half = each point above 10 is worth half a modifier point (15 gives +2.5; Luke, 26 Nov), with .5 damage, heals and Wards rounding up or down at random. floor = D&D's rounded-down modifier (15 gives +2)."
+    "_modifier": "half = each point above 10 is worth half a modifier point (15 gives +2.5; Luke, 26 Nov), with .5 damage, heals and Wards rounding up or down at random. floor = D&D's rounded-down modifier (15 gives +2).",
+    "abilitySizeMultiplier": {
+      "small": 1,
+      "medium": 2,
+      "big": 3,
+      "nuke": 4
+    },
+    "_abilitySizeMultiplier": "An ability's roll that adds a modifier adds it this many times, by the hero's ability size (Luke, 30 Nov); cards write it as +2xWIS. Attacks, passives and the d20 roll add it once."
   },
   "shop": {
     "ownedHeroWeight": 1.65,
@@ -187,5 +196,42 @@
       ]
     },
     "_calibrated": "Frontline effective HP is anchored to the five tanks approved 24-25 Nov (about 300); brawler to Zark and Arthur (about 220-230); the rest from the Act 1 reference fight."
+  },
+  "itemLevers": {
+    "_about": "What items are allowed to change (Luke, 30 Nov). Every item effect should map to one of these, so players can read where a hero's power comes from. node bench.js levers lists items outside the menu (the to-do list for the item pass).",
+    "allowed": {
+      "onHit": "on-hit dice",
+      "flat": "flat damage",
+      "stats": "key score (any ability score)",
+      "sc": "starting charge",
+      "cr": "charge rate",
+      "as": "attack speed",
+      "hp": "HP",
+      "ac": "armour",
+      "sr": "resistance",
+      "regen": "regeneration"
+    },
+    "rare": {
+      "eva": "evasion: a specialized innate or buff status, so only a few items may give it"
+    },
+    "rareMaxItems": 2,
+    "notAllowed": {
+      "dieUp": "bigger weapon dice",
+      "castDie": "extra dice on abilities",
+      "pierce": "armour piercing"
+    },
+    "ignore": [
+      "id",
+      "name",
+      "rar",
+      "text",
+      "price",
+      "cls",
+      "scale",
+      "potion",
+      "shop",
+      "act",
+      "stock"
+    ]
   }
 }

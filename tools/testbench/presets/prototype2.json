@@ -1,5 +1,5 @@
 {
-  "_about": "The numbers as they were in playable prototype 2 (24 Nov), before the 24-26 Nov approved changes, normalization batch 1 and encounter pass 1. Use with --preset prototype2 to compare against it.",
+  "_about": "The numbers as they were in playable prototype 2 (24 Nov), before the 24-26 Nov approved changes, normalization batch 1 and encounter pass 1. Use with --preset prototype2 to compare against it. Also reverts the 30 Nov step 0 rules (cast resets the attack timer, no ability-size multiplier, pre-trim attack dice).",
   "edits": {
     "heroes.dane.ability.ward": null,
     "heroes.dane.ability.smite": {
@@ -360,6 +360,25 @@
     "enemies.bugbear.attack.interval": 1.6,
     "enemies.bugbear.ability.damage.low": "3d8+4",
     "enemies.bugbear.ability.damage.mid": "3d8+4",
-    "enemies.bugbear.ability.damage.high": "4d8+4"
+    "enemies.bugbear.ability.damage.high": "4d8+4",
+    "heroes.dane.attack.dice": "1d8",
+    "heroes.juniper.attack.dice": "1d8",
+    "heroes.rosalind.attack.dice": "1d8",
+    "heroes.laurel.attack.dice": "1d8",
+    "heroes.jamison.attack.dice": "1d6",
+    "heroes.zoe.attack.dice": "1d8",
+    "heroes.gilthrax.attack.dice": "1d10",
+    "heroes.saint.attack.dice": "1d8",
+    "heroes.ylowyn.attack.dice": "1d6",
+    "heroes.durn.attack.dice": "1d6",
+    "heroes.corporal_tobbin.attack.dice": "1d8",
+    "heroes.lady_malice.attack.dice": "1d8",
+    "rules.charge.castResetsAttack": true,
+    "rules.abilityScores.abilitySizeMultiplier": {
+      "small": 1,
+      "medium": 1,
+      "big": 1,
+      "nuke": 1
+    }
   }
 }

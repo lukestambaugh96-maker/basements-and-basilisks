@@ -66,6 +66,12 @@ node bench.js castoff | itemoff | placement | luck | buffs   # other replay test
 **Combat and stats**
 - HP = 60 + floor(8·tier·(hitDie+1)/2) + CON mod·8·tier. Resistance: AC (physical) / SR (magic) reduce damage by R/(R+20). Radiant/true ignore it.
 - **Ability modifiers are half-point:** (score−10)/2, no rounding; .5 amounts round up or down at random.
+- **Step 0 rules (Luke, 30 Nov; `docs/v0.25/step0-rules.md`):**
+  - **Casting pauses the attack timer** (it used to restart it): `rules.charge.castResetsAttack = false`.
+  - **Ability-size multiplier:** an ability adds its modifier ×1/×2/×3/×4 by size (Small/Medium/Big/Nuke), only for the modifiers its card prints (`abilityMods` per hero); cards say `+ 2×WIS`. Attacks, passives and the d20 roll add it once.
+  - **Frontline and support attack dice one size down** (d10→d8, d8→d6, d6→d4; d4 stays; Vela exempt).
+  - **Item lever menu** (`rules.itemLevers`, `node bench.js levers`): on-hit dice, flat damage, key score, starting charge, charge rate, attack speed, HP, armour/resistance, regeneration; evasion rare (2 items max). No weapon-dice, cast-dice or pierce items.
+- **Order of work (Luke, 30 Nov):** step 0 rules → cast rework → item rework → encounters.
 - **Evasion** (26 Nov): a chance an *attack* misses (never abilities). **Hard cap 50%** (`rules.evasion.cap`). Pierce lowers it. Dodge = guaranteed miss for a window. AC does **not** cause misses.
 - All Wards add up. Root is **Restrained** (can't move, attacks 50% slower, casts with Disadvantage).
 - Charge by job: attackers 100 per 5s of attacking; frontliners 15 per hit taken; casters 100 per 5s (+10% per INT mod). Ability sizes by charge to cast: Small 60 / Medium 100 / Big 180 / Huge Nuke 300; value per cast targets 9 / 20 / 35 / 70.

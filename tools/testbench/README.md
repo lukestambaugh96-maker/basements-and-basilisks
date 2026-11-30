@@ -94,3 +94,11 @@ Act 1 has one boss, Nezznar: the check for entering Act 2. Venomfang and King Gr
 - **Batch 1 proposals (27 Nov): `--preset batch1`** turns on the reworked kits for Gilthrax, Zoe, Laurel, Pillar, Zark and Naill (`kit2` in a hero's config picks the new kit in `behaviour.js` KITS2; without it the old kit runs). `jobs --items a,b` gives the measured hero items; `--partnerItems a,b` gives each partner items.
 - **Enemy buff knobs (27 Nov):** `rules.enemyScale` {damage (multiplier), attackSpeed (bonus), hp (multiplier)} applies to every enemy. Set to +5% attack speed after batch 1.
 - **Batch 2 proposals (27 Nov): `--preset batch2`** (Lorcan, Corvin, Velith, Nettle, Lumen). Hunter's Mark is now a shared rule in `engine.js` (`setMark` / `applyMarks`): marks from different heroes stack, one per hero, and trigger on any hero's attack.
+
+## Step 0 rules (30 Nov)
+- `rules.charge.castResetsAttack` (false): casting pauses the attack timer instead of restarting it.
+- `rules.abilityScores.abilitySizeMultiplier` {small 1, medium 2, big 3, nuke 4} with each hero's `abilityMods` (the modifiers the card's ability sentence prints): those add ×N while the hero's own ability resolves (`abilityModMult` in `behaviour.js`). Effects a cast queues for later are marked `ab` and count as the ability.
+- Frontline and support attack dice one size down (Vela exempt).
+- `rules.itemLevers` + `node bench.js levers`: the item lever menu and the items outside it.
+- Results and how to reproduce them: `docs/v0.25/step0-rules.md`.
+

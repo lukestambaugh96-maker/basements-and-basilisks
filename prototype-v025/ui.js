@@ -994,11 +994,12 @@
     const st = previewStats(rec);
     const clsColor = CLASS_COLORS[def.cls] || '#555';
     const hd = HIT_DIE[def.cls] || 8;
+    const abMult = ((RULES.abilityScores && RULES.abilityScores.abilitySizeMultiplier) || {})[(def.cfg && def.cfg.size) || 'medium'] || 1;
     const scoresHtml = STATS.map(k => {
       const val = st.stats[k];
       const m = mod(val);
       const isKey = k === def.key;
-      const body = `${STAT_NAME[k]} ${val} (Modifier ${fmtMod(m)}). ${isKey ? 'Key stat for this hero’s d20 ability rolls. ' : ''}${STAT_ROLE[k]} Half-point modifiers round up or down at random.`;
+      const body = `${STAT_NAME[k]} ${val} (Modifier ${fmtMod(m)}). ${isKey ? 'Key stat for this hero’s d20 ability rolls. ' : ''}${abMult > 1 && def.cfg && (def.cfg.abilityMods || []).includes(k) ? `This hero’s ability adds it ×${abMult}. ` : ''}${STAT_ROLE[k]} Half-point modifiers round up or down at random.`;
       return `<span class="${isKey ? 'key' : ''}" ${tipAttr(`${STAT_NAME[k]} (${k})`, body)}>${k}<b>${val}</b>(${fmtMod(m)})</span>`;
     }).join('');
     const pathObj = rec.tier >= 2 && rec.t2 != null && card.paths && card.paths[rec.t2] ? card.paths[rec.t2] : null;
@@ -3823,6 +3824,7 @@
           <li><b>Hero Tiers &amp; Boons:</b> Match same-tier copies in the shop to ascend: <b>T1 &rarr; T2</b> (15g copy) picks <b>Path A/B</b>; <b>T2 &rarr; T3</b> (25g copy, Act 2+) picks 1 of 3 <b>Class Boons</b>; <b>T3 &rarr; T4</b> (35g copy, Act 3) picks 1 of 3 universal <b>Epic Boons</b>.</li>
           <li><b>Homebrew Rules (4 Slots Max):</b> Party-wide rules (Uncommon 10g · Rare 18g · Epic 28g) managed in The Shop &amp; Rousing Hall. Sell any rule between fights (66% refund, or 85% with <i>Guild Discount</i>) to pivot your build.</li>
           <li><b>Terrain &amp; Hazards:</b> Deploy South (rows 6–8) vs Enemies North. Walls, Pillars, and Spell Forges block movement &amp; LOS; Water, Chasms, and Crates block movement only. Watchtowers grant +1 range; Webs Restrain; <b>Steam Vents</b> (Act 2) deal 3 magic/s; <b>Lava Vents</b> (Act 3) deal 4 fire/s + Burn.</li>
+          <li><b>Abilities &amp; Attacks:</b> Casting an ability <b>pauses</b> a hero's attack timer; it picks up where it left off. An ability that adds a modifier adds it <b>&times;1 / &times;2 / &times;3 / &times;4</b> by ability size (Small / Medium / Big / Nuke), written on the card as <code>+ 2&times;WIS</code>. Attacks, passives and the d20 roll add it once.</li>
           <li><b>Combat Math &amp; Economy:</b> AC reduces physical and SR reduces magic by <code>R / (R + 20)</code>; <b>Radiant</b> ignores both. Every enemy's printed stats and dice are exact — zero hidden scaling multipliers. First defeat breaks the Piggy Bank for a free retry; mend it at the Campfire.</li>
         </ul>
         <div class="row mt-12" style="justify-content:flex-end;"><button class="btn primary" id="btnCloseR">Got It</button></div>
