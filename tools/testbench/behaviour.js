@@ -1766,7 +1766,21 @@ Object.assign(KITS2, {
   },
 
   lady_malice: c => { const K = c.kit2;
+    // Smite (class feature, cast pass 1b): when anything triggers Smite, she makes a weapon attack that adds her Smite damage.
+    const smiteAttack = (F, u, t) => {
+      if (!t || !t.alive) return 0;
+      const d1 = strike(F, u, t, {}) || 0; if (!t.alive) return d1;
+      const sm = spec(u, K.smite.damage); const bonus = Math.floor((u.conquestHp || 0) / K.smite.hpDiv);
+      return d1 + (dealDamage(F, u, t, rollDice(sm.n, sm.x) + sm.flat + bonus, 'radiant', { onhit: true }) || 0);
+    };
+    const SP = c.cast1 && c.cast1.spin;
     return {
+      tick(F, u) { // the spin: every foe within reach is hit once per spin (including foes that walk in); each hit Smites and heals her half the damage
+        if (!SP || !(u.channelT > 0) || !u.spinHit) return;
+        for (const o of foesOf(F, u).filter(e => e.alive && dist(e, u) <= SP.radius && !u.spinHit.has(e))) {
+          u.spinHit.add(o); const dmg = smiteAttack(F, u, o); if (dmg > 0) heal(F, u, u, Math.floor(dmg * SP.healShare));
+        }
+      },
       carryKeys: ['conquestHp'], dmgAb: true,
       onStart(F, u) {
         const bonus = u.conquestHp || 0;
@@ -1796,6 +1810,7 @@ Object.assign(KITS2, {
       ab: {
         can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= K.aura.radius),
         cast(F, u, r) {
+          if (SP) { u.channelT = byRoll(SP.seconds, r); u.spinHit = new Set(); return; } // cast pass 1b: Conquering Presence is a spin
           const t = acquire(F, u);
           if (t && canHit(F, u, t)) {
             const sm = spec(u, K.smite.damage);

@@ -12,19 +12,14 @@
       "noTaunt": true
     },
     "heroes.lady_malice.cast1": {
-      "holdGround": {
+      "spin": {
         "seconds": {
-          "low": 2,
-          "mid": 3,
-          "high": 4
+          "low": 1,
+          "mid": 1.5,
+          "high": 2
         },
-        "slow": 0.3,
-        "weaken": 0.15,
-        "heal": {
-          "dice": "1d6",
-          "perTier": true,
-          "bonus": "CON"
-        }
+        "radius": 2,
+        "healShare": 0.5
       }
     },
     "heroes.leagues.cast1": {
@@ -98,6 +93,12 @@
       "STR",
       "CON"
     ],
-    "heroes.falcorn.kit2.dive.damage.dice": "4d10"
+    "heroes.falcorn.kit2.dive.damage.dice": "4d10",
+    "heroes.lady_malice.abilityMods": [],
+    "heroes.lady_malice.kit2.smite.damage": {
+      "dice": "1d4",
+      "perTier": true,
+      "bonus": "CON"
+    }
   }
 }
