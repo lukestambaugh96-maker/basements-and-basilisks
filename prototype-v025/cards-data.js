@@ -333,7 +333,7 @@ const HERO_CARDS = {
     ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + 2×CON Ward.',
     paths: [
       { name: 'Aura of Dominion', text: 'Aura Slows foes by 25%, Weakens them by 15%, and doubles max harvested HP cap to 120.' },
-      { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Sister Victory for 15% max HP and restore +25 charge.' },
+      { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Lady Maim for 15% max HP and restore +25 charge.' },
     ],
   },
   malthrax: {

@@ -612,7 +612,7 @@ function tickUnit(F, u) {
   if (!u.alive) return;
   for (const p of u.pend.slice()) { p.t -= DT; if (p.t <= 0) { let done; if (p.ab) { u._abPend = true; try { done = p.fn(F, u); } finally { u._abPend = false; } } else done = p.fn(F, u); if (done !== false || p.t < -4) u.pend.splice(u.pend.indexOf(p), 1); } }
   if (u.def.tick) u.def.tick(F, u);
-  if (u.channelT > 0) { u.channelT -= DT; return; } // channel (e.g. Sister Victory's spin): no attacks, moves or new casts until it ends; the kit's tick does the work
+  if (u.channelT > 0) { u.channelT -= DT; return; } // channel (e.g. Lady Maim's spin): no attacks, moves or new casts until it ends; the kit's tick does the work
   if (u.def.inert) return;
   if (S.stun > 0 || S.airborne > 0) return;
   if (u.ab && !u.casting && u.job === 'time') {

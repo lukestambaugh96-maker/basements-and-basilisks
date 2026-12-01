@@ -5,7 +5,7 @@ Add one entry per proposal. Luke rules: **Approved**, **Rejected**, or a note. N
 ## Waiting for Luke
 | Item | Proposal | Doc | Ruling |
 |---|---|---|---|
-| Cast pass 1 (8 heroes) | Sir Dane, Gilthrax, Sister Victory, Leagues, Nettle, Rico, Falcorn, Kaska reworked (`--preset cast1`) | cast-pass1.md | |
+| Cast pass 1 (8 heroes) | Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska reworked (`--preset cast1`) | cast-pass1.md | |
 | Act 1 encounters | Encounter pass 1 (called good to go 26 Nov; card never ruled) | encounter-pass1.md | |
 | Act 1 boss | Nezznar as the single boss / Act 2 check (called good to go; card never ruled) | nezznar-boss.md | |
 

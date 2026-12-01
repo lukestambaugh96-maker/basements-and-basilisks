@@ -1224,7 +1224,7 @@
       "ability": { "name": "Hand of Harm", "castTime": 0.25 }
     },
     "lady_malice": {
-      "name": "Sister Victory",
+      "name": "Lady Maim",
       "ancestry": "Tiefling",
       "kit2": {
         "aura": { "radius": 2, "hpPerKill": 6, "capPerTier": 60 },
