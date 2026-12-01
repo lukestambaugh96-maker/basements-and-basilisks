@@ -70,8 +70,8 @@ const _rc = resolveCast; resolveCast = function (F, u) { u._inCast = true; try {
 const _heal2 = heal; heal = function (F, src, t, amt) { const r = _heal2(F, src, t, amt) || 0; if (src && src === t) src.selfSus = (src.selfSus || 0) + r; if (src && src._inCast) src.abVal = (src.abVal || 0) + r; return r; };
 const _aw2 = addWard; addWard = function (F, src, t, amt, rep) { const before = t.ward; _aw2(F, src, t, amt, rep); const g = Math.max(0, t.ward - before); if (src && src === t) src.selfSus = (src.selfSus || 0) + g; if (src && src._inCast) src.abVal = (src.abVal || 0) + g; };
 const _ff = finishFight; finishFight = function (run, F) { const extra = F.units.filter(u => u.side === 'H' && !u.summon).map(u => ({ id: u.id, casts: u.casts || 0 })); const r = _ff(run, F); r.extra = extra; r.t = F.t; return r; };
-this.G = { HEROES, ITEM_LIST, ENEMIES, ACT1, BOSSES, ACT2_BOSSES, ACT3_BOSSES, HOMEBREWS, CLASS_BOONS, EPIC_BOONS, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, runAct2From, replayAct2Fight, chooseClassBoon, runAct3From, replayAct3Fight, chooseEpicBoon, BOTS, replayFight, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
-  const ctx = { console, Math, CFG: cfg }; vm.createContext(ctx);
+this.G = { HEROES, ITEM_LIST, ENEMIES, ACT1, BOSSES, ACT2_BOSSES, ACT3_BOSSES, HOMEBREWS, CLASS_BOONS, EPIC_BOONS, makeFight, makeHeroUnit, stepFight, seedRng, carryBack, botRun, parseDice, mod, policyRun, runAct2From, replayAct2Fight, chooseClassBoon, runAct3From, replayAct3Fight, chooseEpicBoon, BOTS, replayFight, devour, formation, FORMATIONS, ITEMS, setPlace, newRun, addHero, startRunFight, SOUTH_NORTH };`;
+  const ctx = { console, Math, CFG: cfg, FEED_MODE: opt.feed, FORCE_STARTER: opt.starter, FORCE_T2: opt.t2 ? JSON.parse(opt.t2) : null }; vm.createContext(ctx);
   vm.runInContext(src + '\n' + hook, ctx);
   return ctx.G;
 }
@@ -409,7 +409,7 @@ const COMMANDS = {
     const lift = (x, g) => g.n ? 100 * (x - g.t2) / g.n : NaN;
     for (const [label, key] of [['Regular fights (Glasstaff, Thundertree, Forge)', 'reg'], ['Bosses (Grol, Nezznar, Venomfang)', 'boss']]) {
       const rows = Object.keys(H).filter(id => H[id][key].n >= (+opt.min || 8)).sort((x, y) => G.HEROES[x].name.localeCompare(G.HEROES[y].name)).map(id => {
-        const g = H[id][key], P = PATH_NAMES[id] || ['A', 'B']; const la = lift(g.a, g), lb = lift(g.b, g); const fl = [];
+        const g = H[id][key], P = (id === 'gilthrax' && G.HEROES.gilthrax.cfg.cast1 && G.HEROES.gilthrax.cfg.cast1.hoard) ? ['Delicious Hoard', 'Gilded Scales'] : PATH_NAMES[id] || ['A', 'B']; const la = lift(g.a, g), lb = lift(g.b, g); const fl = [];
         if (la < 3) fl.push(P[0] + ' flat'); if (lb < 3) fl.push(P[1] + ' flat'); if (Math.abs(la - lb) >= 10) fl.push('lopsided');
         return [G.HEROES[id].name, g.n, pc(g.t1, g.n), pc(g.t2, g.n), f0(100 * (g.t2 - g.t1) / g.n), P[0], pc(g.a, g.n), sg(la), P[1], pc(g.b, g.n), sg(lb), fl.join(', ')];
       });
@@ -418,6 +418,27 @@ const COMMANDS = {
     const few = (only.length ? only : Object.keys(G.HEROES)).filter(id => !H[id] || H[id].reg.n + H[id].boss.n < (+opt.min || 8)).map(id => G.HEROES[id].name);
     if (few.length) console.log('Too few fights to judge (bots rarely field them): ' + few.join(', ') + '. Raise --n.');
     console.log('Not measured here: gold made in a run (Pickpocket, Gains), or anything that grows across fights.');
+  },
+  hoard() {
+    // Gilthrax investment test (cast pass 1): real bot fights (fight 3 on) with the party's frontliner (or first hero) swapped for Gilthrax,
+    // holding that hero's items. Variants: Gilded Scales, and Delicious Hoard having eaten k items (--meal stone_con by default).
+    if (!opt.fight) opt.fight = '3,4,5,6';
+    const { G, snaps } = collectSnaps(); const meal = opt.meal || 'stone_con'; const it = G.ITEMS[meal];
+    const H = G.HEROES.gilthrax.cfg.cast1 && G.HEROES.gilthrax.cfg.cast1.hoard; if (!H) return console.log('Run with --preset cast1.');
+    const V = [['T2 Scales', 2, 1, 0], ['T2 Hoard 0', 2, 0, 0], ['T2 Hoard 3', 2, 0, 3], ['T3 Scales', 3, 1, 0], ['T3 Hoard 0', 3, 0, 0], ['T3 Hoard 6', 3, 0, 6], ['T3 Hoard 9', 3, 0, 9]];
+    const R = {}; for (const [k] of V) R[k] = { reg: { n: 0, w: 0, hp: 0, die: 0, t: 0 }, boss: { n: 0, w: 0, hp: 0, die: 0, t: 0 } };
+    for (const s of snaps) {
+      const front = s.recs.find(x => G.HEROES[x.id] && G.HEROES[x.id].cfg.benchJob === 'frontline') || s.recs[0]; if (!front) continue;
+      if (s.recs.some(x => x.id === 'gilthrax' && x !== front)) continue;
+      for (const [k, tier, t2, eat] of V) {
+        const c = JSON.parse(JSON.stringify(s)); const rr = c.recs.find(x => x.uid === front.uid); rr.id = 'gilthrax'; rr.tier = tier; rr.t2 = t2; rr.train = {}; rr.mc = null;
+        if (eat) { rr.hoard = { stats: {}, hp: 0, eaten: eat }; for (let i = 0; i < eat; i++) { for (const st in (it.stats || {})) rr.hoard.stats[st] = (rr.hoard.stats[st] || 0) + it.stats[st]; rr.hoard.hp += H.hpByRarity[it.rar] || 0; } }
+        const v = replayAvg(G, c); const g = R[k][s.fight === 5 ? 'boss' : 'reg']; g.n++; g.w += v.win; g.hp += v.hpLost; g.die += v.deadOf(rr.uid);
+      }
+    }
+    if (opt.json) return console.log(JSON.stringify(R, null, 1));
+    console.log(`Gilthrax investment test: ${snaps.length} fights, frontliner swapped for Gilthrax (keeps their items). Meals = ${it.name}.\n`);
+    for (const key of ['reg', 'boss']) { console.log(key === 'reg' ? 'Regular fights' : 'Bosses'); console.log(table(['Variant', 'Fights', 'Win', 'Party HP lost', 'Gilthrax dies'], V.map(([k]) => { const g = R[k][key]; return [k, g.n, pc(g.w, g.n), g.n ? f0(100 * g.hp / g.n) + '%' : '-', pc(g.die, g.n)]; }))); console.log(''); }
   },
   bosscheck() {
     // The Act 1 boss as the check for Act 2. Every party the bots bring to the boss, rebuilt three ways (heroes holding the most items rank up first):

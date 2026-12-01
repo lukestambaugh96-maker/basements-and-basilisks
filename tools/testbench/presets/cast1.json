@@ -9,7 +9,20 @@
       }
     },
     "heroes.gilthrax.cast1": {
-      "noTaunt": true
+      "noTaunt": true,
+      "breath": {
+        "share": 0.5,
+        "length": 2
+      },
+      "hoard": {
+        "hpByRarity": {
+          "Uncommon": 6,
+          "Rare": 12,
+          "Epic": 18,
+          "Legendary": 24
+        },
+        "refundShare": 0.25
+      }
     },
     "heroes.lady_malice.cast1": {
       "spin": {

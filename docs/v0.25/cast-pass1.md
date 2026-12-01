@@ -3,7 +3,7 @@
 The eight heroes Luke flagged for unclear or overlapping kits: **Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska.** Each gets one clean loop, a subtype and named levers from the item lever menu. Directions come from the Kit Taxonomy's overlap fixes. Nothing is in the live config: run with `--preset cast1`. Rule each hero Approved, Rejected or with a note.
 
 What each one fixes:
-- **Taunt + Ward tanks:** Dane keeps the duel. Gilthrax loses the Taunt. Maim trades Taunt and Ward for a self-healing spin.
+- **Taunt + Ward tanks:** Dane keeps the duel. Gilthrax loses the Taunt and turns broken Wards into fire. Maim trades Taunt and Ward for a self-healing spin.
 - **Hex blasters:** Nettle's Hex becomes a fuse and Leagues' Hex becomes a tentacle zone.
 - **Dodge duelists:** Rico drops Evasion and picks the fight instead.
 - **Backline divers:** Falcorn chains kills and Kaska lands and endures.
@@ -17,12 +17,19 @@ What each one fixes:
 - Paths unchanged (Duelist: dueled kills add Smite dice all run; Retribution).
 - **Levers:** CHA (Ward), on-hit dice (every dueling swing carries them), HP/armour. Attack speed only delivers the fixed Smites sooner.
 
-## Gilthrax: the hoard (Bulwark · Martial)
-**Loop:** Ward up with treasure, get hit, and the broken Ward pays back one attack per item.
-- **Action Surge:** When his Ward breaks, Gilthrax takes 1 extra weapon attack per item held (max 3).
-- **Gilded Bulwark (100):** Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare or better). **No Taunt** (was: Taunt adjacent foes).
-- Paths unchanged (Dragon's Retort, Gilded Scales).
-- **Levers:** items held (any item), CON.
+## Gilthrax: the dragon's hoard (Bulwark · Martial) — Luke's design, 30 Nov
+**Loop:** Ward up with treasure. Every Ward on him that breaks comes back out as fire, and the hoard either stays on him (Scales) or goes into him (Hoard). With enough investment he's a raid boss.
+- **Dragon Breath (class feature, replaces Action Surge):** whenever **any** Ward on Gilthrax breaks, his own or an ally's, he breathes fire in a 2-square cone at his nearest foe for **half that Ward's size** as magic damage. Tying it to Ward size stops tiny Wards from spamming full breaths and makes him the payoff for Ward supports.
+- **Gilded Bulwark (100):** a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare or better). No Taunt.
+- **Delicious Hoard (path A, replaces Dragon's Retort):** in the shop, Gilthrax can eat an item he holds. It's destroyed; he keeps its ability scores for the run and gains max HP (Uncommon +6, Rare +12, Epic +18), and you get 25% of its price back. The card shows a running "Hoard: ..." line. Eating shrinks his Bulwark, so every item is a choice.
+- **Gilded Scales (path B):** unchanged, +2 AC and +1 SR per item held.
+- **Levers:** CON (Ward, so breath, plus HP), items held, Ward supports, and on Hoard, every meal.
+- **Board:** gold fire cone with a "Dragon Breath" callout; an Eat button on his item slots in the shop.
+- **Tests:**
+  - Bare: tier 1 win 27 → 32%, damage 2.3 → 4.8/s (above the frontline 2–3 target; his damage comes off his Wards). No-items fights: 54%, level with Bram (54) and Dane (50).
+  - Investment (`node bench.js hoard --preset cast1`: real fights from fight 3 on, the frontliner swapped for Gilthrax): bosses, Hoard with 3 CON-stone meals at tier 2 cuts his deaths 38 → 7% and wins 86 → 95%; tier 3 with 6 meals he never dies and party HP lost halves (51 → 27%); 9 meals, 23%.
+  - Feeding choices (whole runs starting Gilthrax on Hoard, `--starter gilthrax --t2 '{"gilthrax":0}' --feed none|stones|all`; sensible / engine): never eat 75 / 92%, eat stones 79 / 91%, eat everything 70 / 88%. Eating good items costs you. Bots eat about 1 item per Act 1 run: the raid boss arrives in Acts 2–3.
+  - Ability off: drop 27.
 
 ## Lady Maim (formerly Sister Victory): the conqueror's spin (Heavy · Martial/Faith) — Luke's design, 30 Nov
 **Loop:** spin into the crowd, Smite everything the flail touches, heal off the damage, and grow from every kill in her aura.
@@ -78,7 +85,7 @@ What each one fixes:
 | Hero | Win | Dies | Ally dies | Fight EHP | Damage/s | Casts / 30s | Value / cast |
 |---|---|---|---|---|---|---|---|
 | Sir Dane | 37 → 36% | 93 → 92% | 68 → 68% | 328 → 335 | 3.4 → 3.3 | 4.6 → 4.9 | 20 → 20 |
-| Gilthrax | 27 → 26% | 97 → 97% | 78 → 79% | 283 → 283 | 2.3 → 2.3 | 3.5 → 3.5 | 13 → 13 |
+| Gilthrax (breath) | 27 → 32% | 97 → 95% | 78 → 79% | 283 → 282 | 2.3 → 4.8 | 3.5 → 3.4 | 13 → 13 |
 | Lady Maim (spin) | 35 → **42%** | 93 → **89%** | 70 → 67% | 297 → 278 | 3.8 → 6.2 | 4.4 → 3.7 | (spin hits count as attacks in the bench) |
 | Leagues (tentacles) | 37 → 40% | 75 → 72% | 80 → 78% | 166 → 166 | 5.1 → 5.6 (tier 3: 10.2 → 8.1) | 2.3 → 2.2 | (slams count as attacks in the bench) |
 | Nettle | 34 → 32% | 77 → 81% | 82 → 82% | 189 → 172 | 5.2 → 5.5 | 2.2 → 2.1 | 10 → 11 |
@@ -96,14 +103,14 @@ Win changes under about 3 points are noise. Every hero stays inside their job's 
 | Lady Maim (spin) | +3 → **+10** | +3 → **+10** | +3 → +5 | CON is her stat (Smite, so healing, and HP) |
 | Kaska | −2 → +5 | +0 → **+16** | +0 → **+21** | form HP and heal-on-hit: clear levers |
 | Falcorn | +2 → +5 | +4 → +4 | +12 → +13 | (charge rate isn't in this test; kills now refund charge) |
-| Gilthrax | +11 → +8 | +11 → +8 | +2 → +5 | unchanged: item count and CON |
+| Gilthrax | +11 → +11 | +11 → +11 | +2 → +5 | CON feeds Ward, breath and HP |
 | Leagues (tentacles) | +11 → +7 | — | +11 → +13 | CHA and attack speed now pull level |
 | Nettle | +9 → +7 | +0 → +0 | +5 → +3 | |
 | Rico | +0 → +2 | +7 → +2 | +6 → +4 | |
 
 Per-cell noise is about ±3 points.
 
-**Ability-off test** (win points lost with the hero's ability off, old → proposal): Dane 36 → 32, Gilthrax 29 → 25, Maim 19 → 17, Leagues 18 → 23 (the tentacles carry the kit), Nettle 14 → 16, Falcorn 19 → 16, **Kaska 3 → 11** (her cast now carries the kit), Rico 11 → 7 (his cast sets up the duel; Sneak Attack does the work).
+**Ability-off test** (win points lost with the hero's ability off, old → proposal): Dane 36 → 32, Gilthrax 29 → 27, Maim 19 → 17, Leagues 18 → 23 (the tentacles carry the kit), Nettle 14 → 16, Falcorn 19 → 16, **Kaska 3 → 11** (her cast now carries the kit), Rico 11 → 7 (his cast sets up the duel; Sneak Attack does the work).
 
 **Whole runs** (300 per bot, seed 20000): never buys / sensible / engine **0 / 66 / 66% → 0 / 66 / 68%.**
 
@@ -112,6 +119,7 @@ Per-cell noise is about ±3 points.
 ## Open points for Luke
 - **Leagues and Nettle** lean on charge rate, which no item gives yet (the lever menu allows it). The item pass needs a charge-rate item at every rarity.
 - **Rico** still casts rarely (1.4 per 30s). He's an attack-charged brawler with a 100-charge ability, and the cast is now his setup. A smaller ability (60 charge) would make the duel more frequent; it's a one-number change if you want it.
+- **Gilthrax's damage** is 4.8/s, also above the frontline target, because broken Wards become breath. Same call as Maim.
 - **Lady Maim's damage** is now 6.2/s, above the frontline target of 2–3 (she was already above it at 3.8). That's built in: her healing comes from her damage. Retarget her job to brawler-level damage, or accept it as a drain tank.
 
 ## Reproduce
@@ -122,5 +130,6 @@ node bench.js buffs dane gilthrax lady_malice leagues nettle rico falcorn kaska 
 node bench.js castoff --n 100 [--preset cast1]
 node bench.js bots bare sensible engine --n 300 --seed 20000 [--preset cast1]
 node bench.js bosscheck --n 150 [--seed 30000] [--preset cast1]
+node bench.js hoard --n 40 --reps 2 --preset cast1
 ```
 Try a hero in the game: open `v025.html#offer=leagues,bram,dane` to get those three in the opening pick.

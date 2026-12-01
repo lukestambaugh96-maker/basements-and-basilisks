@@ -78,6 +78,7 @@ function makeHeroUnit(rec) {
     if (it.rangedAs && def.range >= 2) u.as += it.rangedAs;
     if (it.meleeFlat && def.range <= 1) u.flat += it.meleeFlat;
   }
+  if (rec.hoard) { for (const k in (rec.hoard.stats || {})) u.stats[k] += rec.hoard.stats[k]; u.hpB += rec.hoard.hp || 0; } // Delicious Hoard (Gilthrax): devoured items, kept for the run
   if (rec.mc) u.gk.add(rec.mc);
   if (rec.mcMeta) u.meta = rec.mcMeta;
   u.itemCount = (rec.items || []).length; u.rareCount = rareCount;

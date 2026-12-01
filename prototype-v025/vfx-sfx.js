@@ -831,6 +831,16 @@
       SFX.play('flailWhip', { gainScale: 0.5 });
     }
 
+    // Gilthrax's Dragon Breath (cast pass 1): a Ward on him breaks and he breathes a gold-fire cone 2 squares ahead.
+    spawnDragonBreath(src, to) {
+      if (!src || !to) return;
+      const tx = to.x, ty = to.y;
+      this.fx.push({ layer: 'air', shape: 'fireCone', sx: src.x, sy: src.y, tx, ty, col: '#ff8a1c', col2: '#ffd75e', t: 0, dur: 0.6, seed: Math.random() * 10 });
+      this.burstParticles((src.x + tx) / 2, (src.y + ty) / 2, '#ffb030', '#fff0a0', 12, 2.0, 0.5, 'tri');
+      this.addShake(3);
+      SFX.play('fireBlast', { ability: true, gainScale: 0.7 });
+    }
+
     spawnSteal(src, tgt, ally) {
       if (!tgt) return;
       this.fx.push({ layer: 'air', shape: 'mageHandSteal', sx: tgt.x, sy: tgt.y, tx: ally ? ally.x : (src ? src.x : tgt.x), ty: ally ? ally.y : (src ? src.y : tgt.y), col: '#42ecff', col2: '#ffffff', t: 0, dur: 0.48, seed: Math.random() * 10 });

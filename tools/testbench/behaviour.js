@@ -372,6 +372,15 @@ const KITS2 = {
     onStart(F, u) { const GS = u.t2 === 1 && K.t2.gildedScales; if (GS) { u.ac += GS.acPerItem * itemsHeld(u); u.sr += GS.srPerItem * itemsHeld(u); } },
     // Dragon's Hoard (passive): when his Ward breaks, he triggers Action Surge once for each item he holds.
     onWardBreak(F, u) {
+      const BR = c.cast1 && c.cast1.breath;
+      if (BR) { // cast pass 1: Action Surge is Dragon Breath. Any Ward on him breaking breathes fire for half that Ward's size.
+        const amt = Math.floor(u.wardAbs * BR.share); u.wardAbs = 0; if (amt <= 0) return;
+        const n = nearest(foesOf(F, u).filter(o => o.alive), u); if (!n) return; // the cone faces his nearest foe
+        const ddx = n.x - u.x, ddy = n.y - u.y; const dir = Math.abs(ddx) >= Math.abs(ddy) ? { x: Math.sign(ddx), y: 0 } : { x: 0, y: Math.sign(ddy) };
+        ev(F, { k: 'dragonBreath', s: u, v: amt, to: { x: u.x + dir.x * BR.length, y: u.y + dir.y * BR.length } });
+        for (const o of foesOf(F, u)) { const along = (o.x - u.x) * dir.x + (o.y - u.y) * dir.y, side = Math.abs((o.x - u.x) * dir.y - (o.y - u.y) * dir.x); if (along >= 1 && along <= BR.length && side <= along) dealDamage(F, u, o, amt, 'magic', { area: true }); }
+        return;
+      }
       for (let i = 0; i < Math.min(K.maxSurgesPerBreak, itemsHeld(u) + (K.surgesBare || 0)); i++) actionSurge(F, u);
       const DR = u.t2 === 0 && K.t2.dragonsRetort; if (!DR) { u.wardAbs = 0; return; }
       const amt = Math.floor(u.wardAbs * (DR.shareOfAbsorbed + DR.sharePerItem * itemsHeld(u))); u.wardAbs = 0; if (amt <= 0) return;
