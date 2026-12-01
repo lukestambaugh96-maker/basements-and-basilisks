@@ -410,7 +410,9 @@ const KITS2 = {
     },
     onStart(F, u) { const B = u.t2 === 1 && K.t2.bruiser; if (B) u.as += B.attackSpeed; },
   }; },
-  pillar: c => { const K = c.kit2; return { dmgAb: true,
+  pillar: c => { const K = c.kit2; const R2 = c.cast2 && c.cast2.rage; return { dmgAb: true,
+    onLethal: R2 ? (F, u) => { u.counters.pRage = 1; addWard(F, u, u, Math.round(u.maxHp * R2.wardShare), false); u.st.haste = Math.max(u.st.haste || 0, R2.attackSpeed); u.st.hasteT = 99; ev(F, { k: 'rage', t: u }); fx(F, u, 'Rage', '#ff5a3c'); } : undefined,
+    perSecond(F, u) { if (!R2 || !u.counters.pRage) return; if (u.ward > 0) { u.ward = Math.max(0, u.ward - Math.round(u.maxHp * R2.wardShare * R2.drainPerSecond)); } if (!(u.ward > 0)) { u.counters.pRage = 0; u.st.hasteT = 0; } },
     onStart(F, u) { const UB = u.t2 === 0 && K.t2.unbreakable; if (UB && UB.flatAc) u.ac += UB.flatAc; },
     ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= K.quake.reach + (u.t2 === 1 && K.t2.avalanche ? K.t2.avalanche.extraReach : 0)),
       cast(F, u, r) { const Q = K.quake; const AV = u.t2 === 1 && K.t2.avalanche; const reach = Q.reach + (AV ? AV.extraReach : 0); const s = spec(u, Q.damage, r); const st = byRoll(Q.stunSeconds, r); let n = 0;
@@ -428,14 +430,15 @@ const KITS2 = {
       const extra = (M.hpShare ? Math.floor(u.maxHp * M.hpShare) : 0) + (u.rage2 || 0) * (K.rage.dmgPerStack || 1);
       if (t.alive && extra > 0) dealDamage(F, u, t, extra, 'phys', {});
       if (t.alive) applyControl(F, u, t, 'slow', M.slowSeconds, M.slow);
-      for (const o of adjUnits(F, t, 'E')) {
+      const splashR = R2 && u.counters.pRage ? R2.splashRadius : 1;
+      for (const o of foesOf(F, u).filter(o => o !== t && o.alive && dist(o, t) <= splashR)) {
         let spDmg = 0;
         if (M.splashDice) { const ss = spec(u, M.splashDice); spDmg = rollDice(ss.n, ss.x, false) + ss.flat; }
         else if (M.splashShare) { const s = rollDice(u.atk.n * u.tier, u.atk.x) + u.m('STR'); spDmg = Math.floor((s + extra) * M.splashShare); }
         if (spDmg > 0) dealDamage(F, u, o, spDmg, 'phys', { area: true });
         applyControl(F, u, o, 'slow', M.slowSeconds, M.slow);
       } },
-    onHitTaken(F, u) { const before = u.rage2 || 0; const nth = K.rage.everyNthHit || 1;
+    onHitTaken(F, u) { if (R2) return; const before = u.rage2 || 0; const nth = K.rage.everyNthHit || 1;
       u.counters.rh = (u.counters.rh || 0) + 1; if (u.counters.rh % nth !== 0) return;
       u.rage2 = K.rage.maxStacks ? Math.min(K.rage.maxStacks, before + 1) : before + 1;
       const UB = u.t2 === 0 && K.t2.unbreakable; if (UB && UB.acPerStack && u.rage2 > before) {
@@ -1697,12 +1700,12 @@ Object.assign(KITS2, {
         if (!src || src === u || src.side === u.side) return;
         const IS = u.t2 === 0 && K.t2.ironhideSpikes, BC = u.t2 === 1 && K.t2.bloodiedChicken;
         const effAc = u.ac + (u.st.acModT > 0 ? u.st.acMod : 0);
-        const thorns = Math.floor(effAc / (IS ? IS.acDiv : K.thorns.acDiv));
+        const R2 = c.cast2 && c.cast2.rage; const thorns = Math.floor(effAc / (IS ? IS.acDiv : K.thorns.acDiv)) * (R2 && u.st.rageT > 0 ? R2.thornsMult : 1);
         if (thorns > 0 && dist(u, src) <= 1 && src.alive && !(u.counters.thCd > F.t)) {
           u.counters.thCd = F.t + (K.thorns.cd || 0.75);
           dealDamage(F, u, src, thorns, 'phys', {});
         }
-        if (!(u.counters.rageCd > F.t)) {
+        if (!(c.cast2 && c.cast2.rage) && !(u.counters.rageCd > F.t)) {
           u.counters.rageCd = F.t + K.rage.cd;
           u.rage = (u.rage || 0) + 1;
         }
@@ -1715,6 +1718,7 @@ Object.assign(KITS2, {
         const BC = u.t2 === 1 && K.t2.bloodiedChicken;
         if (BC) u.rage = (u.rage || 0) + BC.halfRage;
       },
+      onWardBreak(F, u) { const R2 = c.cast2 && c.cast2.rage; if (R2) { u.st.rageT = R2.seconds; ev(F, { k: 'rage', t: u }); } },
       perSecond(F, u) {
         if (!(u.rage > 0)) return;
         u._bleedTick = (u._bleedTick || 0) + 1;
@@ -1962,7 +1966,7 @@ Object.assign(KITS2, {
         const cl = freeCellNear(F2, tg.x, tg.y, 'H', 1);
         if (cl && dist(cl, tg) <= 1) moveTo(F2, u2, cl.x, cl.y);
         u2.target = tg;
-        if (!(c.cast1 && c.cast1.rage)) u2.rage = (u2.rage || 0) + 1;
+        if (!(c.cast1 && c.cast1.rage) && !(c.cast2 && c.cast2.rage)) u2.rage = (u2.rage || 0) + 1;
         const ds = spec(u2, K.dive.damage);
         const dmg = abHit(F2, u2, tg, ds.n, ds.x, ds.flat + u2.rage * K.rage.divePerStack, 'phys', r);
         if (r.band === 'High') {
@@ -1985,17 +1989,20 @@ Object.assign(KITS2, {
       dmgAb: true,
       onStart(F, u) { u.rage = 0; u._atkCnt = 0; },
       onStrike(F, u, t) {
-        if (c.cast1 && c.cast1.rage) return;
+        if ((c.cast1 && c.cast1.rage) || (c.cast2 && c.cast2.rage)) return;
         if (t && t.alive && (u.rage || 0) > 0) dealDamage(F, u, t, u.rage * K.rage.atkPerStack, 'phys', { onhit: true });
       },
       onAttack(F, u) {
-        if (c.cast1 && c.cast1.rage) return;
+        if ((c.cast1 && c.cast1.rage) || (c.cast2 && c.cast2.rage)) return;
         u._atkCnt = (u._atkCnt || 0) + 1;
         if (u._atkCnt % 2 === 0) u.rage = (u.rage || 0) + 1;
       },
       onKill(F, u) {
-        const CR = c.cast1 && c.cast1.rage; // cast pass 1: Rage comes from kills only; each kill restores charge so dives chain
-        if (CR) { u.rage = (u.rage || 0) + CR.killStacks; addCharge(u, CR.killCharge); }
+        const R2 = c.cast2 && c.cast2.rage; // cast pass 2 (Luke, 1 Dec): a kill makes him Rage: more damage and faster charge, no stacks
+        if (R2) { u.st.rageT = R2.seconds; u.st.rageDmgUp = R2.damage; u.st.rageCr = R2.chargeRate; ev(F, { k: 'rage', t: u }); }
+        const CR = !R2 && c.cast1 && c.cast1.rage; // cast pass 1: Rage comes from kills only; each kill restores charge so dives chain
+        if (R2) {}
+        else if (CR) { u.rage = (u.rage || 0) + CR.killStacks; addCharge(u, CR.killCharge); }
         else u.rage = (u.rage || 0) + K.rage.killStacks;
         const AP = u.t2 === 0 && K.t2.apexPredator;
         if (AP) {
@@ -2538,9 +2545,10 @@ function atkFromCfg(a) {
 const stagger = (F, u, t, sec) => applyControl(F, u, t, 'stagger', sec);
 const KITS3 = {
   bram: c => { const K = c.cast2; return { dmgAb: true,
+    onStart(F, u) { const SF = u.t2 === 0 && K.t2.soulOfTheForge; if (SF) u.ac += SF.ac; },
     // Forge Aura: every K.aura.every seconds, each foe next to him gains Burn.
     perSecond(F, u) { u.counters.forge = (u.counters.forge || 0) + 1; if (u.counters.forge % K.aura.every) return;
-      const R = u.t2 === 0 && K.t2.soulOfTheForge ? K.t2.soulOfTheForge.radius : K.aura.radius;
+      const R = K.aura.radius;
       for (const o of foesOf(F, u).filter(o => dist(o, u) <= R)) addBurn(F, u, o, K.aura.burn * (K.aura.perTier ? u.tier : 1)); },
     ab: { can: (F, u) => hasTarget(F, u),
       cast(F, u, r) { const t = acquire(F, u); if (!t || !canHit(F, u, t)) return; const s = spec(u, K.hammer.damage);
@@ -2548,12 +2556,14 @@ const KITS3 = {
         for (const o of hit) { abHit(F, u, o, s.n, s.x, s.flat, 'phys', r, { area: o !== t }); if (o.alive) stagger(F, u, o, byRoll(K.hammer.stagger, r)); } } },
   }; },
   juniper: c => { const K = c.cast2; return {
-    // Briar Form: every foe she Restrains gives her bonus HP. Bramble Guard: Restrained foes that hit her take thorns.
-    onHitTaken(F, u, src) { const BG = u.t2 === 0 && K.t2.brambleGuard; if (BG && src && src.alive && src.st.root > 0) { const s = spec(u, BG.thorns); dealDamage(F, u, src, rollDice(s.n, s.x) + s.flat, 'magic', {}); } },
-    ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= (u.t2 === 1 && K.t2.brambleStalker ? K.t2.brambleStalker.reach : K.entangle.reach)),
-      cast(F, u, r) { const reach = u.t2 === 1 && K.t2.brambleStalker ? K.t2.brambleStalker.reach : K.entangle.reach; let n = 0;
-        for (const o of foesOf(F, u).filter(o => dist(o, u) <= reach)) if (applyControl(F, u, o, 'root', byRoll(K.entangle.restrainSeconds, r))) n++;
-        if (n) { const s = spec(u, K.briar.perFoe); let hp = 0; for (let i = 0; i < n; i++) hp += rollDice(s.n, s.x, r.crit) + s.flat; enterWildShape(F, u, (u.formHp || 0) + hp, { kind: 'briar', acBonus: K.briar.acBonus }); } } },
+    // Goodberry: she eats a Goodberry (heal herself) and throws one to the lowest-HP ally. Wild Shape: after her 3rd berry she becomes a bear (big HP bar, harder and faster claws).
+    ab: { can: () => true,
+      cast(F, u, r) { const h = spec(u, K.berry.heal); heal(F, u, u, rollDice(h.n, h.x, r.crit) + h.flat);
+        const a = alliesOf(F, u).filter(a => a !== u && a.alive).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (a) heal(F, u, a, rollDice(h.n, h.x, r.crit) + h.flat);
+        if (u.form) return; u.counters.berries = (u.counters.berries || 0) + 1; ev(F, { k: 'berry', s: u, n: u.counters.berries });
+        const need = u.t2 === 1 && K.t2.quickHarvest ? K.t2.quickHarvest.berries : K.bear.berries;
+        if (u.counters.berries >= need) { u.counters.berries = 0; const bh = spec(u, K.bear.hp); enterWildShape(F, u, rollDice(bh.n, bh.x) + bh.flat, { kind: 'bear', atkDice: K.bear.atkDice, asBonus: K.bear.attackSpeed }); fx(F, u, 'Bear Form', '#a0703c'); } } },
+    onStrike(F, u, t) { const BB = u.t2 === 0 && K.t2.brambleBear; if (BB && u.form === 'bear' && t.alive) { u.counters.bbh = (u.counters.bbh || 0) + 1; if (u.counters.bbh % BB.everyNth === 0) applyControl(F, u, t, 'root', BB.restrainSeconds); } },
   }; },
   laurel: c => { const K = c.cast2; return { dmgAb: true,
     // Glaive Sweep: her attacks hit every foe next to her. Smite: every 3rd attack Smites and heals her for the Smite's damage.
@@ -2583,10 +2593,9 @@ const KITS3 = {
           if (got > 0) { heal(F, u, u, got); if (HM) { const a = alliesOf(F, u).filter(a => a !== u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (a) heal(F, u, a, Math.round(got * HM.allyShare)); } } return true; } }); } },
   }; },
   zark: c => { const K = c.cast2; return { dmgAb: true, lastStand: true,
-    onStrike(F, u, t, dmg, crit) { if (u.st.rageT > 0 && K.rage.attack && t.alive) { const s = spec(u, K.rage.attack); dealDamage(F, u, t, rollDice(s.n, s.x, crit) + s.flat, 'phys', { crit }); } }, // Rage: while raging his attacks add damage
     // Rage: whenever Zark casts, he Rages and takes half damage. Bear Roar: Stagger every foe next to him.
     ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= K.roar.reach),
-      cast(F, u, r) { for (const o of foesOf(F, u).filter(o => dist(o, u) <= K.roar.reach)) stagger(F, u, o, byRoll(K.roar.stagger, r));
+      cast(F, u, r) { const sw = spec(u, K.roar.swing); for (const o of foesOf(F, u).filter(o => dist(o, u) <= K.roar.reach)) { abHit(F, u, o, sw.n, sw.x, sw.flat, 'phys', r, { area: true }); if (o.alive) stagger(F, u, o, byRoll(K.roar.stagger, r)); } // one big 360 swing, then the Stagger
         const BT = u.t2 === 0 && K.t2.bearTotem; u.st.rageT = byRoll(K.rage.seconds, r) + (BT ? BT.extraSeconds : 0); u.st.rageDr = K.rage.dr; ev(F, { k: 'rage', t: u });
         const WT = u.t2 === 1 && K.t2.wolfTotem; if (WT) for (const a of alliesOf(F, u).filter(a => a !== u && dist(a, u) <= 1)) { a.st.haste = Math.max(a.st.hasteT > 0 ? a.st.haste : 0, WT.allyAttackSpeed); a.st.hasteT = Math.max(a.st.hasteT || 0, u.st.rageT); } } },
   }; },

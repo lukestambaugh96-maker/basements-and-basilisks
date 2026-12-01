@@ -254,6 +254,7 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   const ignoreRes = type === 'radiant' || type === 'true' || (src && src.side === 'H' && src.tier >= 4 && src.t4 === 'eb_irresistible');
   let amt = ignoreRes ? raw : Math.max(RULES.resistance.minimumDamage, Math.round(raw * (1 - resist(R))));
   if (o.self) amt = raw;
+  if (src && src.st && src.st.rageT > 0 && src.st.rageDmgUp && !o.self && !o.dot) amt = Math.round(amt * (1 + src.st.rageDmgUp)); // Rage damage boost (Falcorn)
   if (t.st.rageT > 0 && t.st.rageDr && !o.self && type !== 'psychic') amt = Math.max(1, Math.round(amt * (1 - t.st.rageDr))); // Rage (Zark, cast pass 2): half damage while raging
   if (t.formHp > 0) { const a = Math.min(t.formHp, amt); t.formHp -= a; amt -= a; if (t.formHp <= 0) endForm(F, t); }
   if (!o.dot) hitCharge(t);
@@ -275,7 +276,8 @@ function dealDamage(F, src, t, raw, type, o = {}) {
     else {
       t.hp -= amt;
       if (t.hp <= 0) {
-        if (t.side === 'H' && !t.summon && t.def.rageBar && t.t2 != null && !t.rageCashed) { t.hp = 0; startRageBar(F, t); }
+        if (t.side === 'H' && !t.summon && t.def.onLethal && !t.counters.lethalUsed) { t.counters.lethalUsed = 1; t.hp = 1; t.def.onLethal(F, t); } // cast pass 2: Pillar's Rage
+        else if (t.side === 'H' && !t.summon && t.def.rageBar && t.t2 != null && !t.rageCashed) { t.hp = 0; startRageBar(F, t); }
         else if (t.side === 'H' && !t.summon && !t.lastStand && t.def.lastStand) { t.lastStand = true; t.hp = 1; t.st.invuln = RULES.statuses.lastStandSeconds + (t.it.periapt ? 0.5 : 0); fx(F, t, 'Last Stand', '#ffd75e'); logF(F, `${t.name} makes a Last Stand.`); if (t.counters.halfFired === undefined) fireHalf(F, t); }
         else if (t.side === 'H' && !t.summon && t.tier >= 4 && t.t4 === 'eb_recovery' && !t.counters.ebRecUsed) { t.counters.ebRecUsed = 1; t.hp = Math.round(t.maxHp * 0.5); t.st.invuln = 0.5; addWard(F, t, t, rollDice(5, 8), false); fx(F, t, 'Revive', '#ffd75e'); }
         else { t.hp = 0; die(F, t, src, type); }
@@ -292,7 +294,7 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   if (src && src !== t && t.alive === false && src.alive) onKill(F, src, t, type);
   return amt + absorbed;
 }
-function addCharge(u, amt) { if (!u.ab || u.st.stun > 0 || u.casting) return; const m = (1 + (u.cr || 0) + (u._boonCr || 0)) * (u.encore > 0 && u.st.inspired > 0 ? 1 + u.encore : 1); u.charge = Math.min(u.maxCharge, u.charge + amt * m); }
+function addCharge(u, amt) { if (!u.ab || u.st.stun > 0 || u.casting) return; const m = (1 + (u.cr || 0) + (u._boonCr || 0) + (u.st.rageT > 0 ? u.st.rageCr || 0 : 0)) * (u.encore > 0 && u.st.inspired > 0 ? 1 + u.encore : 1); u.charge = Math.min(u.maxCharge, u.charge + amt * m); }
 function hitCharge(t) { if (t.job === 'hit') addCharge(t, t.cHit); }
 function ev(F, e) { if (!F.headless) { e.t0 = F.t; F.ev.push(e); } }
 function fireHalf(F, t) {
