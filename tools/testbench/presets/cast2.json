@@ -27,9 +27,8 @@
         },
         "temperedHammer": {}
       },
-      "forgeRegen": {
-        "every": 3,
-        "perStack": 2
+      "channelDivinity": {
+        "belowHp": 0.5
       }
     },
     "heroes.bram.abilityMods": [

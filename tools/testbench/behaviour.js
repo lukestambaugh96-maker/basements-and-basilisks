@@ -2546,10 +2546,12 @@ function atkFromCfg(a) {
 const stagger = (F, u, t, sec) => applyControl(F, u, t, 'stagger', sec);
 const KITS3 = {
   bram: c => { const K = c.cast2; return { dmgAb: true,
-    onStart(F, u) { const SF = u.t2 === 0 && K.t2.soulOfTheForge; if (SF) u.ac += SF.ac; },
+    onStart(F, u) { const SF = u.t2 === 0 && K.t2.soulOfTheForge; if (SF) u.ac += SF.ac; u.cdUsed = false; u.cdLayers = 0; },
+    // Channel Divinity (Luke, 1 Dec): when Bram drops below 50% HP, he gains permanent HP regen equal to the Burn on all enemies. A restored Channel Divinity fires again and adds another layer.
+    tick(F, u) { const CD = K.channelDivinity; if (CD && !u.cdUsed && u.hp < u.maxHp * CD.belowHp) { u.cdUsed = true; u.cdLayers = (u.cdLayers || 0) + 1; fx(F, u, 'Channel Divinity', '#ffb347'); ev(F, { k: 'cdForge', t: u }); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Channel Divinity', {}); } },
     // Forge Aura: every K.aura.every seconds, each foe next to him gains Burn.
     perSecond(F, u) { u.counters.forge = (u.counters.forge || 0) + 1;
-      const FR = K.forgeRegen; if (FR && u.counters.forge % FR.every === 0) { let stacks = 0; for (const o of foesOf(F, u).filter(o => dist(o, u) <= 1)) stacks += (o.st.burns || []).reduce((a, b) => a + b.v, 0); if (stacks > 0) heal(F, u, u, stacks * FR.perStack); } // Luke, 1 Dec: Burn on foes next to him heals him
+      if (u.cdLayers > 0) { let burn = 0; for (const o of foesOf(F, u)) burn += o.st.burnT > 0 ? o.st.burn || 0 : 0; if (burn > 0) heal(F, u, u, burn * u.cdLayers); } // regen = the Burn on all enemies
       if (u.counters.forge % K.aura.every) return;
       const R = K.aura.radius;
       for (const o of foesOf(F, u).filter(o => dist(o, u) <= R)) addBurn(F, u, o, K.aura.burn * (K.aura.perTier ? u.tier : 1)); },

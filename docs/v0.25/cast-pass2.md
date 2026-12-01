@@ -99,14 +99,14 @@ Bram, Juniper, Mother Laurel, Vela, Zark and Arthur from Luke's ideas of 1 Dec, 
 Pillar's and Durn's paths still mention the old Rage stacks and need rewriting.
 
 ## Hooks (1 Dec evening, after the hook check)
-- **Bram, Burn payoff too:** every 3s he heals 2 for each Burn stack on foes next to him. Toughness 256 → 282 (inside the tank band), win 35 → 40%. 1 HP per stack gave 268 / 38%.
+- **Bram, Burn payoff too (Luke's design):** Forge Aura stays a plain passive. **Channel Divinity:** when Bram drops below 50% HP, he regenerates HP each second equal to the Burn on all enemies, for the rest of the fight. A restored Channel Divinity (Divine Intervention) fires again and adds a second layer; Miracle Hour triggers on it. Toughness 256 → 284 (inside the tank band), win 35 → 41%. (An earlier version, 2 HP per Burn stack on adjacent foes every 3s, gave 282 / 40%.)
 - **Arthur, control payoff:** Action Surge's burst also fires when he hits a Staggered or Stunned foe. It fires only 13 times in 200 bench fights today, because few heroes in today's parties Stagger or Stun; it needs the control family (Zark, Bram, Pillar) beside him.
 - **Falcorn, clean-up:** Falcon Dive goes for the lowest-HP foe in the back half instead of the farthest. Damage 5.1 → 5.3.
 - **Pillar, healer payoff:** while he rages, healing he receives refills his Ward. Rarely matters in solo tests (needs a healer in the window).
-- **Class keywords restored:** Gilthrax's feature is Action Surge (Dragon Breath) again, as Luke specified; Arthur's Alert is written as his Action Surge. Bram's Channel Divinity is an open question.
+- **Class keywords restored:** Gilthrax's feature is Action Surge (Dragon Breath) again, as Luke specified; Arthur's Alert is written as his Action Surge. Bram keeps Channel Divinity (above).
 
 ## Open points for Luke
-- **Bram:** with the Burn regen his toughness is 282 (inside the band); his damage is still above it (6.5 vs 3–5). His Channel Divinity needs a ruling.
+- **Bram:** with Channel Divinity his toughness is 284 (inside the band); his damage is still above it (6.5 vs 3–5). His Channel Divinity is now his Burn payoff.
 - **Zark (50%) and Juniper (43%)** now top the frontline. Fine while enemy damage is due to rise; trim if they stay on top after the encounter pass.
 - **Paths:** most are flat or small. A rewrite pass is next.
 
