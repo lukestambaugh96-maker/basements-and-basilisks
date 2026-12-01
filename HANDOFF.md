@@ -71,6 +71,7 @@ node bench.js castoff | itemoff | placement | luck | buffs   # other replay test
   - **Ability-size multiplier:** an ability adds its modifier ×1/×2/×3/×4 by size (Small/Medium/Big/Nuke), only for the modifiers its card prints (`abilityMods` per hero); cards say `+ 2×WIS`. Attacks, passives and the d20 roll add it once.
   - **Frontline and support attack dice one size down** (d10→d8, d8→d6, d6→d4; d4 stays; Vela exempt).
   - **Item lever menu** (`rules.itemLevers`, `node bench.js levers`): on-hit dice, flat damage, key score, starting charge, charge rate, attack speed, HP, armour/resistance, regeneration; evasion rare (2 items max). No weapon-dice, cast-dice or pierce items.
+- **Smite (Luke, 30 Nov):** bonus Radiant damage added to a hit (ignores AC and SR), never an extra attack. Each hero's Smite feature sets the amount; whatever calls for a Smite adds it to that hit ("next attack Smites" = the next swing).
 - **Order of work (Luke, 30 Nov):** step 0 rules → cast rework → item rework → encounters.
 - **Evasion** (26 Nov): a chance an *attack* misses (never abilities). **Hard cap 50%** (`rules.evasion.cap`). Pierce lowers it. Dodge = guaranteed miss for a window. AC does **not** cause misses.
 - All Wards add up. Root is **Restrained** (can't move, attacks 50% slower, casts with Disadvantage).

@@ -26,11 +26,11 @@ What each one fixes:
 
 ## Sister Victory: the conqueror's spin (Heavy · Martial/Faith) — Luke's design, 30 Nov
 **Loop:** spin into the crowd, Smite everything the flail touches, heal off the damage, and grow from every kill in her aura.
-- **Smite (class feature):** When anything triggers Smite, Sister Victory makes a weapon attack that adds **1d4/tier + CON Radiant** (+1 per 15 harvested HP). Smite never rides her normal swings.
+- **Smite (class feature):** Her Smite adds **1d4/tier + CON Radiant** (+1 per 15 harvested HP) to a hit. Conquering Presence's hits Smite; anything that says "your next attack Smites" adds it to her next swing. Her normal swings don't Smite.
 - **Conquest Aura:** unchanged (2 squares; +6 max HP per kill inside it, all run).
-- **Conquering Presence (100):** Spin your flail for **1 / 1.5 / 2s**. Every foe within 2 squares (the aura's reach) is hit once per spin, including foes who walk in; **each hit triggers Smite and heals her half the damage dealt.** She doesn't attack, move or cast during the spin. Replaces Taunt, pulse and Ward.
+- **Conquering Presence (100):** Spin your flail for **1 / 1.5 / 2s**. Every foe within 2 squares (the aura's reach) is hit once per spin, including foes who walk in; **each hit deals her weapon damage + Smite and heals her half the damage dealt.** She doesn't attack, move or cast during the spin. Replaces Taunt, pulse and Ward.
 - Paths unchanged. Aura of Dominion (constant Slow/Weaken) becomes her control option.
-- **Levers:** CON (Smite damage, so healing, plus HP), harvested HP, on-hit dice and flat damage (every Smite is a weapon attack).
+- **Levers:** CON (Smite damage, so healing, plus HP), harvested HP, on-hit dice and flat damage (every spin hit is a weapon hit).
 - **Tested variants:** 2/3/4s spin with 1d6 Smite: win 28%, deaths 97% (locked in too long). 1/1.5/2s with 1d6: 34%, but CON only bought HP (+4 at +3). 1/1.5/2s with 1d6 + CON: 47%, too strong. **Chosen: 1/1.5/2s with 1d4 + CON.**
 - Overlap to watch: Mother Laurel also heals off her damage (half, to herself and adjacent allies). Victory heals only herself and needs a crowd; Laurel heals the formation from a single strike.
 
@@ -68,6 +68,8 @@ What each one fixes:
 - **Moon Pounce (180):** On Mid/High, leap to the farthest foe, strike for 5d8/tier + 3×STR, and enter Moon Beast form with **4d10/tier + 3×CON bonus HP** (was: also heal an ally and Restrain).
 - Panther / Dire Bear: unchanged, except heal-on-hit heals Kaska. Role becomes Damage (no longer Support).
 - **Levers:** CON and HP (form HP), attack speed (heal on hit), STR.
+
+**Smite rule (Luke, 30 Nov):** Smite is bonus Radiant damage added to a hit, never an attack of its own. Each hero's Smite feature sets the amount; whatever calls for a Smite (Dane's dueling swings, Victory's spin hits, "your next attack Smites") adds it to that hit.
 
 ## Test results (tier 1, `jobs`, 200 fights per hero; old → proposal)
 
