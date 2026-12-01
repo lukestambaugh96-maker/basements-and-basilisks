@@ -1857,7 +1857,8 @@ Object.assign(KITS2, {
         const cur = u.conquestHp || 0;
         const gain = Math.min(K.aura.hpPerKill, Math.max(0, cap - cur));
         if (gain > 0) { u.conquestHp = cur + gain; u.maxHp += gain; u.hp += gain; }
-        if (BT) {
+        if (BT && BT.spinAgain) { if (u.channelT > 0 && u.spinHit && (u.spunAgain || 0) < (BT.maxAgain || 1)) { u.spunAgain = (u.spunAgain || 0) + 1; u.channelT += BT.spinAgain; u.spinHit = new Set(); } } // Blood Tithe (Luke, 1 Dec): the first kill during a spin makes her spin once more
+        else if (BT) {
           heal(F, u, u, Math.round(u.maxHp * BT.healPct));
           addCharge(u, BT.charge);
         }
@@ -1874,7 +1875,7 @@ Object.assign(KITS2, {
       ab: {
         can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= K.aura.radius),
         cast(F, u, r) {
-          if (SP) { u.channelT = byRoll(SP.seconds, r); u.spinHit = new Set(); return; } // cast pass 1b: Conquering Presence is a spin
+          if (SP) { u.channelT = byRoll(SP.seconds, r); u.spinHit = new Set(); u.spunAgain = 0; return; } // cast pass 1b: Conquering Presence is a spin
           const t = acquire(F, u);
           if (t && canHit(F, u, t)) {
             const sm = spec(u, K.smite.damage);

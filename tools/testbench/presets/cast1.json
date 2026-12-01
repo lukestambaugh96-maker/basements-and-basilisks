@@ -1,17 +1,6 @@
 {
   "_about": "Cast rework pass 1 (30 Nov proposal, not in the config): Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska. See docs/v0.25/cast-pass1.md. Run with --preset cast1.",
   "edits": {
-    "heroes.lady_malice.cast1": {
-      "spin": {
-        "seconds": {
-          "low": 1,
-          "mid": 1.5,
-          "high": 2
-        },
-        "radius": 2,
-        "healShare": 0.5
-      }
-    },
     "heroes.nettle.cast1": {
       "fuse": {
         "explosion": {
@@ -64,12 +53,6 @@
       "CON"
     ],
     "heroes.falcorn.kit2.dive.damage.dice": "4d10",
-    "heroes.lady_malice.abilityMods": [],
-    "heroes.lady_malice.kit2.smite.damage": {
-      "dice": "1d4",
-      "perTier": true,
-      "bonus": "CON"
-    },
     "heroes.leagues.cast1": {
       "tentacles": {
         "summon": {

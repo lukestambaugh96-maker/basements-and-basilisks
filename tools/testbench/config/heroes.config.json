@@ -1227,10 +1227,11 @@
     },
     "lady_malice": {
       "name": "Lady Maim",
+      "cast1": { "spin": { "seconds": { "low": 1, "mid": 1.5, "high": 2 }, "radius": 2, "healShare": 0.5 }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Tiefling",
       "kit2": {
         "aura": { "radius": 2, "hpPerKill": 6, "capPerTier": 60 },
-        "smite": { "damage": { "dice": "1d6", "perTier": true }, "hpDiv": 15 },
+        "smite": { "damage": { "dice": "1d4", "perTier": true, "bonus": "CON" }, "hpDiv": 15 },
         "presence": { "tauntSeconds": { "low": 1.5, "mid": 2, "high": 3 }, "pulse": { "dice": "1d4", "perTier": true }, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" } },
         "t2": {
           "auraOfDominion": { "slow": 0.25, "weaken": 0.15, "cap": 120 },
@@ -1245,7 +1246,7 @@
       "pronouns": "she/her",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CON"],
+      "abilityMods": [],
       "stats": { "STR": 14, "DEX": 10, "CON": 16, "INT": 10, "WIS": 10, "CHA": 14 },
       "key": "CON",
       "ac": 17,

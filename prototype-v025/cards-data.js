@@ -328,14 +328,15 @@ const HERO_CARDS = {
     ],
   },
   lady_malice: {
-    feature: 'Smite: Conquest Aura (2 squares) permanently grants +6 max HP per kill inside it (cap 60/tier). Smite deals 1d6/tier + bonus Radiant scaling with harvested HP.',
+    feature: 'Smite: Her Smite adds 1d4/tier + CON Radiant (+1 per 15 harvested HP) to a hit. Conquest Aura (2 squares): each kill inside it grants +6 max HP for the run (cap 60/tier).',
     abilityName: 'Conquering Presence',
-    ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + 2×CON Ward.',
+    ability: 'Spin your flail for 1 / 1.5 / 2s. Every foe within 2 squares is hit once with your weapon + Smite, and you heal half the damage dealt.',
     paths: [
       { name: 'Aura of Dominion', text: 'Aura Slows foes by 25%, Weakens them by 15%, and doubles max harvested HP cap to 120.' },
       { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Lady Maim for 15% max HP and restore +25 charge.' },
     ],
   },
+
   malthrax: {
     feature: 'Pact: Basic attacks against Hexed foes trigger a blood slash (2s cd) dealing +1d6/tier magic damage and healing Malthrax for 35% of the damage.',
     abilityName: "Hexblade's Curse",
