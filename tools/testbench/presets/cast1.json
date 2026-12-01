@@ -22,26 +22,6 @@
         "healShare": 0.5
       }
     },
-    "heroes.leagues.cast1": {
-      "leash": {
-        "damage": {
-          "dice": "2d6",
-          "perTier": true,
-          "bonus": "CHA"
-        },
-        "pull": {
-          "low": 1,
-          "mid": 2,
-          "high": 3
-        },
-        "restrainSeconds": {
-          "low": 1,
-          "mid": 1.5,
-          "high": 2
-        },
-        "undertow": 1
-      }
-    },
     "heroes.nettle.cast1": {
       "fuse": {
         "explosion": {
@@ -99,6 +79,23 @@
       "dice": "1d4",
       "perTier": true,
       "bonus": "CON"
-    }
+    },
+    "heroes.leagues.cast1": {
+      "tentacles": {
+        "summon": {
+          "low": 1,
+          "mid": 2,
+          "high": 3
+        },
+        "max": 4,
+        "slam": {
+          "dice": "1d4",
+          "perTier": true,
+          "bonus": "CHA",
+          "bonusMult": 2
+        }
+      }
+    },
+    "heroes.leagues.abilityMods": []
   }
 }

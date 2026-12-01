@@ -10,7 +10,7 @@ function spec(u, sp, r) {
   const ov = r ? (r.band === 'Low' ? sp.low : r.band === 'High' ? sp.high : null) : null;
   if (ov != null) { if (/^[+-]\d+$/.test(String(ov))) n += +ov; else { const o = parseDice(ov); n = o.n * (sp.perTier ? u.tier : 1); x = o.x; flat = o.flat; } }
   n = Math.max(1, n);
-  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus) * abilityModMult(u, sp.bonus);
+  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus) * (sp.bonusMult || 1) * abilityModMult(u, sp.bonus); // bonusMult: a kit's printed multiple ("+ 2×CHA") outside the ability-size rule
   return { n, x, flat };
 }
 // Ability-size multiplier (Luke, 30 Nov): an ability adds its modifier x1 / x2 / x3 / x4 by size (Small / Medium / Big / Nuke), written "+ 2xWIS" on the card.
@@ -1425,10 +1425,36 @@ Object.assign(KITS2, {
     };
   },
 
-  leagues: c => { const K = c.kit2;
+  leagues: c => { const K = c.kit2; const TN = c.cast1 && c.cast1.tentacles;
+    // cast pass 1b (Luke, 30 Nov): spectral tentacles. They sit in squares next to his Hexed target (fixed, untargetable,
+    // blocking), last until he dies, cap TN.max (oldest moves). His attacks on a Hexed foe make every adjacent tentacle
+    // slam a 2-square line through it.
+    const tents = (F, u) => (F.tentacles || []).filter(t => t.owner === u);
+    const syncTents = F => { F.tentSet = new Set((F.tentacles || []).map(t => t.x + ',' + t.y)); };
+    const summonTents = (F, u, tg, n) => {
+      if (!F.tentacles) F.tentacles = [];
+      for (let i = 0; i < n; i++) {
+        const cells = [];
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue; const x = tg.x + dx, y = tg.y + dy;
+          if (!free(F, x, y)) continue;
+          const bx = tg.x - dx, by = tg.y - dy, beyond = unitAt(F, bx, by); // the slam runs from the tentacle through the target into this square
+          cells.push({ x, y, score: (beyond && beyond.side === 'E' ? 2 : 0) + Math.random() });
+        }
+        if (!cells.length) break;
+        cells.sort((a, b) => b.score - a.score);
+        const mine = tents(F, u);
+        if (mine.length >= TN.max) { const old = mine[0]; F.tentacles.splice(F.tentacles.indexOf(old), 1); }
+        const t = { x: cells[0].x, y: cells[0].y, owner: u, born: F.t, id: Math.random() };
+        F.tentacles.push(t); syncTents(F);
+        ev(F, { k: 'tentSummon', s: u, t: { x: t.x, y: t.y } });
+      }
+    };
     return {
       kwHex: true, dmgAb: true,
+      onDeath(F, u) { if (TN && F.tentacles) { F.tentacles = F.tentacles.filter(t => t.owner !== u); syncTents(F); } },
       onStart(F, u) {
+        if (TN) u.preferHexed = true;
         const GT = u.t2 === 1 && K.t2.graspingTentacles;
         if (GT && GT.startHex) {
           const tg = nearest(tfoes(F, u), u);
@@ -1436,6 +1462,19 @@ Object.assign(KITS2, {
         }
       },
       onStrike(F, u, t) {
+        if (TN) {
+          if (!t || !t.st.hexed) return;
+          const sl = spec(u, TN.slam);
+          for (const tn of tents(F, u).filter(tn => Math.max(Math.abs(tn.x - t.x), Math.abs(tn.y - t.y)) === 1)) {
+            const dx = t.x - tn.x, dy = t.y - tn.y; const cells = [{ x: t.x, y: t.y }, { x: t.x + dx, y: t.y + dy }];
+            ev(F, { k: 'tentSlam', s: u, from: { x: tn.x, y: tn.y }, cells });
+            const hit = new Set();
+            for (const cl of cells) for (const o of foesOf(F, u)) if (o.alive && !hit.has(o) && (o === t ? cl === cells[0] : (o.x === cl.x && o.y === cl.y))) {
+              hit.add(o); dealDamage(F, u, o, rollDice(sl.n, sl.x) + sl.flat, 'magic', { area: o !== t, onhit: true });
+            }
+          }
+          return;
+        }
         const RT = u.t2 === 0 && K.t2.riptideTorrent;
         if (!RT || !t || (c.cast1 && c.cast1.leash)) return;
         const ps = spec(u, RT.pierceDamage);
@@ -1445,7 +1484,13 @@ Object.assign(KITS2, {
         }
         if (t.alive && t.st.hexed && RT.pushHexed) pushUnit(F, u, t, RT.pushHexed);
       },
+      onHexedDeath(F, u, dead) { // the Hex hands off to the foe nearest the most tentacles
+        if (!TN) return; const pool = tfoes(F, u).filter(o => o.alive && o !== dead); if (!pool.length) return;
+        const my = tents(F, u); const near = o => my.filter(tn => Math.max(Math.abs(tn.x - o.x), Math.abs(tn.y - o.y)) <= 1).length;
+        pool.sort((a, b) => near(b) - near(a) || dist(a, dead) - dist(b, dead)); applyHex(F, u, pool[0]);
+      },
       onHexedAttack(F, u, attacker) {
+        if (TN) return;
         const P = K.pact, GT = u.t2 === 1 && K.t2.graspingTentacles;
         const cd = GT ? GT.cooldown : P.cooldown;
         if (u.counters.pactCd > F.t) return;
@@ -1466,6 +1511,12 @@ Object.assign(KITS2, {
           const list = tfoes(F, u).filter(o => canHit(F, u, o));
           const pool = list.length ? list : tfoes(F, u);
           const unhexed = pool.filter(o => !o.st.hexed);
+          if (TN) { // Hex the target (keep the current Hexed foe if it's in reach) and raise tentacles around it
+            const hexed = pool.filter(o => o.st.hexed); const my = tents(F, u);
+            const near = o => my.filter(tn => Math.max(Math.abs(tn.x - o.x), Math.abs(tn.y - o.y)) <= 1).length;
+            const tg = hexed.length ? hexed.sort((a, b) => near(b) - near(a))[0] : deadliest(pool);
+            if (!tg) return; applyHex(F, u, tg); summonTents(F, u, tg, byRoll(TN.summon, r)); return;
+          }
           const L = c.cast1 && c.cast1.leash;
           const tg = L ? (unhexed.length ? unhexed : pool).slice().sort((a, b) => dist(b, u) - dist(a, u))[0] : deadliest(unhexed.length ? unhexed : pool);
           if (!tg) return;

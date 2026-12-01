@@ -814,6 +814,23 @@
       SFX.play('summonPop', { ability: true });
     }
 
+    // Leagues' spectral tentacles (cast pass 1b): rise when summoned, whip a 2-square line when they slam.
+    spawnTentacleRise(src, at) {
+      if (!at) return;
+      this.fx.push({ layer: 'ground', shape: 'summonRing', sx: at.x, sy: at.y, tx: at.x, ty: at.y, col: '#4cd0d8', col2: '#b8fff6', t: 0, dur: 0.5, seed: Math.random() * 10 });
+      this.burstParticles(at.x, at.y, '#4cd0d8', '#24488c', 9, 1.6, 0.45, 'diamond');
+      SFX.play('waterSurge', { ability: true, gainScale: 0.45 });
+    }
+
+    spawnTentacleSlam(from, cells) {
+      if (!from || !cells || !cells.length) return;
+      const end = cells[cells.length - 1];
+      this.fx.push({ layer: 'air', shape: 'tentacleSlam', sx: from.x, sy: from.y, tx: end.x, ty: end.y, mx: cells[0].x, my: cells[0].y, col: '#4cd0d8', col2: '#24488c', t: 0, dur: 0.42, seed: Math.random() * 10 });
+      for (const c of cells) this.burstParticles(c.x, c.y, '#5ce4ec', '#1a3870', 5, 1.4, 0.35, 'diamond');
+      this.addShake(1.6);
+      SFX.play('flailWhip', { gainScale: 0.5 });
+    }
+
     spawnSteal(src, tgt, ally) {
       if (!tgt) return;
       this.fx.push({ layer: 'air', shape: 'mageHandSteal', sx: tgt.x, sy: tgt.y, tx: ally ? ally.x : (src ? src.x : tgt.x), ty: ally ? ally.y : (src ? src.y : tgt.y), col: '#42ecff', col2: '#ffffff', t: 0, dur: 0.48, seed: Math.random() * 10 });
@@ -1790,6 +1807,34 @@
         poly(ctx, ngon(a.cx, a.cy, r * 0.65, 6, -p * 3), 'rgba(255,232,110,0.22)', fx.col2, 2);
         break;
       }
+      case 'tentacleSlam': {
+        // Wind up (rear back), whip through the target into the square beyond, splash, recoil.
+        const ext = p < 0.22 ? -0.18 * (p / 0.22) : Math.min(1, easeOutCubic((p - 0.22) / 0.3));
+        const len = distPx * Math.max(-0.18, ext);
+        const nx = -Math.sin(ang), ny = Math.cos(ang);
+        const bend = Math.sin((fx.seed || 1) + p * 9) * T * 0.16 * (1 - Math.max(0, ext));
+        const N = 12; const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const q = i / N; const along = len * q;
+          const curl = Math.sin(q * Math.PI) * (T * 0.22 + bend);
+          pts.push([a.cx + Math.cos(ang) * along + nx * curl, a.cy + Math.sin(ang) * along + ny * curl - (1 - q) * T * 0.12]);
+        }
+        ctx.globalAlpha = fadeOut; ctx.lineCap = 'round';
+        for (let i = 0; i < N; i++) {
+          const w = (1 - i / N) * T * 0.2 + 2.5;
+          ctx.strokeStyle = fx.col2; ctx.lineWidth = w + 2.5;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+          ctx.strokeStyle = fx.col; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+        }
+        if (ext >= 0.95) { // impact rings on both squares of the line
+          const ip = Math.min(1, (p - 0.5) / 0.4); const rr = T * (0.2 + ip * 0.42);
+          ctx.globalAlpha = Math.max(0, 1 - ip);
+          poly(ctx, ngon(b.cx, b.cy, rr, 8, ip * 2), fx.col + '30', '#b8fff6', 2.2);
+          if (fx.mx != null && T) { const mc = { cx: a.cx + (b.cx - a.cx) / 2, cy: a.cy + (b.cy - a.cy) / 2 }; poly(ctx, ngon(mc.cx, mc.cy, rr * 0.9, 8, -ip * 2), fx.col + '30', '#b8fff6', 2.2); }
+        }
+        break;
+      }
       case 'procFlash': {
         const r = T * (0.18 + easeOutCubic(p) * 0.44);
         ctx.globalAlpha = fadeOut;
@@ -1860,6 +1905,42 @@
           poly(ctx, ngon(cx - 4, cy - 6, 2.2, 5), '#b4e032');
           poly(ctx, ngon(cx + 4, cy - 5, 2.0, 5), '#b4e032');
         }
+        ctx.restore();
+      }
+    }
+
+    // Leagues' spectral tentacles: a token in each square they hold, swaying, rising in when summoned.
+    if (F.tentacles && F.tentacles.length) {
+      for (const tn of F.tentacles) {
+        const { cx, cy } = cc(tn.x, tn.y);
+        const age = Math.max(0, (F.t || 0) - (tn.born || 0));
+        const rise = Math.min(1, age / 0.35);
+        const ph = (tn.id || 0) * 17;
+        ctx.save();
+        // dark water pool under it
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.ellipse(cx, cy + T * 0.24, T * 0.34, T * 0.13, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16,40,72,0.75)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(92,228,236,0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+        // the tentacle: tapered, swaying, curling at the tip
+        const N = 10; const H = T * 0.72 * rise; const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const q = i / N;
+          const sway = Math.sin(t * 2.4 + ph + q * 3.2) * T * 0.13 * q + Math.sin(t * 1.3 + ph) * T * 0.04;
+          const curl = q > 0.75 ? Math.sin((q - 0.75) * 9 + t * 3 + ph) * T * 0.07 : 0;
+          pts.push([cx + sway + curl, cy + T * 0.22 - q * H]);
+        }
+        ctx.lineCap = 'round';
+        for (let i = 0; i < N; i++) {
+          const w = (1 - i / N) * T * 0.2 + 2;
+          ctx.strokeStyle = '#163a66'; ctx.lineWidth = w + 2.4;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+          ctx.strokeStyle = i % 2 ? '#3fbcc6' : '#4cd0d8'; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+        }
+        // suckers
+        ctx.fillStyle = 'rgba(184,255,246,0.85)';
+        for (let i = 2; i < N - 1; i += 2) { ctx.beginPath(); ctx.arc(pts[i][0] + 2, pts[i][1], Math.max(1, (1 - i / N) * 2.4), 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
     }

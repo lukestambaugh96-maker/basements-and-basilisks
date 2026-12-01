@@ -135,7 +135,7 @@ function lowestPct(list) { let b = null; for (const o of list) if (!b || pct(o) 
 function lowestHp(list) { let b = null; for (const o of list) if (!b || o.hp < b.hp) b = o; return b; }
 function highestHp(list) { let b = null; for (const o of list) if (!b || o.hp > b.hp) b = o; return b; }
 function unitAt(F, x, y) { return F.units.find(u => u.alive && !u.ghost && u.x === x && u.y === y); }
-function passable(F, x, y) { if (!inb(x, y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
+function passable(F, x, y) { if (!inb(x, y)) return false; if (F.tentSet && F.tentSet.has(x + ',' + y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
 function free(F, x, y) { return passable(F, x, y) && !unitAt(F, x, y); }
 function freeCellNear(F, x, y, side, maxR = 3) {
   const sn = !!(RULES.map && RULES.map.southNorth);
@@ -542,7 +542,8 @@ function acquire(F, u) {
   if (u.lockT && u.lockT.alive && targetable(F, u, u.lockT)) return u.lockT;
   let list = tfoes(F, u); if (!list.length) return null;
   if (u.preferMarked) { const mk = list.filter(o => o.st.marked); if (mk.length) list = mk; }
-  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked))) return u.target;
+  if (u.preferHexed) { const hx = list.filter(o => o.st.hexed && canHit(F, u, o)); if (hx.length) list = hx; } // e.g. Leagues with tentacles focuses his Hexed foe
+  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked)) && (!u.preferHexed || u.target.st.hexed || !list.some(o => o.st.hexed))) return u.target;
   const inReach = list.filter(o => canHit(F, u, o));
   return nearest(inReach.length ? inReach : list, u);
 }

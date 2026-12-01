@@ -2303,7 +2303,7 @@ function lowestPct(list) { let b = null; for (const o of list) if (!b || pct(o) 
 function lowestHp(list) { let b = null; for (const o of list) if (!b || o.hp < b.hp) b = o; return b; }
 function highestHp(list) { let b = null; for (const o of list) if (!b || o.hp > b.hp) b = o; return b; }
 function unitAt(F, x, y) { return F.units.find(u => u.alive && !u.ghost && u.x === x && u.y === y); }
-function passable(F, x, y) { if (!inb(x, y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
+function passable(F, x, y) { if (!inb(x, y)) return false; if (F.tentSet && F.tentSet.has(x + ',' + y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
 function free(F, x, y) { return passable(F, x, y) && !unitAt(F, x, y); }
 function freeCellNear(F, x, y, side, maxR = 3) {
   const sn = !!(RULES.map && RULES.map.southNorth);
@@ -2710,7 +2710,8 @@ function acquire(F, u) {
   if (u.lockT && u.lockT.alive && targetable(F, u, u.lockT)) return u.lockT;
   let list = tfoes(F, u); if (!list.length) return null;
   if (u.preferMarked) { const mk = list.filter(o => o.st.marked); if (mk.length) list = mk; }
-  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked))) return u.target;
+  if (u.preferHexed) { const hx = list.filter(o => o.st.hexed && canHit(F, u, o)); if (hx.length) list = hx; } // e.g. Leagues with tentacles focuses his Hexed foe
+  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked)) && (!u.preferHexed || u.target.st.hexed || !list.some(o => o.st.hexed))) return u.target;
   const inReach = list.filter(o => canHit(F, u, o));
   return nearest(inReach.length ? inReach : list, u);
 }
@@ -2967,7 +2968,7 @@ function spec(u, sp, r) {
   const ov = r ? (r.band === 'Low' ? sp.low : r.band === 'High' ? sp.high : null) : null;
   if (ov != null) { if (/^[+-]\d+$/.test(String(ov))) n += +ov; else { const o = parseDice(ov); n = o.n * (sp.perTier ? u.tier : 1); x = o.x; flat = o.flat; } }
   n = Math.max(1, n);
-  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus) * abilityModMult(u, sp.bonus);
+  if (sp.bonus != null) flat += typeof sp.bonus === 'number' ? sp.bonus : u.m(sp.bonus) * (sp.bonusMult || 1) * abilityModMult(u, sp.bonus); // bonusMult: a kit's printed multiple ("+ 2×CHA") outside the ability-size rule
   return { n, x, flat };
 }
 // Ability-size multiplier (Luke, 30 Nov): an ability adds its modifier x1 / x2 / x3 / x4 by size (Small / Medium / Big / Nuke), written "+ 2xWIS" on the card.
@@ -4382,10 +4383,36 @@ Object.assign(KITS2, {
     };
   },
 
-  leagues: c => { const K = c.kit2;
+  leagues: c => { const K = c.kit2; const TN = c.cast1 && c.cast1.tentacles;
+    // cast pass 1b (Luke, 30 Nov): spectral tentacles. They sit in squares next to his Hexed target (fixed, untargetable,
+    // blocking), last until he dies, cap TN.max (oldest moves). His attacks on a Hexed foe make every adjacent tentacle
+    // slam a 2-square line through it.
+    const tents = (F, u) => (F.tentacles || []).filter(t => t.owner === u);
+    const syncTents = F => { F.tentSet = new Set((F.tentacles || []).map(t => t.x + ',' + t.y)); };
+    const summonTents = (F, u, tg, n) => {
+      if (!F.tentacles) F.tentacles = [];
+      for (let i = 0; i < n; i++) {
+        const cells = [];
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue; const x = tg.x + dx, y = tg.y + dy;
+          if (!free(F, x, y)) continue;
+          const bx = tg.x - dx, by = tg.y - dy, beyond = unitAt(F, bx, by); // the slam runs from the tentacle through the target into this square
+          cells.push({ x, y, score: (beyond && beyond.side === 'E' ? 2 : 0) + Math.random() });
+        }
+        if (!cells.length) break;
+        cells.sort((a, b) => b.score - a.score);
+        const mine = tents(F, u);
+        if (mine.length >= TN.max) { const old = mine[0]; F.tentacles.splice(F.tentacles.indexOf(old), 1); }
+        const t = { x: cells[0].x, y: cells[0].y, owner: u, born: F.t, id: Math.random() };
+        F.tentacles.push(t); syncTents(F);
+        ev(F, { k: 'tentSummon', s: u, t: { x: t.x, y: t.y } });
+      }
+    };
     return {
       kwHex: true, dmgAb: true,
+      onDeath(F, u) { if (TN && F.tentacles) { F.tentacles = F.tentacles.filter(t => t.owner !== u); syncTents(F); } },
       onStart(F, u) {
+        if (TN) u.preferHexed = true;
         const GT = u.t2 === 1 && K.t2.graspingTentacles;
         if (GT && GT.startHex) {
           const tg = nearest(tfoes(F, u), u);
@@ -4393,6 +4420,19 @@ Object.assign(KITS2, {
         }
       },
       onStrike(F, u, t) {
+        if (TN) {
+          if (!t || !t.st.hexed) return;
+          const sl = spec(u, TN.slam);
+          for (const tn of tents(F, u).filter(tn => Math.max(Math.abs(tn.x - t.x), Math.abs(tn.y - t.y)) === 1)) {
+            const dx = t.x - tn.x, dy = t.y - tn.y; const cells = [{ x: t.x, y: t.y }, { x: t.x + dx, y: t.y + dy }];
+            ev(F, { k: 'tentSlam', s: u, from: { x: tn.x, y: tn.y }, cells });
+            const hit = new Set();
+            for (const cl of cells) for (const o of foesOf(F, u)) if (o.alive && !hit.has(o) && (o === t ? cl === cells[0] : (o.x === cl.x && o.y === cl.y))) {
+              hit.add(o); dealDamage(F, u, o, rollDice(sl.n, sl.x) + sl.flat, 'magic', { area: o !== t, onhit: true });
+            }
+          }
+          return;
+        }
         const RT = u.t2 === 0 && K.t2.riptideTorrent;
         if (!RT || !t || (c.cast1 && c.cast1.leash)) return;
         const ps = spec(u, RT.pierceDamage);
@@ -4402,7 +4442,13 @@ Object.assign(KITS2, {
         }
         if (t.alive && t.st.hexed && RT.pushHexed) pushUnit(F, u, t, RT.pushHexed);
       },
+      onHexedDeath(F, u, dead) { // the Hex hands off to the foe nearest the most tentacles
+        if (!TN) return; const pool = tfoes(F, u).filter(o => o.alive && o !== dead); if (!pool.length) return;
+        const my = tents(F, u); const near = o => my.filter(tn => Math.max(Math.abs(tn.x - o.x), Math.abs(tn.y - o.y)) <= 1).length;
+        pool.sort((a, b) => near(b) - near(a) || dist(a, dead) - dist(b, dead)); applyHex(F, u, pool[0]);
+      },
       onHexedAttack(F, u, attacker) {
+        if (TN) return;
         const P = K.pact, GT = u.t2 === 1 && K.t2.graspingTentacles;
         const cd = GT ? GT.cooldown : P.cooldown;
         if (u.counters.pactCd > F.t) return;
@@ -4423,6 +4469,12 @@ Object.assign(KITS2, {
           const list = tfoes(F, u).filter(o => canHit(F, u, o));
           const pool = list.length ? list : tfoes(F, u);
           const unhexed = pool.filter(o => !o.st.hexed);
+          if (TN) { // Hex the target (keep the current Hexed foe if it's in reach) and raise tentacles around it
+            const hexed = pool.filter(o => o.st.hexed); const my = tents(F, u);
+            const near = o => my.filter(tn => Math.max(Math.abs(tn.x - o.x), Math.abs(tn.y - o.y)) <= 1).length;
+            const tg = hexed.length ? hexed.sort((a, b) => near(b) - near(a))[0] : deadliest(pool);
+            if (!tg) return; applyHex(F, u, tg); summonTents(F, u, tg, byRoll(TN.summon, r)); return;
+          }
           const L = c.cast1 && c.cast1.leash;
           const tg = L ? (unhexed.length ? unhexed : pool).slice().sort((a, b) => dist(b, u) - dist(a, u))[0] : deadliest(unhexed.length ? unhexed : pool);
           if (!tg) return;
@@ -9371,6 +9423,23 @@ const CLASS_COLORS = {
       SFX.play('summonPop', { ability: true });
     }
 
+    // Leagues' spectral tentacles (cast pass 1b): rise when summoned, whip a 2-square line when they slam.
+    spawnTentacleRise(src, at) {
+      if (!at) return;
+      this.fx.push({ layer: 'ground', shape: 'summonRing', sx: at.x, sy: at.y, tx: at.x, ty: at.y, col: '#4cd0d8', col2: '#b8fff6', t: 0, dur: 0.5, seed: Math.random() * 10 });
+      this.burstParticles(at.x, at.y, '#4cd0d8', '#24488c', 9, 1.6, 0.45, 'diamond');
+      SFX.play('waterSurge', { ability: true, gainScale: 0.45 });
+    }
+
+    spawnTentacleSlam(from, cells) {
+      if (!from || !cells || !cells.length) return;
+      const end = cells[cells.length - 1];
+      this.fx.push({ layer: 'air', shape: 'tentacleSlam', sx: from.x, sy: from.y, tx: end.x, ty: end.y, mx: cells[0].x, my: cells[0].y, col: '#4cd0d8', col2: '#24488c', t: 0, dur: 0.42, seed: Math.random() * 10 });
+      for (const c of cells) this.burstParticles(c.x, c.y, '#5ce4ec', '#1a3870', 5, 1.4, 0.35, 'diamond');
+      this.addShake(1.6);
+      SFX.play('flailWhip', { gainScale: 0.5 });
+    }
+
     spawnSteal(src, tgt, ally) {
       if (!tgt) return;
       this.fx.push({ layer: 'air', shape: 'mageHandSteal', sx: tgt.x, sy: tgt.y, tx: ally ? ally.x : (src ? src.x : tgt.x), ty: ally ? ally.y : (src ? src.y : tgt.y), col: '#42ecff', col2: '#ffffff', t: 0, dur: 0.48, seed: Math.random() * 10 });
@@ -10347,6 +10416,34 @@ const CLASS_COLORS = {
         poly(ctx, ngon(a.cx, a.cy, r * 0.65, 6, -p * 3), 'rgba(255,232,110,0.22)', fx.col2, 2);
         break;
       }
+      case 'tentacleSlam': {
+        // Wind up (rear back), whip through the target into the square beyond, splash, recoil.
+        const ext = p < 0.22 ? -0.18 * (p / 0.22) : Math.min(1, easeOutCubic((p - 0.22) / 0.3));
+        const len = distPx * Math.max(-0.18, ext);
+        const nx = -Math.sin(ang), ny = Math.cos(ang);
+        const bend = Math.sin((fx.seed || 1) + p * 9) * T * 0.16 * (1 - Math.max(0, ext));
+        const N = 12; const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const q = i / N; const along = len * q;
+          const curl = Math.sin(q * Math.PI) * (T * 0.22 + bend);
+          pts.push([a.cx + Math.cos(ang) * along + nx * curl, a.cy + Math.sin(ang) * along + ny * curl - (1 - q) * T * 0.12]);
+        }
+        ctx.globalAlpha = fadeOut; ctx.lineCap = 'round';
+        for (let i = 0; i < N; i++) {
+          const w = (1 - i / N) * T * 0.2 + 2.5;
+          ctx.strokeStyle = fx.col2; ctx.lineWidth = w + 2.5;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+          ctx.strokeStyle = fx.col; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+        }
+        if (ext >= 0.95) { // impact rings on both squares of the line
+          const ip = Math.min(1, (p - 0.5) / 0.4); const rr = T * (0.2 + ip * 0.42);
+          ctx.globalAlpha = Math.max(0, 1 - ip);
+          poly(ctx, ngon(b.cx, b.cy, rr, 8, ip * 2), fx.col + '30', '#b8fff6', 2.2);
+          if (fx.mx != null && T) { const mc = { cx: a.cx + (b.cx - a.cx) / 2, cy: a.cy + (b.cy - a.cy) / 2 }; poly(ctx, ngon(mc.cx, mc.cy, rr * 0.9, 8, -ip * 2), fx.col + '30', '#b8fff6', 2.2); }
+        }
+        break;
+      }
       case 'procFlash': {
         const r = T * (0.18 + easeOutCubic(p) * 0.44);
         ctx.globalAlpha = fadeOut;
@@ -10417,6 +10514,42 @@ const CLASS_COLORS = {
           poly(ctx, ngon(cx - 4, cy - 6, 2.2, 5), '#b4e032');
           poly(ctx, ngon(cx + 4, cy - 5, 2.0, 5), '#b4e032');
         }
+        ctx.restore();
+      }
+    }
+
+    // Leagues' spectral tentacles: a token in each square they hold, swaying, rising in when summoned.
+    if (F.tentacles && F.tentacles.length) {
+      for (const tn of F.tentacles) {
+        const { cx, cy } = cc(tn.x, tn.y);
+        const age = Math.max(0, (F.t || 0) - (tn.born || 0));
+        const rise = Math.min(1, age / 0.35);
+        const ph = (tn.id || 0) * 17;
+        ctx.save();
+        // dark water pool under it
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath(); ctx.ellipse(cx, cy + T * 0.24, T * 0.34, T * 0.13, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16,40,72,0.75)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(92,228,236,0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+        // the tentacle: tapered, swaying, curling at the tip
+        const N = 10; const H = T * 0.72 * rise; const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const q = i / N;
+          const sway = Math.sin(t * 2.4 + ph + q * 3.2) * T * 0.13 * q + Math.sin(t * 1.3 + ph) * T * 0.04;
+          const curl = q > 0.75 ? Math.sin((q - 0.75) * 9 + t * 3 + ph) * T * 0.07 : 0;
+          pts.push([cx + sway + curl, cy + T * 0.22 - q * H]);
+        }
+        ctx.lineCap = 'round';
+        for (let i = 0; i < N; i++) {
+          const w = (1 - i / N) * T * 0.2 + 2;
+          ctx.strokeStyle = '#163a66'; ctx.lineWidth = w + 2.4;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+          ctx.strokeStyle = i % 2 ? '#3fbcc6' : '#4cd0d8'; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+        }
+        // suckers
+        ctx.fillStyle = 'rgba(184,255,246,0.85)';
+        for (let i = 2; i < N - 1; i += 2) { ctx.beginPath(); ctx.arc(pts[i][0] + 2, pts[i][1], Math.max(1, (1 - i / N) * 2.4), 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
     }
@@ -11472,7 +11605,9 @@ const CLASS_COLORS = {
     S.run.act = 1;
     S.run.boardMax = ECON.boardMax;
     S.run.homebrews = [];
-    S.starters = starterOffers();
+    // Test hook: #offer=leagues,dane,bram puts those heroes in the opening pick (for trying a hero out).
+    const hashOffer = (() => { try { const m = /offer=([a-z_,]+)/.exec(location.hash || ''); return m ? m[1].split(',').filter(id => HEROES[id]).slice(0, 3) : null; } catch (e) { return null; } })();
+    S.starters = hashOffer && hashOffer.length ? hashOffer : starterOffers();
     S.selectedStashIdx = -1;
     S.selectedDeployUid = null;
     S.modal = null;
@@ -13342,6 +13477,10 @@ const CLASS_COLORS = {
         }
       } else if (e.k === 'summon' && e.t) {
         if (fxMgr) fxMgr.spawnSummon(e.s, e.t);
+      } else if (e.k === 'tentSummon' && e.t) {
+        if (fxMgr && fxMgr.spawnTentacleRise) fxMgr.spawnTentacleRise(e.s, e.t);
+      } else if (e.k === 'tentSlam' && e.from) {
+        if (fxMgr && fxMgr.spawnTentacleSlam) fxMgr.spawnTentacleSlam(e.from, e.cells);
       } else if (e.k === 'steal' && e.t) {
         if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
       } else if (e.k === 'die' && e.t) {

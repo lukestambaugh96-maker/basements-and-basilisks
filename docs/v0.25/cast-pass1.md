@@ -4,7 +4,7 @@ The eight heroes Luke flagged for unclear or overlapping kits: **Sir Dane, Gilth
 
 What each one fixes:
 - **Taunt + Ward tanks:** Dane keeps the duel. Gilthrax loses the Taunt. Maim trades Taunt and Ward for a self-healing spin.
-- **Hex blasters:** Nettle's Hex becomes a fuse and Leagues' Hex becomes a leash.
+- **Hex blasters:** Nettle's Hex becomes a fuse and Leagues' Hex becomes a tentacle zone.
 - **Dodge duelists:** Rico drops Evasion and picks the fight instead.
 - **Backline divers:** Falcorn chains kills and Kaska lands and endures.
 - **No scaling hook:** Falcorn gets one (charge rate).
@@ -34,12 +34,14 @@ What each one fixes:
 - **Tested variants:** 2/3/4s spin with 1d6 Smite: win 28%, deaths 97% (locked in too long). 1/1.5/2s with 1d6: 34%, but CON only bought HP (+4 at +3). 1/1.5/2s with 1d6 + CON: 47%, too strong. **Chosen: 1/1.5/2s with 1d4 + CON.**
 - Overlap to watch: Mother Laurel also heals off her damage (half, to herself and adjacent allies). Maim heals only herself and needs a crowd; Laurel heals the formation from a single strike.
 
-## Leagues: the leash (Marksman · Magic, control)
-**Loop:** grab the farthest foe, drag it into the party and hold it there; tentacles punish it when it fights back.
-- **Pact:** unchanged (tentacle lashes Hexed foes that attack, every 2.5s, 1d8/tier + CHA, Slow 30%).
-- **Abyssal Surge (100):** Hex the **farthest** foe in range, blast it for **2d6/tier** + 2×CHA (was 3d6), **drag it 1 / 2 / 3 squares toward Leagues and Restrain it 1 / 1.5 / 2s** (was: push it away).
-- **Riptide Torrent (path A):** Surge also drags every foe next to the target 1 square (was: piercing attacks). Grasping Tentacles unchanged.
-- **Levers:** charge rate (more drags), CHA.
+## Leagues: the tentacle zone (Marksman · Magic) — Luke's design, 30 Nov
+**Loop:** Hex a foe, raise spectral tentacles around it, and every attack on it makes them slam through it into whatever stands behind.
+- **Pact:** Spectral tentacles hold squares next to his Hexed foe (up to 4; they last the fight, can't be targeted, and block the square). Leagues attacks Hexed foes first, and **each attack makes every tentacle next to the target slam a 2-square line through it for 1d4/tier + 2×CHA** magic damage. When his Hexed foe dies, the Hex moves to the foe nearest the most tentacles. (Replaces the tentacle lash and its Slow.)
+- **Abyssal Surge (100):** Hex a foe in range (his current Hexed foe if it's in reach) and **raise 1 / 2 / 3 tentacles** in empty squares next to it, choosing squares whose slam line runs into another foe. At 4 tentacles the oldest moves. No damage of its own: his power is the build-up.
+- **Board:** each tentacle has a token in its square (a swaying teal tentacle over a dark pool), rises with a splash when summoned, and whips through its line on a slam.
+- **Levers:** CHA (slam size, printed as 2×CHA) and attack speed (slam count), with charge rate filling the zone faster.
+- **Paths, pending:** neither current path works with tentacles yet (Riptide Torrent's pierce is off and Grasping Tentacles only keeps its fight-start Hex). Pitch for pass 2: **Riptide Torrent:** slams shove the foe in the second square 1 square further, crowding foes together. **Grasping Tentacles:** start each fight with 1 tentacle next to the nearest foe, and foes standing in a slam line are Slowed 30% for 1s.
+- **Tuning:** a 1d4 + CHA slam (once) made him weaker (win 32%) and CHA a weak lever (+6 at +3 vs +15 for attack speed); he also spent 63% of his attacks on foes that weren't Hexed until he was set to focus them. 1d6 + CHA matched today's numbers but CHA still lagged. **Chosen: 1d4 + 2×CHA**, which brings CHA and attack speed level.
 
 ## Nettle: the fuse (Marksman · Magic, over time)
 **Loop:** Hex one foe, burn it down, and when it dies the curse explodes and jumps.
@@ -78,7 +80,7 @@ What each one fixes:
 | Sir Dane | 37 → 36% | 93 → 92% | 68 → 68% | 328 → 335 | 3.4 → 3.3 | 4.6 → 4.9 | 20 → 20 |
 | Gilthrax | 27 → 26% | 97 → 97% | 78 → 79% | 283 → 283 | 2.3 → 2.3 | 3.5 → 3.5 | 13 → 13 |
 | Lady Maim (spin) | 35 → **42%** | 93 → **89%** | 70 → 67% | 297 → 278 | 3.8 → 6.2 | 4.4 → 3.7 | (spin hits count as attacks in the bench) |
-| Leagues | 37 → 39% | 74 → 73% | 80 → 77% | 166 → 166 | 5.1 → 4.7 | 2.3 → 2.3 | 19 → 17 |
+| Leagues (tentacles) | 37 → 40% | 75 → 72% | 80 → 78% | 166 → 166 | 5.1 → 5.6 (tier 3: 10.2 → 8.1) | 2.3 → 2.2 | (slams count as attacks in the bench) |
 | Nettle | 34 → 32% | 77 → 81% | 82 → 82% | 189 → 172 | 5.2 → 5.5 | 2.2 → 2.1 | 10 → 11 |
 | Rico | 27 → 25% | 98 → 98% | 78 → 80% | 218 → 212 | 4.3 → 4.3 | 1.5 → 1.4 | 21 → 17 |
 | Falcorn (4d10 dive) | 32 → 30% | 77 → 78% | 78 → 79% | 191 → 191 | 5.0 → 5.2 | 1.4 → 2.0 | 24 → 24 |
@@ -95,19 +97,20 @@ Win changes under about 3 points are noise. Every hero stays inside their job's 
 | Kaska | −2 → +5 | +0 → **+16** | +0 → **+21** | form HP and heal-on-hit: clear levers |
 | Falcorn | +2 → +5 | +4 → +4 | +12 → +13 | (charge rate isn't in this test; kills now refund charge) |
 | Gilthrax | +11 → +8 | +11 → +8 | +2 → +5 | unchanged: item count and CON |
-| Leagues | +10 → +5 | +4 → +5 | +15 → +15 | |
+| Leagues (tentacles) | +11 → +7 | — | +11 → +13 | CHA and attack speed now pull level |
 | Nettle | +9 → +7 | +0 → +0 | +5 → +3 | |
 | Rico | +0 → +2 | +7 → +2 | +6 → +4 | |
 
 Per-cell noise is about ±3 points.
 
-**Ability-off test** (win points lost with the hero's ability off, old → proposal): Dane 36 → 32, Gilthrax 29 → 25, Maim 19 → 17, Leagues 19 → 18, Nettle 14 → 16, Falcorn 19 → 16, **Kaska 3 → 11** (her cast now carries the kit), Rico 11 → 7 (his cast sets up the duel; Sneak Attack does the work).
+**Ability-off test** (win points lost with the hero's ability off, old → proposal): Dane 36 → 32, Gilthrax 29 → 25, Maim 19 → 17, Leagues 18 → 23 (the tentacles carry the kit), Nettle 14 → 16, Falcorn 19 → 16, **Kaska 3 → 11** (her cast now carries the kit), Rico 11 → 7 (his cast sets up the duel; Sneak Attack does the work).
 
 **Whole runs** (300 per bot, seed 20000): never buys / sensible / engine **0 / 66 / 66% → 0 / 66 / 68%.**
 
 **Nezznar boss check** (A / B / C, average of 3 seeds): 79 / 74 / 36% → 76 / 70 / 34%. One hero at a time, Sir Dane costs about 2 points and the others 0–1.
 
 ## Open points for Luke
+- **Leagues' paths** need reworking for tentacles (pitch in his section).
 - **Leagues and Nettle** lean on charge rate, which no item gives yet (the lever menu allows it). The item pass needs a charge-rate item at every rarity.
 - **Rico** still casts rarely (1.4 per 30s). He's an attack-charged brawler with a 100-charge ability, and the cast is now his setup. A smaller ability (60 charge) would make the duel more frequent; it's a one-number change if you want it.
 - **Lady Maim's damage** is now 6.2/s, above the frontline target of 2–3 (she was already above it at 3.8). That's built in: her healing comes from her damage. Retarget her job to brawler-level damage, or accept it as a drain tank.
@@ -121,3 +124,4 @@ node bench.js castoff --n 100 [--preset cast1]
 node bench.js bots bare sensible engine --n 300 --seed 20000 [--preset cast1]
 node bench.js bosscheck --n 150 [--seed 30000] [--preset cast1]
 ```
+Try a hero in the game: open `v025.html#offer=leagues,bram,dane` to get those three in the opening pick.

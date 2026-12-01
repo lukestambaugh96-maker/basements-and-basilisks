@@ -747,7 +747,9 @@
     S.run.act = 1;
     S.run.boardMax = ECON.boardMax;
     S.run.homebrews = [];
-    S.starters = starterOffers();
+    // Test hook: #offer=leagues,dane,bram puts those heroes in the opening pick (for trying a hero out).
+    const hashOffer = (() => { try { const m = /offer=([a-z_,]+)/.exec(location.hash || ''); return m ? m[1].split(',').filter(id => HEROES[id]).slice(0, 3) : null; } catch (e) { return null; } })();
+    S.starters = hashOffer && hashOffer.length ? hashOffer : starterOffers();
     S.selectedStashIdx = -1;
     S.selectedDeployUid = null;
     S.modal = null;
@@ -2617,6 +2619,10 @@
         }
       } else if (e.k === 'summon' && e.t) {
         if (fxMgr) fxMgr.spawnSummon(e.s, e.t);
+      } else if (e.k === 'tentSummon' && e.t) {
+        if (fxMgr && fxMgr.spawnTentacleRise) fxMgr.spawnTentacleRise(e.s, e.t);
+      } else if (e.k === 'tentSlam' && e.from) {
+        if (fxMgr && fxMgr.spawnTentacleSlam) fxMgr.spawnTentacleSlam(e.from, e.cells);
       } else if (e.k === 'steal' && e.t) {
         if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
       } else if (e.k === 'die' && e.t) {
