@@ -582,7 +582,7 @@ Object.assign(KITS2, {
       } },
     onStrike(F, u, t, dmg, crit) {
       const SB = c.cast1 && c.cast1.fuse && c.cast1.fuse.hitBurn; // Luke, 1 Dec: her attacks on a Hexed foe add Burn (stacks, refreshes)
-      if (SB && t.st.hexed && t.alive) addBurn(F, u, t, (t.st.burnT > 0 ? t.st.burn || 0 : 0) + SB);
+      if (SB && t.st.hexed && t.alive) addBurn(F, u, t, RULES.statuses.burnStacks ? SB : (t.st.burnT > 0 ? t.st.burn || 0 : 0) + SB);
       if (t.st.hexed && t.alive && K.hexBonus && !(c.cast1 && c.cast1.fuse)) { const s = spec(u, K.hexBonus); dealDamage(F, u, t, rollDice(s.n, s.x, crit) + s.flat, 'magic', { crit }); }
     },
     // Pact of the Fiend: whenever any Hexed foe dies, Nettle gains a Ward.
@@ -2394,10 +2394,17 @@ Object.assign(KITS2, {
 
   rico: c => { const K = c.kit2;
     const rakish = (F, u, t, force) => {
-      if (!t || !t.alive || (!force && u.counters.sa > F.t)) return;
+      if (!t || !t.alive) return;
+      const SM = c.cast1 && c.cast1.sneakMode; // Luke, 1 Dec test: 'lonely' = any hit on a foe with no foe next to it (no cooldown); 'stagger' = any hit on a Staggered foe (no cooldown)
+      if (SM && !force) {
+        const ok = SM.mode === 'lonely' ? adjUnits(F, t, 'E').filter(o => o !== t).length === 0 : (t.st.staggerT > F.t);
+        if (!ok) return; const ds = spec(u, SM.damage); u.counters.sneaks = (u.counters.sneaks || 0) + 1;
+        dealDamage(F, u, t, rollDice(ds.n, ds.x) + ds.flat, 'phys', { attack: true }); return;
+      }
+      if (!force && u.counters.sa > F.t) return;
       const isolated = adjUnits(F, t, 'H').filter(o => o !== u).length === 0;
       const dueling = !!(c.cast1 && c.cast1.isolate && u.duelT === t && t.st.taunt > 0); // cast pass 1: Sneak Attack also fires while the two are dueling
-      if (!force && !isolated && !dueling) return;
+      if (!force && !isolated && !dueling && !K.sneak.always) return; // K.sneak.always: test variant, Sneak Attack on any target
       u.counters.sa = F.t + K.sneak.cooldown;
       const MD = u.t2 === 0 && K.t2.masterDuelist;
       const crit = !!(MD && MD.isoCrit && isolated);
@@ -2418,7 +2425,13 @@ Object.assign(KITS2, {
         cast(F, u, r) {
           const PA = u.t2 === 1 && K.t2.panache;
           const t = acquire(F, u); if (!t || !canHit(F, u, t)) return;
-          const I = c.cast1 && c.cast1.isolate;
+          const I = c.cast1 && c.cast1.isolate; const CB = c.cast1 && c.cast1.combo;
+          if (CB) { // Luke, 1 Dec test: Footwork is a combo of quick strikes; the last one Staggers
+            for (let k = 0; k < CB.hits && t.alive; k++) strike(F, u, t, {});
+            if (t.alive) { applyControl(F, u, t, 'stun', CB.staggerSeconds); t.st.staggerT = F.t + CB.staggerSeconds + (CB.window || 0); ev(F, { k: 'stagger', t }); }
+            if (CB.heal) { const hs = spec(u, CB.heal); heal(F, u, u, rollDice(hs.n, hs.x, r.crit) + hs.flat); }
+            return;
+          }
           if (I) { // cast pass 1: pick the fight. Shove the foe away from its friends, follow it, duel it, and patch himself up.
             const mate = nearest(foesOf(F, u).filter(o => o !== t), t);
             if (mate && dist(mate, t) <= 2) { pushUnit(F, mate, t, I.shove); const cl = freeCellNear(F, t.x, t.y, 'H', 1); if (cl && dist(cl, t) <= 1 && dist(cl, mate) > 1) moveTo(F, u, cl.x, cl.y); }
@@ -2519,10 +2532,80 @@ function atkFromCfg(a) {
   if (a.woundedDice) out.woundedX = parseDice(a.woundedDice).x;
   return out;
 }
+
+// ===================== Cast pass 2 (Luke, 1 Dec): six reworked kits, used when the hero's config has a cast2 block. =====================
+// House rules: an ability does at most two things in its basic form (paths can add a third); no Ward on a frontliner's ability unless asked.
+const stagger = (F, u, t, sec) => applyControl(F, u, t, 'stagger', sec);
+const KITS3 = {
+  bram: c => { const K = c.cast2; return { dmgAb: true,
+    // Forge Aura: every K.aura.every seconds, each foe next to him gains Burn.
+    perSecond(F, u) { u.counters.forge = (u.counters.forge || 0) + 1; if (u.counters.forge % K.aura.every) return;
+      const R = u.t2 === 0 && K.t2.soulOfTheForge ? K.t2.soulOfTheForge.radius : K.aura.radius;
+      for (const o of foesOf(F, u).filter(o => dist(o, u) <= R)) addBurn(F, u, o, K.aura.burn * (K.aura.perTier ? u.tier : 1)); },
+    ab: { can: (F, u) => hasTarget(F, u),
+      cast(F, u, r) { const t = acquire(F, u); if (!t || !canHit(F, u, t)) return; const s = spec(u, K.hammer.damage);
+        const hit = u.t2 === 1 && K.t2.temperedHammer ? [t, ...adjUnits(F, t, 'E').filter(o => dist(o, u) <= 1)] : [t];
+        for (const o of hit) { abHit(F, u, o, s.n, s.x, s.flat, 'phys', r, { area: o !== t }); if (o.alive) stagger(F, u, o, byRoll(K.hammer.stagger, r)); } } },
+  }; },
+  juniper: c => { const K = c.cast2; return {
+    // Briar Form: every foe she Restrains gives her bonus HP. Bramble Guard: Restrained foes that hit her take thorns.
+    onHitTaken(F, u, src) { const BG = u.t2 === 0 && K.t2.brambleGuard; if (BG && src && src.alive && src.st.root > 0) { const s = spec(u, BG.thorns); dealDamage(F, u, src, rollDice(s.n, s.x) + s.flat, 'magic', {}); } },
+    ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= (u.t2 === 1 && K.t2.brambleStalker ? K.t2.brambleStalker.reach : K.entangle.reach)),
+      cast(F, u, r) { const reach = u.t2 === 1 && K.t2.brambleStalker ? K.t2.brambleStalker.reach : K.entangle.reach; let n = 0;
+        for (const o of foesOf(F, u).filter(o => dist(o, u) <= reach)) if (applyControl(F, u, o, 'root', byRoll(K.entangle.restrainSeconds, r))) n++;
+        if (n) { const s = spec(u, K.briar.perFoe); let hp = 0; for (let i = 0; i < n; i++) hp += rollDice(s.n, s.x, r.crit) + s.flat; enterWildShape(F, u, (u.formHp || 0) + hp, { kind: 'briar', acBonus: K.briar.acBonus }); } } },
+  }; },
+  laurel: c => { const K = c.cast2; return { dmgAb: true,
+    // Glaive Sweep: her attacks hit every foe next to her. Smite: every 3rd attack Smites and heals her for the Smite's damage.
+    onStrike(F, u, t, dmg, crit) {
+      if (K.sweep && dmg > 0) for (const o of adjUnits(F, u, 'E')) if (o !== t) dealDamage(F, u, o, dmg, 'phys', { area: true });
+      u.counters.lsm = (u.counters.lsm || 0) + 1;
+      if (u.counters.lsm % K.smite.everyNth === 0 && t.alive) { const s = spec(u, K.smite); const d = dealDamage(F, u, t, rollDice(s.n, s.x, crit) + s.flat, 'radiant', { crit }) || 0; if (d > 0) heal(F, u, u, Math.round(d * K.smite.healShare));
+        const WD = u.t2 === 0 && K.t2.warden; if (WD && t.alive) applyControl(F, u, t, 'root', WD.restrainSeconds); } },
+    onStart(F, u) { const BR = u.t2 === 1 && K.t2.bruiser; if (BR) u.as += BR.attackSpeed; },
+    // Garden of Faith: a zone around where she stands; allies in it heal every second.
+    perSecond(F, u) { const G = u.garden; if (!G || G.until <= F.t) return; const s = spec(u, K.garden.heal);
+      for (const a of alliesOf(F, u, true).filter(a => Math.max(Math.abs(a.x - G.x), Math.abs(a.y - G.y)) <= K.garden.radius)) heal(F, u, a, rollDice(s.n, s.x) + s.flat); },
+    ab: { can: (F, u) => hasTarget(F, u),
+      cast(F, u, r) { u.garden = { x: u.x, y: u.y, until: F.t + byRoll(K.garden.seconds, r) }; ev(F, { k: 'garden', s: u, at: { x: u.x, y: u.y }, r: K.garden.radius, dur: byRoll(K.garden.seconds, r) }); } },
+  }; },
+  vela: c => { const K = c.cast2; return { dmgAb: true,
+    // Ki: she gains Ki when a foe with Necrosis hits her; each Ki is HP regen. Plague Mask: her attacks apply Necrosis.
+    onHitTaken(F, u, src) { if (!src || src.side === u.side || !(src.st.necrosis > 0) || u.counters.kiCd > F.t) return; u.counters.kiCd = F.t + K.ki.cooldown;
+      if ((u.ki || 0) < K.ki.max) { u.ki = (u.ki || 0) + 1; u.regen = (u.regen || 0) + K.ki.regenPerKi * (K.ki.perTier ? u.tier : 1); } },
+    onStrike(F, u, t) { const PM = u.t2 === 0 && K.t2.plagueMask; if (PM && t.alive) applyControl(F, u, t, 'necrosis', PM.necrosisSeconds); },
+    ab: { can: (F, u) => hasTarget(F, u),
+      cast(F, u, r) { const t = acquire(F, u); if (!t || !canHit(F, u, t)) return; const s = spec(u, K.harm.damage);
+        abHit(F, u, t, s.n, s.x, s.flat, 'magic', r); if (t.alive) stagger(F, u, t, byRoll(K.harm.stagger, r));
+        const HM = u.t2 === 1 && K.t2.handOfMercy;
+        for (let i = 1; i <= K.harm.drains; i++) u.pend.push({ t: K.harm.drainEvery * i, ab: true, fn: (F, u) => { if (!t.alive) return true; const d = spec(u, K.harm.drain);
+          const got = dealDamage(F, u, t, rollDice(d.n, d.x) + d.flat, 'magic', { ability: true }) || 0; applyControl(F, u, t, 'necrosis', K.harm.necrosisSeconds);
+          if (got > 0) { heal(F, u, u, got); if (HM) { const a = alliesOf(F, u).filter(a => a !== u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (a) heal(F, u, a, Math.round(got * HM.allyShare)); } } return true; } }); } },
+  }; },
+  zark: c => { const K = c.cast2; return { dmgAb: true, lastStand: true,
+    onStrike(F, u, t, dmg, crit) { if (u.st.rageT > 0 && K.rage.attack && t.alive) { const s = spec(u, K.rage.attack); dealDamage(F, u, t, rollDice(s.n, s.x, crit) + s.flat, 'phys', { crit }); } }, // Rage: while raging his attacks add damage
+    // Rage: whenever Zark casts, he Rages and takes half damage. Bear Roar: Stagger every foe next to him.
+    ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= K.roar.reach),
+      cast(F, u, r) { for (const o of foesOf(F, u).filter(o => dist(o, u) <= K.roar.reach)) stagger(F, u, o, byRoll(K.roar.stagger, r));
+        const BT = u.t2 === 0 && K.t2.bearTotem; u.st.rageT = byRoll(K.rage.seconds, r) + (BT ? BT.extraSeconds : 0); u.st.rageDr = K.rage.dr; ev(F, { k: 'rage', t: u });
+        const WT = u.t2 === 1 && K.t2.wolfTotem; if (WT) for (const a of alliesOf(F, u).filter(a => a !== u && dist(a, u) <= 1)) { a.st.haste = Math.max(a.st.hasteT > 0 ? a.st.haste : 0, WT.allyAttackSpeed); a.st.hasteT = Math.max(a.st.hasteT || 0, u.st.rageT); } } },
+  }; },
+  arthur: c => { const K = c.cast2;
+    const burst = (F, u, sec) => { u.st.haste = Math.max(u.st.hasteT > 0 ? u.st.haste : 0, K.alert.attackSpeed); u.st.hasteT = Math.max(u.st.hasteT || 0, sec); u.st.sprint = K.alert.moveSpeed; u.st.sprintT = Math.max(u.st.sprintT || 0, sec); };
+    return { dmgAb: true,
+    // Alert: a burst of attack and move speed at the start of every fight, and again whenever he switches to a new target.
+    onStart(F, u) { burst(F, u, K.alert.seconds); if (u.t2 === 1 && K.t2.initiative) u.charge = u.maxCharge; },
+    tick(F, u) { const t = u.target; if (t && t.alive && u.lastTgt && t !== u.lastTgt && u.lastTgt !== t) burst(F, u, K.alert.switchSeconds); if (t && t.alive) u.lastTgt = t; },
+    ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= 1),
+      cast(F, u, r) { const s = spec(u, K.sweep.damage), w = spec(u, K.sweep.wardPerFoe); let n = 0; const TR = u.t2 === 0 && K.t2.trip;
+        for (const o of foesOf(F, u).filter(o => dist(o, u) <= 1)) { abHit(F, u, o, s.n, s.x, s.flat, 'phys', r, { area: true }); n++; if (TR && o.alive) stagger(F, u, o, TR.stagger); }
+        let ward = 0; for (let i = 0; i < n; i++) ward += rollDice(w.n, w.x, r.crit) + w.flat; if (ward > 0) addWard(F, u, u, ward, false); } },
+  }; },
+};
 const HEROES = {};
 for (const id in HC) {
   if (HC[id].enabled === false) continue; // switched off (e.g. Toot, 25 Nov)
-  const c = HC[id], k = c.kit2 && KITS2[id] ? KITS2[id](c) : KITS[id] ? KITS[id](c) : {};
+  const c = HC[id], k = c.cast2 && KITS3[id] ? KITS3[id](c) : c.kit2 && KITS2[id] ? KITS2[id](c) : KITS[id] ? KITS[id](c) : {};
   const def = Object.assign({
     id, cfg: c, name: c.name, anc: c.ancestry, cls: c.class, sub: c.subclass, role: c.role, pro: c.pronouns,
     job: c.job, stats: STAT_KEYS.map(s => c.stats[s]), key: c.key, ac: c.ac, sr: c.sr, evasion: c.evasion || 0, range: c.range,

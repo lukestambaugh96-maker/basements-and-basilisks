@@ -2644,6 +2644,10 @@
         if (fxMgr && fxMgr.spawnTentacleRise) fxMgr.spawnTentacleRise(e.s, e.t);
       } else if (e.k === 'tentSlam' && e.from) {
         if (fxMgr && fxMgr.spawnTentacleSlam) fxMgr.spawnTentacleSlam(e.from, e.cells);
+      } else if (e.k === 'rage' && e.t) {
+        S.floaters.push({ x: e.t.x, y: e.t.y - 0.65, text: 'Rage', color: '#ff5a3c', t: 0, dur: 0.95, big: true });
+      } else if (e.k === 'garden' && e.s) {
+        S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Garden of Faith', color: '#8fe28a', t: 0, dur: 0.95, big: true });
       } else if (e.k === 'dragonBreath' && e.s) {
         if (fxMgr && fxMgr.spawnDragonBreath) fxMgr.spawnDragonBreath(e.s, e.to);
         S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Dragon Breath', color: '#ffb030', t: 0, dur: 0.95, big: true });

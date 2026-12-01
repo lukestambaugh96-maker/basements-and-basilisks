@@ -1919,6 +1919,39 @@
       }
     }
 
+    // Cast pass 2: Mother Laurel's Garden of Faith (healing squares) and Bram's Forge Aura (embers around him).
+    for (const u of (F.units || [])) {
+      if (!u.alive) continue;
+      const G = u.garden;
+      if (G && G.until > (F.t || 0)) {
+        const R = (u.def && u.def.cfg && u.def.cfg.cast2 && u.def.cfg.cast2.garden) ? u.def.cfg.cast2.garden.radius : 1;
+        const left = G.until - (F.t || 0), fade = Math.min(1, left / 0.5);
+        for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+          const { cx, cy } = cc(G.x + dx, G.y + dy);
+          ctx.save(); ctx.globalAlpha = 0.8 * fade;
+          ctx.fillStyle = 'rgba(96,200,112,0.18)'; ctx.strokeStyle = 'rgba(150,230,140,0.45)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.rect(cx - T * 0.46, cy - T * 0.46, T * 0.92, T * 0.92); ctx.fill(); ctx.stroke();
+          for (let i = 0; i < 3; i++) { // small flowers swaying
+            const fx = cx + Math.sin(i * 2.1 + dx * 1.7 + dy) * T * 0.26, fy = cy + Math.cos(i * 1.7 + dy * 2.3 + dx) * T * 0.24;
+            const sw = Math.sin(t * 2 + i + dx + dy) * T * 0.02, r = T * 0.045;
+            ctx.fillStyle = i === 1 ? '#fff3a8' : '#f4fff0';
+            for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + t * 0.6; ctx.beginPath(); ctx.arc(fx + sw + Math.cos(a) * r, fy + Math.sin(a) * r, r * 0.7, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#f0c040'; ctx.beginPath(); ctx.arc(fx + sw, fy, r * 0.55, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      if (u.id === 'bram' && u.def && u.def.cfg && u.def.cfg.cast2) {
+        const { cx, cy } = cc(u.x, u.y);
+        ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(t * 3) * 0.1;
+        ctx.strokeStyle = 'rgba(255,132,40,0.65)'; ctx.lineWidth = 2; ctx.setLineDash([5, 6]); ctx.lineDashOffset = -t * 18;
+        ctx.strokeRect(cx - T * 1.45, cy - T * 1.45, T * 2.9, T * 2.9); ctx.setLineDash([]);
+        for (let i = 0; i < 4; i++) { const ph = (t * 0.7 + i * 0.25) % 1, a = i * 1.9 + t * 0.4; ctx.fillStyle = i % 2 ? '#ffd060' : '#ff7a28';
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * T * 1.1, cy + Math.sin(a) * T * 1.1 - ph * T * 0.4, 2.2 * (1 - ph) + 0.8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+
     // Leagues' spectral tentacles: a token in each square they hold, swaying, rising in when summoned.
     if (F.tentacles && F.tentacles.length) {
       for (const tn of F.tentacles) {
