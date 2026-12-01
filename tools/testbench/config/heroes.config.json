@@ -1057,6 +1057,7 @@
     },
     "leagues": {
       "name": "Leagues",
+      "cast1": { "tentacles": { "summon": { "low": 1, "mid": 2, "high": 3 }, "max": 4, "slam": { "dice": "1d4", "perTier": true, "bonus": "CHA", "bonusMult": 2 }, "riptide": { "shove": 1 }, "grasping": { "startTentacles": 1, "slow": 0.3, "slowSeconds": 1 } }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Sea Elf",
       "kit2": {
         "pact": { "cooldown": 2.5, "damage": { "dice": "1d8", "perTier": true, "bonus": "CHA" }, "slow": 0.3, "slowSeconds": 2 },
@@ -1074,7 +1075,7 @@
       "pronouns": "they/them",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
+      "abilityMods": [],
       "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 12, "WIS": 10, "CHA": 16 },
       "key": "CHA",
       "ac": 12,

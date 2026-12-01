@@ -274,14 +274,15 @@ const HERO_CARDS = {
     ],
   },
   leagues: {
-    feature: 'Pact: Spectral tentacle lashes Hexed foes every 2.5s for 1d8/tier + CHA magic damage and Slows them 30% (2s).',
+    feature: 'Pact: Spectral tentacles hold squares next to his Hexed foe (up to 4; they last the fight and block the square). Leagues attacks Hexed foes first, and each attack makes every tentacle next to the target slam a 2-square line through it for 1d4/tier + 2×CHA magic damage. When his Hexed foe dies, the Hex moves to the foe nearest the most tentacles.',
     abilityName: 'Abyssal Surge',
-    ability: 'Apply Hex, blast the target for 3d6/tier + 2×CHA magic damage, and push them 1 square back.',
+    ability: 'Hex a foe in range and raise 1 / 2 / 3 spectral tentacles in empty squares next to it.',
     paths: [
-      { name: 'Riptide Torrent', text: 'Basic attacks pierce behind the target for 1d8/tier + CHA magic damage and push Hexed foes 1 square.' },
-      { name: 'Grasping Tentacles', text: 'Hex the nearest foe at fight start; tentacles lash twice as fast (1.25s) and Restrain every 2nd lash (1.5s).' },
+      { name: 'Riptide Torrent', text: 'Slams shove the foe in the second square 1 square further, crowding foes together.' },
+      { name: 'Grasping Tentacles', text: 'Start each fight with Hex and 1 tentacle on the nearest foe. Slams Slow every foe they hit 30% for 1s.' },
     ],
   },
+
   ylowyn: {
     feature: 'Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.',
     abilityName: "Flumphry's Spores",
