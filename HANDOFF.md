@@ -141,3 +141,8 @@ Workflow per batch: Luke gives a one-line direction per hero (or "your call") â†
 
 - GitHub: this repo. All bench work, presets and docs are on branch `testbench-bots-and-replay-tests` (PR #6), merged into `main` on 27 Nov if the merge succeeded (check `git log main`).
 - claude.ai Project "Basement & Basilisks" mirrors the bench (`claude/testbench/`, one-file `testbench-bundle.js`) and the docs (`claude/v0.25b-*.md`), plus artifacts that can't be opened from here: the Design Bible (class-feature rules section), the B&B design review page (cards and rulings), the balance model sheet (incl. Benchmarks by tier), the hero performance sheet and the Nezznar boss check sheet. Their substance is in this file and `docs/v0.25/`.
+
+
+## 30 Nov: damage targets and enemy damage
+- Job damage targets raised (rules.config.json jobTargets): frontline 3-5, brawler and attacker 5-6, caster 5.5-6.5. Support unchanged.
+- Luke wants enemies to deal more damage too. That belongs to the encounter pass: raise enemy damage, then recheck fight-EHP targets and the whole-run and boss numbers.

@@ -141,8 +141,8 @@
         340
       ],
       "dps": [
-        2,
-        3
+        3,
+        5
       ]
     },
     "brawler": {
@@ -151,8 +151,8 @@
         260
       ],
       "dps": [
-        4,
-        5
+        5,
+        6
       ]
     },
     "attacker": {
@@ -161,8 +161,8 @@
         210
       ],
       "dps": [
-        4,
-        5
+        5,
+        6
       ],
       "abilityShareMax": 0.35
     },
@@ -172,8 +172,8 @@
         190
       ],
       "dps": [
-        4.5,
-        5.5
+        5.5,
+        6.5
       ],
       "abilityShareMin": 0.5
     },
@@ -195,7 +195,8 @@
         0.25
       ]
     },
-    "_calibrated": "Frontline effective HP is anchored to the five tanks approved 24-25 Nov (about 300); brawler to Zark and Arthur (about 220-230); the rest from the Act 1 reference fight."
+    "_calibrated": "Frontline effective HP is anchored to the five tanks approved 24-25 Nov (about 300); brawler to Zark and Arthur (about 220-230); the rest from the Act 1 reference fight.",
+    "_targets30Nov": "30 Nov (Luke): tank damage target raised to 3-5 (tanks whose damage comes from their defence, like Gilthrax's breath, are fine); damage dealers raised 1 point. Enemy damage goes up next, so fight EHP targets get rechecked in the encounter pass."
   },
   "itemLevers": {
     "_about": "What items are allowed to change (Luke, 30 Nov). Every item effect should map to one of these, so players can read where a hero's power comes from. node bench.js levers lists items outside the menu (the to-do list for the item pass).",

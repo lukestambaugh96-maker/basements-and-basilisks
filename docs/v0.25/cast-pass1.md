@@ -119,8 +119,7 @@ Per-cell noise is about ±3 points.
 ## Open points for Luke
 - **Leagues and Nettle** lean on charge rate, which no item gives yet (the lever menu allows it). The item pass needs a charge-rate item at every rarity.
 - **Rico** still casts rarely (1.4 per 30s). He's an attack-charged brawler with a 100-charge ability, and the cast is now his setup. A smaller ability (60 charge) would make the duel more frequent; it's a one-number change if you want it.
-- **Gilthrax's damage** is 4.8/s, also above the frontline target, because broken Wards become breath. Same call as Maim.
-- **Lady Maim's damage** is now 6.2/s, above the frontline target of 2–3 (she was already above it at 3.8). That's built in: her healing comes from her damage. Retarget her job to brawler-level damage, or accept it as a drain tank.
+- **Damage targets raised (Luke, 30 Nov):** tanks 2–3 → **3–5** damage/s (Gilthrax's 4.8 is now on target); brawlers and attackers 4–5 → **5–6**; casters 4.5–5.5 → **5.5–6.5**. Still flagged high: Lady Maim 6.2 and Durn 6.1. Now flagged low: Bram 2.1, Kaska 3.9, Rico 4.3, Naill 4.5, Lumen 4.3, and the casters Cinder, Gains, Orlo and Chuk (4.6–4.9). Enemy damage goes up next, so the fight-EHP targets get rechecked in the encounter pass.
 
 ## Reproduce
 ```
