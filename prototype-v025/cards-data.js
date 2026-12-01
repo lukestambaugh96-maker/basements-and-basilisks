@@ -94,14 +94,15 @@ const HERO_CARDS = {
     ],
   },
   nettle: {
-    feature: 'Pact: Basic attacks deal +1d4 bonus magic damage to Hexed foes. Whenever a Hexed foe dies, Nettle gains a 2d8/tier + CHA Ward.',
+    feature: 'Pact: Nettle\u2019s attacks on a Hexed foe add 1 Burn (Burn stacks). When a Hexed foe dies, it explodes for 2d6/tier + CHA magic damage to adjacent foes, Burns them (2/tier), and Hex jumps to the nearest foe.',
     abilityName: 'Hex Blast',
-    ability: 'Apply Hex, deal magic damage, and inflict Burn (0 / 2 / 4+ per tier).',
+    ability: 'Hex the target, blast it for 3d6/tier + 2×CHA magic damage, and Burn it (0 / 2 / 4+ per tier).',
     paths: [
-      { name: 'Hellfire Pact', text: 'When a Hexed foe dies, it explodes for 2d6/tier magic damage to adjacent foes and Hex jumps to the nearest enemy.' },
-      { name: "Fiend's Favor", text: 'Pact Ward is doubled and grants +30% attack speed for 4s.' },
+      { name: 'Hellfire Pact', text: 'Explosions reach 2 squares and Hex every foe they hit.' },
+      { name: "Fiend's Favor", text: 'Each Hex jump gives Nettle +30% attack speed for 4s and +20 charge.' },
     ],
   },
+
   pillar: {
     feature: 'Rage: Gain +1 Rage stack for every 2nd hit Pillar takes. Each Rage stack adds +1 physical damage to Maul of Faith. Basic attacks also splash 1d4/tier to adjacent foes and Slow 25% for 1.5s.',
     abilityName: 'Earthshaker Quake',

@@ -581,6 +581,8 @@ Object.assign(KITS2, {
         const bp = byRoll(A.burnPerTier, r); if (bp > 0) addBurn(F, u, t, bp * u.tier + (r.band === 'High' ? A.burnHighBonus : 0));
       } },
     onStrike(F, u, t, dmg, crit) {
+      const SB = c.cast1 && c.cast1.fuse && c.cast1.fuse.hitBurn; // Luke, 1 Dec: her attacks on a Hexed foe add Burn (stacks, refreshes)
+      if (SB && t.st.hexed && t.alive) addBurn(F, u, t, (t.st.burnT > 0 ? t.st.burn || 0 : 0) + SB);
       if (t.st.hexed && t.alive && K.hexBonus && !(c.cast1 && c.cast1.fuse)) { const s = spec(u, K.hexBonus); dealDamage(F, u, t, rollDice(s.n, s.x, crit) + s.flat, 'magic', { crit }); }
     },
     // Pact of the Fiend: whenever any Hexed foe dies, Nettle gains a Ward.

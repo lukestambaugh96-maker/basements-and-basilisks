@@ -370,6 +370,8 @@
     },
     "nettle": {
       "name": "Nettle",
+      "abilityMods": ["CHA"],
+      "cast1": { "fuse": { "explosion": { "dice": "2d6", "perTier": true, "bonus": "CHA" }, "burn": 2, "hitBurn": 1, "cascade": { "radius": 2 }, "fiendsFavor": { "attackSpeed": 0.3, "seconds": 4, "charge": 20 } }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Halfling",
       "kit2": {"hexBonus": {"dice": "1d4"}, "pactWard": {"dice": "2d8", "perTier": true, "bonus": "CHA"}, "t2": {"hellfirePact": {"explosion": {"dice": "2d6", "perTier": true}}, "fiendsFavor": {"wardMultiplier": 2, "attackSpeed": 0.3, "seconds": 4}}},
       "class": "Warlock",
