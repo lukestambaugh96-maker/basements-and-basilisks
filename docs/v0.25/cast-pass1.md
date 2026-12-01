@@ -110,7 +110,6 @@ Per-cell noise is about ±3 points.
 **Nezznar boss check** (A / B / C, average of 3 seeds): 79 / 74 / 36% → 76 / 70 / 34%. One hero at a time, Sir Dane costs about 2 points and the others 0–1.
 
 ## Open points for Luke
-- **Leagues' paths** need reworking for tentacles (pitch in his section).
 - **Leagues and Nettle** lean on charge rate, which no item gives yet (the lever menu allows it). The item pass needs a charge-rate item at every rarity.
 - **Rico** still casts rarely (1.4 per 30s). He's an attack-charged brawler with a 100-charge ability, and the cast is now his setup. A smaller ability (60 charge) would make the duel more frequent; it's a one-number change if you want it.
 - **Lady Maim's damage** is now 6.2/s, above the frontline target of 2–3 (she was already above it at 3.8). That's built in: her healing comes from her damage. Retarget her job to brawler-level damage, or accept it as a drain tank.
