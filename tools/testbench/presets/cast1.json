@@ -1,13 +1,6 @@
 {
   "_about": "Cast rework pass 1 (30 Nov proposal, not in the config): Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska. See docs/v0.25/cast-pass1.md. Run with --preset cast1.",
   "edits": {
-    "heroes.dane.cast1": {
-      "duelSmites": {
-        "low": 2,
-        "mid": 3,
-        "high": 4
-      }
-    },
     "heroes.gilthrax.cast1": {
       "noTaunt": true,
       "breath": {

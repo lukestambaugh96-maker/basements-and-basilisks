@@ -42,10 +42,10 @@ const HERO_CARDS = {
   dane: {
     feature: 'Smite: Divine Smite deals +1d8/tier Radiant damage on hit.',
     abilityName: 'Compelled Duel',
-    ability: 'Taunt a foe within 3 squares for 2 / 3 / 4s, gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward, and empower your next attack with Divine Smite.',
+    ability: 'Taunt the deadliest foe within 3 squares for 2 / 3 / 4s and gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward. Your next 2 / 3 / 4 attacks on that foe Smite.',
     paths: [
       { name: 'Duelist', text: 'Each dueled foe that dies permanently adds +1d8 to Divine Smite for the rest of the run (max +5d8).' },
-      { name: 'Retribution', text: 'Whenever Dane is hit while his Ward holds, he triggers Divine Smite back on the attacker.' },
+      { name: 'Retribution', text: 'When his dueled foe hits Dane, his next attack Smites.' },
     ],
   },
   lorcan: {

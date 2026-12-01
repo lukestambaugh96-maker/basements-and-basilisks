@@ -168,6 +168,7 @@
     },
     "dane": {
       "name": "Sir Dane",
+      "cast1": { "duelSmites": { "low": 2, "mid": 3, "high": 4 }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Human",
       "class": "Paladin",
       "subclass": "Oath of Devotion",
