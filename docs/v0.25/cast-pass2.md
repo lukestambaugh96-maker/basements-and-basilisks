@@ -106,7 +106,7 @@ Pillar's and Durn's paths still mention the old Rage stacks and need rewriting.
 - **Class keywords restored:** Gilthrax's feature is Action Surge (Dragon Breath) again, as Luke specified; Arthur's Alert is written as his Action Surge. Bram's Channel Divinity is an open question.
 
 ## Open points for Luke
-- **Bram** is still below the tank toughness band (256 vs 280–340) and above the damage band (6.7 vs 3–5): a damage tank.
+- **Bram:** with the Burn regen his toughness is 282 (inside the band); his damage is still above it (6.5 vs 3–5). His Channel Divinity needs a ruling.
 - **Zark (50%) and Juniper (43%)** now top the frontline. Fine while enemy damage is due to rise; trim if they stay on top after the encounter pass.
 - **Paths:** most are flat or small. A rewrite pass is next.
 
