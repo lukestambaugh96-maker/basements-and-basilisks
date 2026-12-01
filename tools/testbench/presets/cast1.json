@@ -1,0 +1,103 @@
+{
+  "_about": "Cast rework pass 1 (30 Nov proposal, not in the config): Sir Dane, Gilthrax, Sister Victory, Leagues, Nettle, Rico, Falcorn, Kaska. See docs/v0.25/cast-pass1.md. Run with --preset cast1.",
+  "edits": {
+    "heroes.dane.cast1": {
+      "duelSmites": {
+        "low": 2,
+        "mid": 3,
+        "high": 4
+      }
+    },
+    "heroes.gilthrax.cast1": {
+      "noTaunt": true
+    },
+    "heroes.lady_malice.cast1": {
+      "holdGround": {
+        "seconds": {
+          "low": 2,
+          "mid": 3,
+          "high": 4
+        },
+        "slow": 0.3,
+        "weaken": 0.15,
+        "heal": {
+          "dice": "1d6",
+          "perTier": true,
+          "bonus": "CON"
+        }
+      }
+    },
+    "heroes.leagues.cast1": {
+      "leash": {
+        "damage": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "pull": {
+          "low": 1,
+          "mid": 2,
+          "high": 3
+        },
+        "restrainSeconds": {
+          "low": 1,
+          "mid": 1.5,
+          "high": 2
+        },
+        "undertow": 1
+      }
+    },
+    "heroes.nettle.cast1": {
+      "fuse": {
+        "explosion": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "burn": 2,
+        "cascade": {
+          "radius": 2
+        },
+        "fiendsFavor": {
+          "attackSpeed": 0.3,
+          "seconds": 4,
+          "charge": 20
+        }
+      }
+    },
+    "heroes.nettle.abilityMods": [
+      "CHA"
+    ],
+    "heroes.rico.cast1": {
+      "isolate": {
+        "shove": 1,
+        "heal": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "panacheKillCharge": 40
+      }
+    },
+    "heroes.falcorn.cast1": {
+      "rage": {
+        "killStacks": 2,
+        "killCharge": 40
+      }
+    },
+    "heroes.kaska.cast1": {
+      "selfHeal": true,
+      "noRestrain": true,
+      "formHp": {
+        "dice": "4d10",
+        "perTier": true,
+        "bonus": "CON"
+      }
+    },
+    "heroes.kaska.abilityMods": [
+      "STR",
+      "CON"
+    ],
+    "heroes.falcorn.kit2.dive.damage.dice": "4d10"
+  }
+}

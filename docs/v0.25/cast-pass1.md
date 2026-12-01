@@ -1,0 +1,118 @@
+# Cast rework pass 1: Luke's shortlist (30 Nov 2026, proposal)
+
+The eight heroes Luke flagged for unclear or overlapping kits: **Sir Dane, Gilthrax, Sister Victory, Leagues, Nettle, Rico, Falcorn, Kaska.** Each gets one clean loop, a subtype and named levers from the item lever menu. Directions come from the Kit Taxonomy's overlap fixes. Nothing is in the live config: run with `--preset cast1`. Rule each hero Approved, Rejected or with a note.
+
+What each one fixes:
+- **Taunt + Ward tanks:** Dane keeps the duel. Gilthrax loses the Taunt. Victory trades Taunt for area control.
+- **Hex blasters:** Nettle's Hex becomes a fuse and Leagues' Hex becomes a leash.
+- **Dodge duelists:** Rico drops Evasion and picks the fight instead.
+- **Backline divers:** Falcorn chains kills and Kaska lands and endures.
+- **No scaling hook:** Falcorn gets one (charge rate).
+- **Ward/self-heal balance:** two Wards become self-heals (Victory, Rico) and Kaska heals herself instead of an ally.
+
+## Sir Dane: the duel (Bulwark · Martial/Faith)
+**Loop:** pick the deadliest foe, Ward up, and Smite it until the duel ends.
+- **Smite:** Divine Smite deals +1d8/tier Radiant damage.
+- **Compelled Duel (100 charge):** Taunt the deadliest foe within 3 squares for 2 / 3 / 4s and gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward. **Your next 2 / 3 / 4 attacks on that foe Smite** (was: the next attack).
+- Paths unchanged (Duelist: dueled kills add Smite dice all run; Retribution).
+- **Levers:** CHA (Ward), on-hit dice (every dueling swing carries them), HP/armour. Attack speed only delivers the fixed Smites sooner.
+
+## Gilthrax: the hoard (Bulwark · Martial)
+**Loop:** Ward up with treasure, get hit, and the broken Ward pays back one attack per item.
+- **Action Surge:** When his Ward breaks, Gilthrax takes 1 extra weapon attack per item held (max 3).
+- **Gilded Bulwark (100):** Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare or better). **No Taunt** (was: Taunt adjacent foes).
+- Paths unchanged (Dragon's Retort, Gilded Scales).
+- **Levers:** items held (any item), CON.
+
+## Sister Victory: hold the ground (Heavy · Martial/Magic)
+**Loop:** plant herself, bog down everything around her, heal off the crowd, and grow from every kill in her aura.
+- **Conquest Aura:** unchanged (+6 max HP per kill inside it, all run).
+- **Conquering Presence (100):** Foes within 2 squares are **Slowed 30% and Weakened 15%** for 2 / 3 / 4s and take 1d4/tier magic damage + Smite. **Victory heals 1d6/tier per foe hit + 2×CON** (was: Taunt and a Ward).
+- Paths unchanged. Aura of Dominion now repeats the cast's Slow/Weaken as a constant aura; if you like the base, I'd change that path in pass 2.
+- **Levers:** CON and HP (heal size, harvested HP), regeneration.
+
+## Leagues: the leash (Marksman · Magic, control)
+**Loop:** grab the farthest foe, drag it into the party and hold it there; tentacles punish it when it fights back.
+- **Pact:** unchanged (tentacle lashes Hexed foes that attack, every 2.5s, 1d8/tier + CHA, Slow 30%).
+- **Abyssal Surge (100):** Hex the **farthest** foe in range, blast it for **2d6/tier** + 2×CHA (was 3d6), **drag it 1 / 2 / 3 squares toward Leagues and Restrain it 1 / 1.5 / 2s** (was: push it away).
+- **Riptide Torrent (path A):** Surge also drags every foe next to the target 1 square (was: piercing attacks). Grasping Tentacles unchanged.
+- **Levers:** charge rate (more drags), CHA.
+
+## Nettle: the fuse (Marksman · Magic, over time)
+**Loop:** Hex one foe, burn it down, and when it dies the curse explodes and jumps.
+- **Pact:** When a Hexed foe dies, it **explodes for 2d6/tier + CHA** magic damage to adjacent foes, Burns them (2/tier), and **Hex jumps to the nearest foe** (was: Nettle gains a Ward; this was path A). The +1d4 on attacks against Hexed foes is gone.
+- **Hex Blast (100):** Hex the target, blast it for 3d6/tier + 2×CHA magic damage, and Burn it (0 / 2 / 4+ per tier). The card now prints the CHA it already added.
+- **Hellfire Pact (A):** explosions reach 2 squares and Hex every foe they hit. **Fiend's Favor (B):** each Hex jump gives +30% attack speed for 4s and +20 charge.
+- **Levers:** charge rate (more fuses lit), CHA.
+
+## Rico: pick the fight (Slayer · Martial)
+**Loop:** shove one foe away from its friends, follow it in, and win the one-on-one.
+- **Sneak Attack:** every 2.5s, a strike on a foe no other hero is fighting, **or on the foe Rico is dueling**, deals +2d6/tier + DEX.
+- **Fancy Footwork (100):** **Shove your target 1 square away from its nearest ally and step in after it**, Taunt it for 1.5 / 2.5 / 3.5s, trigger Sneak Attack, and **heal 2d6/tier + 2×CHA** (was: a Ward and +20% Evasion).
+- **Master Duelist (A):** unchanged. **Panache (B):** Footwork steals 3 AC from the dueled foe for 4s, and **killing it restores 40 charge** (was: charge when he evades).
+- **Levers:** DEX (Sneak Attack), on-hit dice, attack speed.
+
+## Falcorn: chain the dive (Reaper · Martial)
+**Loop:** dive the backline, and every kill reloads the next dive.
+- **Rage:** **each kill grants +2 Rage (+2 Falcon Dive damage each) and restores 40 charge** (was: Rage also from attacks, +1 attack damage per stack).
+- **Falcon Dive (100):** Soar untargetable (0.8s), then slam the farthest foe for **4d10/tier** + 2×STR (+2 per Rage) (was 3d8). High splashes half to adjacent foes and Stuns them 1s.
+- Paths unchanged (Apex Predator, Gale Wings).
+- **Levers:** charge rate and starting charge (his missing hook), STR.
+
+## Kaska: land and endure (Slayer · Martial)
+**Loop:** pounce on the farthest foe and fight it out in Moon Beast form, healing herself with every hit.
+- **Wild Shape:** In Moon Beast form, Kaska gains +25% attack speed and **her hits heal Kaska 1d4/tier** (was: the lowest-HP ally).
+- **Moon Pounce (180):** On Mid/High, leap to the farthest foe, strike for 5d8/tier + 3×STR, and enter Moon Beast form with **4d10/tier + 3×CON bonus HP** (was: also heal an ally and Restrain).
+- Panther / Dire Bear: unchanged, except heal-on-hit heals Kaska. Role becomes Damage (no longer Support).
+- **Levers:** CON and HP (form HP), attack speed (heal on hit), STR.
+
+## Test results (tier 1, `jobs`, 200 fights per hero; old → proposal)
+
+| Hero | Win | Dies | Ally dies | Fight EHP | Damage/s | Casts / 30s | Value / cast |
+|---|---|---|---|---|---|---|---|
+| Sir Dane | 37 → 36% | 93 → 92% | 68 → 68% | 328 → 335 | 3.4 → 3.3 | 4.6 → 4.9 | 20 → 20 |
+| Gilthrax | 27 → 26% | 97 → 97% | 78 → 79% | 283 → 283 | 2.3 → 2.3 | 3.5 → 3.5 | 13 → 13 |
+| Sister Victory | 34 → **42%** | 94 → **85%** | 71 → 64% | 295 → 308 | 3.8 → 3.4 | 4.3 → 4.6 | 21 → 23 |
+| Leagues | 37 → 39% | 74 → 73% | 80 → 77% | 166 → 166 | 5.1 → 4.7 | 2.3 → 2.3 | 19 → 17 |
+| Nettle | 34 → 32% | 77 → 81% | 82 → 82% | 189 → 172 | 5.2 → 5.5 | 2.2 → 2.1 | 10 → 11 |
+| Rico | 27 → 25% | 98 → 98% | 78 → 80% | 218 → 212 | 4.3 → 4.3 | 1.5 → 1.4 | 21 → 17 |
+| Falcorn (4d10 dive) | 32 → 30% | 77 → 78% | 78 → 79% | 191 → 191 | 5.0 → 5.2 | 1.4 → 2.0 | 24 → 24 |
+| Kaska | 31 → 30% | 91 → 92% | 77 → 78% | 210 → 208 | 3.9 → 3.9 | 0.6 → 0.5 | 53 → 49 |
+
+Win changes under about 3 points are noise. Every hero stays inside their job's targets.
+
+**What the levers are worth** (`buffs`, items removed, win % points added for +3 key score / +3 CON / +30% attack speed; old → proposal):
+
+| Hero | Key +3 | CON +3 | Speed +30% | Read |
+|---|---|---|---|---|
+| Sir Dane | +4 → **+9** | +8 → +11 | +2 → +6 | CHA now pays (Ward) |
+| Sister Victory | +3 → **+9** | +3 → **+9** | +3 → +2 | CON is her stat (heal and HP); attack speed doesn't feed her |
+| Kaska | −2 → +5 | +0 → **+16** | +0 → **+21** | form HP and heal-on-hit: clear levers |
+| Falcorn | +2 → +5 | +4 → +4 | +12 → +13 | (charge rate isn't in this test; kills now refund charge) |
+| Gilthrax | +11 → +8 | +11 → +8 | +2 → +5 | unchanged: item count and CON |
+| Leagues | +10 → +5 | +4 → +5 | +15 → +15 | |
+| Nettle | +9 → +7 | +0 → +0 | +5 → +3 | |
+| Rico | +0 → +2 | +7 → +2 | +6 → +4 | |
+
+Per-cell noise is about ±3 points.
+
+**Ability-off test** (win points lost with the hero's ability off, old → proposal): Dane 36 → 32, Gilthrax 29 → 25, Victory 19 → 17, Leagues 19 → 18, Nettle 14 → 16, Falcorn 19 → 16, **Kaska 3 → 11** (her cast now carries the kit), Rico 11 → 7 (his cast sets up the duel; Sneak Attack does the work).
+
+**Whole runs** (300 per bot, seed 20000): never buys / sensible / engine **0 / 66 / 66% → 0 / 66 / 68%.**
+
+**Nezznar boss check** (A / B / C, average of 3 seeds): 79 / 74 / 36% → 76 / 70 / 34%. One hero at a time, Sir Dane costs about 2 points and the others 0–1.
+
+## Open points for Luke
+- **Leagues and Nettle** lean on charge rate, which no item gives yet (the lever menu allows it). The item pass needs a charge-rate item at every rarity.
+- **Rico** still casts rarely (1.4 per 30s). He's an attack-charged brawler with a 100-charge ability, and the cast is now his setup. A smaller ability (60 charge) would make the duel more frequent; it's a one-number change if you want it.
+- **Aura of Dominion** (Victory, path A) overlaps her new base cast; reword it in pass 2 if you approve the base.
+
+## Reproduce
+```
+cd tools/testbench
+node bench.js jobs dane gilthrax lady_malice leagues nettle rico falcorn kaska --n 200 [--preset cast1]
+node bench.js buffs dane gilthrax lady_malice leagues nettle rico falcorn kaska --only stat,as --n 100 [--preset cast1]
+node bench.js castoff --n 100 [--preset cast1]
+node bench.js bots bare sensible engine --n 300 --seed 20000 [--preset cast1]
+node bench.js bosscheck --n 150 [--seed 30000] [--preset cast1]
+```

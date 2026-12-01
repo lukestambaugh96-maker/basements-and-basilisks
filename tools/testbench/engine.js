@@ -369,7 +369,7 @@ function enterWildShape(F, u, hp, opts = {}) {
   u.formAs = opts.asBonus || 0;
   u.formThorns = opts.thorns || false;
   u.formPoison = opts.poisonOnHit || 0;
-  u.formHealHit = opts.healOnHit || null;
+  u.formHealHit = opts.healOnHit || null; u.formHealSelf = !!opts.healSelf;
   u.formCleave = opts.cleaveOnHit || null;
   u.formHealPounce = opts.healPounce || false;
   if (opts.atkDice) { const p = parseDice(opts.atkDice); u.atk.n = p.n; u.atk.x = p.x; if (p.flat) u.atk.flat = p.flat; }
@@ -488,7 +488,7 @@ function strike(F, u, t, o) {
   if (typeof onPostStrikeHook === 'function' && (u.t3 || u.t4 || F.homebrews.length || (u.def && (u.def.act2 || u.def.act3)))) onPostStrikeHook(F, u, t, dmg, crit);
   if (u.form && u.formHp > 0) {
     if (u.formPoison && t.alive) addPoison(F, u, t, u.formPoison);
-    if (u.formHealHit && dmg > 0) { const a2 = lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, rollDice(u.formHealHit.n, u.formHealHit.x) + (u.formHealHit.flat || 0)); }
+    if (u.formHealHit && dmg > 0) { const a2 = u.formHealSelf ? u : lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, rollDice(u.formHealHit.n, u.formHealHit.x) + (u.formHealHit.flat || 0)); }
     if (u.formCleave) for (const o of adjUnits(F, t, 'E')) dealDamage(F, u, o, rollDice(u.formCleave.n, u.formCleave.x) + (u.formCleave.flat || 0), 'phys', { area: true });
   }
   if (u.formHealPounce && dmg > 0) { const a2 = lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, Math.floor(dmg * u.formHealPounce)); }
