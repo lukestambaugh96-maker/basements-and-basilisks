@@ -628,6 +628,7 @@
       }
     },
     "gilthrax": {
+      "cast1": { "noTaunt": true, "breath": { "share": 0.5, "length": 2 }, "hoard": { "hpByRarity": { "Uncommon": 6, "Rare": 12, "Epic": 18, "Legendary": 24 }, "refundShare": 0.25 }, "_approved": "Luke, 1 Dec" },
       "name": "Gilthrax",
       "ancestry": "Gold Dragonborn",
       "kit2": {"ward": {"dice": "1d8", "perTier": true, "bonus": "CON", "low": "1d6", "high": "2d8"}, "wardPerItem": 5, "wardPerRareItem": 5, "maxSurgesPerBreak": 3, "surgesBare": 0, "t2": {"dragonsRetort": {"shareOfAbsorbed": 0.3, "sharePerItem": 0.15}, "gildedScales": {"acPerItem": 2, "srPerItem": 1}}},
@@ -653,7 +654,7 @@
         "interval": 1.75
       },
       "ability": {
-        "name": "Arcane Shield",
+        "name": "Gilded Bulwark",
         "castTime": 0.4,
         "ward": { "dice": "2d10", "perTier": true, "bonus": "CON", "low": "1d10", "high": "3d10" },
         "tauntAdjacentSeconds": { "low": 0, "mid": 1.5, "high": 2 }

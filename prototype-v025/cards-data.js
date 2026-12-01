@@ -148,11 +148,11 @@ const HERO_CARDS = {
     ],
   },
   gilthrax: {
-    feature: 'Action Surge: When Gilthrax’s Ward breaks, take 1 extra weapon attack per item held (up to 3). Gilded Bulwark gains +5 Ward per item (+5 more per Rare/Epic item).',
+    feature: 'Dragon Breath: Whenever a Ward on Gilthrax breaks, he breathes fire in a 2-square cone at his nearest foe, dealing half that Ward\u2019s size as magic damage.',
     abilityName: 'Gilded Bulwark',
-    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward (plus item bonus) and Taunt adjacent foes.',
+    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare/Epic item).',
     paths: [
-      { name: "Dragon's Retort", text: 'When Ward breaks, breathe fire in a 2-square cone dealing 30% (+15% per item) of absorbed damage as magic damage.' },
+      { name: 'Delicious Hoard', text: 'In the shop, Gilthrax can eat an item he holds. It\u2019s destroyed; he keeps its ability scores for the run and gains max HP (Uncommon +6, Rare +12, Epic +18), and you get 25% of its price back.' },
       { name: 'Gilded Scales', text: 'Gain +2 AC and +1 SR for every item Gilthrax holds.' },
     ],
   },

@@ -1,22 +1,6 @@
 {
   "_about": "Cast rework pass 1 (30 Nov proposal, not in the config): Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska. See docs/v0.25/cast-pass1.md. Run with --preset cast1.",
   "edits": {
-    "heroes.gilthrax.cast1": {
-      "noTaunt": true,
-      "breath": {
-        "share": 0.5,
-        "length": 2
-      },
-      "hoard": {
-        "hpByRarity": {
-          "Uncommon": 6,
-          "Rare": 12,
-          "Epic": 18,
-          "Legendary": 24
-        },
-        "refundShare": 0.25
-      }
-    },
     "heroes.lady_malice.cast1": {
       "spin": {
         "seconds": {

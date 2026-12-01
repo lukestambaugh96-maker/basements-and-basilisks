@@ -407,7 +407,7 @@
     gilthrax: {
       col: '#e2b638', col2: '#a65ce8',
       atk: { shape: 'heavySlash', col: '#f0c848', col2: '#a65ce8', sfx: 'heavySlash', lunge: 12 },
-      ab:  { shape: 'hexWard', col: '#f0c442', col2: '#b66ef5', sfx: 'hexShield', label: 'Arcane Shield', dur: 0.66, shake: 3 }
+      ab:  { shape: 'hexWard', col: '#f0c442', col2: '#b66ef5', sfx: 'hexShield', label: 'Gilded Bulwark', dur: 0.66, shake: 3 }
     },
     velith: {
       col: '#c42434', col2: '#443a58',
