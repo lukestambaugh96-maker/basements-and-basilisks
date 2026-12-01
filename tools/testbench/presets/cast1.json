@@ -93,6 +93,14 @@
           "perTier": true,
           "bonus": "CHA",
           "bonusMult": 2
+        },
+        "riptide": {
+          "shove": 1
+        },
+        "grasping": {
+          "startTentacles": 1,
+          "slow": 0.3,
+          "slowSeconds": 1
         }
       }
     },

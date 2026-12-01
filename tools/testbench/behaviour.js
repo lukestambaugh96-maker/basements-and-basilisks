@@ -1455,6 +1455,8 @@ Object.assign(KITS2, {
       onDeath(F, u) { if (TN && F.tentacles) { F.tentacles = F.tentacles.filter(t => t.owner !== u); syncTents(F); } },
       onStart(F, u) {
         if (TN) u.preferHexed = true;
+        const GR0 = TN && u.t2 === 1 && TN.grasping;
+        if (GR0) { const tg = nearest(tfoes(F, u), u); if (tg) { applyHex(F, u, tg); summonTents(F, u, tg, GR0.startTentacles); } return; } // Grasping Tentacles: start with a tentacle on the nearest foe
         const GT = u.t2 === 1 && K.t2.graspingTentacles;
         if (GT && GT.startHex) {
           const tg = nearest(tfoes(F, u), u);
@@ -1471,6 +1473,8 @@ Object.assign(KITS2, {
             const hit = new Set();
             for (const cl of cells) for (const o of foesOf(F, u)) if (o.alive && !hit.has(o) && (o === t ? cl === cells[0] : (o.x === cl.x && o.y === cl.y))) {
               hit.add(o); dealDamage(F, u, o, rollDice(sl.n, sl.x) + sl.flat, 'magic', { area: o !== t, onhit: true });
+              const GR = u.t2 === 1 && TN.grasping; if (GR && o.alive) applyControl(F, u, o, 'slow', GR.slowSeconds, GR.slow); // Grasping Tentacles: slams Slow
+              const RP = u.t2 === 0 && TN.riptide; if (RP && RP.shove && o.alive && o !== t) pushUnit(F, t, o, RP.shove); // Riptide Torrent: the foe beyond is shoved further down the line
             }
           }
           return;
