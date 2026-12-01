@@ -26,6 +26,10 @@
           "ac": 2
         },
         "temperedHammer": {}
+      },
+      "forgeRegen": {
+        "every": 3,
+        "perStack": 2
       }
     },
     "heroes.bram.abilityMods": [
@@ -167,7 +171,8 @@
         "attackSpeed": 1,
         "moveSpeed": 0.5,
         "seconds": 3,
-        "switchSeconds": 2
+        "switchSeconds": 2,
+        "onControlled": true
       },
       "sweep": {
         "damage": {
@@ -195,7 +200,8 @@
         "seconds": 5,
         "damage": 0.4,
         "chargeRate": 1
-      }
+      },
+      "diveLowest": true
     },
     "heroes.falcorn.kit2.dive.damage.dice": "4d10",
     "heroes.pillar.cast2": {
@@ -203,7 +209,8 @@
         "wardShare": 0.3,
         "drainPerSecond": 0.2,
         "attackSpeed": 0.4,
-        "splashRadius": 2
+        "splashRadius": 2,
+        "healRefills": true
       }
     },
     "heroes.durn.cast2": {

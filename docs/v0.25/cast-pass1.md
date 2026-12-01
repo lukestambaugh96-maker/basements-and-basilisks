@@ -19,7 +19,7 @@ What each one fixes:
 
 ## Gilthrax: the dragon's hoard (Bulwark · Martial) — Luke's design, 30 Nov
 **Loop:** Ward up with treasure. Every Ward on him that breaks comes back out as fire, and the hoard either stays on him (Scales) or goes into him (Hoard). With enough investment he's a raid boss.
-- **Dragon Breath (class feature, replaces Action Surge):** whenever **any** Ward on Gilthrax breaks, his own or an ally's, he breathes fire in a 2-square cone at his nearest foe for **half that Ward's size** as magic damage. Tying it to Ward size stops tiny Wards from spamming full breaths and makes him the payoff for Ward supports.
+- **Action Surge (class feature): Dragon Breath.** Whenever **any** Ward on Gilthrax breaks, his own or an ally's, he breathes fire in a 2-square cone at his nearest foe for **half that Ward's size** as magic damage. Tying it to Ward size stops tiny Wards from spamming full breaths and makes him the payoff for Ward supports.
 - **Gilded Bulwark (100):** a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare or better). No Taunt.
 - **Delicious Hoard (path A, replaces Dragon's Retort):** in the shop, Gilthrax can eat an item he holds. It's destroyed; he keeps its ability scores for the run and gains max HP (Uncommon +6, Rare +12, Epic +18), and you get 25% of its price back. The card shows a running "Hoard: ..." line. Eating shrinks his Bulwark, so every item is a choice.
 - **Gilded Scales (path B):** unchanged, +2 AC and +1 SR per item held.

@@ -1962,7 +1962,8 @@ Object.assign(KITS2, {
         if (!u2.alive) return true;
         const list = tfoes(F2, u2);
         if (!list.length) return true;
-        const tg = list.sort((a, b) => dist(b, u2) - dist(a, u2))[0];
+        let tg = list.sort((a, b) => dist(b, u2) - dist(a, u2))[0];
+        if (c.cast2 && c.cast2.diveLowest) { const back = list.slice(0, Math.max(1, Math.ceil(list.length / 2))); tg = back.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; } // Luke, 1 Dec: dives the lowest-HP foe in the back half
         const cl = freeCellNear(F2, tg.x, tg.y, 'H', 1);
         if (cl && dist(cl, tg) <= 1) moveTo(F2, u2, cl.x, cl.y);
         u2.target = tg;
@@ -2547,7 +2548,9 @@ const KITS3 = {
   bram: c => { const K = c.cast2; return { dmgAb: true,
     onStart(F, u) { const SF = u.t2 === 0 && K.t2.soulOfTheForge; if (SF) u.ac += SF.ac; },
     // Forge Aura: every K.aura.every seconds, each foe next to him gains Burn.
-    perSecond(F, u) { u.counters.forge = (u.counters.forge || 0) + 1; if (u.counters.forge % K.aura.every) return;
+    perSecond(F, u) { u.counters.forge = (u.counters.forge || 0) + 1;
+      const FR = K.forgeRegen; if (FR && u.counters.forge % FR.every === 0) { let stacks = 0; for (const o of foesOf(F, u).filter(o => dist(o, u) <= 1)) stacks += (o.st.burns || []).reduce((a, b) => a + b.v, 0); if (stacks > 0) heal(F, u, u, stacks * FR.perStack); } // Luke, 1 Dec: Burn on foes next to him heals him
+      if (u.counters.forge % K.aura.every) return;
       const R = K.aura.radius;
       for (const o of foesOf(F, u).filter(o => dist(o, u) <= R)) addBurn(F, u, o, K.aura.burn * (K.aura.perTier ? u.tier : 1)); },
     ab: { can: (F, u) => hasTarget(F, u),
@@ -2605,6 +2608,7 @@ const KITS3 = {
     // Alert: a burst of attack and move speed at the start of every fight, and again whenever he switches to a new target.
     onStart(F, u) { burst(F, u, K.alert.seconds); if (u.t2 === 1 && K.t2.initiative) u.charge = u.maxCharge; },
     tick(F, u) { const t = u.target; if (t && t.alive && u.lastTgt && t !== u.lastTgt && u.lastTgt !== t) burst(F, u, K.alert.switchSeconds); if (t && t.alive) u.lastTgt = t; },
+    onStrike(F, u, t) { if (K.alert.onControlled && t.alive && t.st.stun > 0 && !(u.st.hasteT > 0)) burst(F, u, K.alert.switchSeconds); }, // Luke, 1 Dec: hitting a Staggered or Stunned foe sets off the burst
     ab: { can: (F, u) => foesOf(F, u).some(o => dist(o, u) <= 1),
       cast(F, u, r) { const s = spec(u, K.sweep.damage), w = spec(u, K.sweep.wardPerFoe); let n = 0; const TR = u.t2 === 0 && K.t2.trip;
         for (const o of foesOf(F, u).filter(o => dist(o, u) <= 1)) { abHit(F, u, o, s.n, s.x, s.flat, 'phys', r, { area: true }); n++; if (TR && o.alive) stagger(F, u, o, TR.stagger); }

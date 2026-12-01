@@ -214,6 +214,7 @@ function heal(F, src, t, amt) {
   if (src && src._castingAb && src.castDie && !F._bondSharing) amt += rollDice(1, src.castDie, src._castCrit);
   amt = roundAmt(amt);
   if (t.st.necrosis > 0) amt = Math.floor(amt * 0.5);
+  if (t.counters && t.counters.pRage && t.def.cfg.cast2 && t.def.cfg.cast2.rage && t.def.cfg.cast2.rage.healRefills) { t.ward += amt; if (src) src.stat.heal += amt; return amt; } // Pillar: healing during his Rage refills the Ward
   if (src && src.side === 'H' && src.it && src.it.holy_symbol && src !== t) amt += d(8);
   if (t.rageBar > 0) { t.rageBar += amt; if (src) src.stat.heal += amt; return amt; }
   const real = Math.min(amt, t.maxHp - t.hp); t.hp += real; if (src) src.stat.heal += real;

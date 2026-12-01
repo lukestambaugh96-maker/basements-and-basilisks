@@ -149,7 +149,7 @@ const HERO_CARDS = {
     ],
   },
   gilthrax: {
-    feature: 'Dragon Breath: Whenever a Ward on Gilthrax breaks, he breathes fire in a 2-square cone at his nearest foe, dealing half that Ward\u2019s size as magic damage.',
+    feature: 'Action Surge: Whenever a Ward on Gilthrax breaks, he breathes fire in a 2-square cone at his nearest foe, dealing half that Ward\u2019s size as magic damage.',
     abilityName: 'Gilded Bulwark',
     ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare/Epic item).',
     paths: [

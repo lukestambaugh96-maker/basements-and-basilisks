@@ -98,6 +98,13 @@ Bram, Juniper, Mother Laurel, Vela, Zark and Arthur from Luke's ideas of 1 Dec, 
 
 Pillar's and Durn's paths still mention the old Rage stacks and need rewriting.
 
+## Hooks (1 Dec evening, after the hook check)
+- **Bram, Burn payoff too:** every 3s he heals 2 for each Burn stack on foes next to him. Toughness 256 → 282 (inside the tank band), win 35 → 40%. 1 HP per stack gave 268 / 38%.
+- **Arthur, control payoff:** Action Surge's burst also fires when he hits a Staggered or Stunned foe. It fires only 13 times in 200 bench fights today, because few heroes in today's parties Stagger or Stun; it needs the control family (Zark, Bram, Pillar) beside him.
+- **Falcorn, clean-up:** Falcon Dive goes for the lowest-HP foe in the back half instead of the farthest. Damage 5.1 → 5.3.
+- **Pillar, healer payoff:** while he rages, healing he receives refills his Ward. Rarely matters in solo tests (needs a healer in the window).
+- **Class keywords restored:** Gilthrax's feature is Action Surge (Dragon Breath) again, as Luke specified; Arthur's Alert is written as his Action Surge. Bram's Channel Divinity is an open question.
+
 ## Open points for Luke
 - **Bram** is still below the tank toughness band (256 vs 280–340) and above the damage band (6.7 vs 3–5): a damage tank.
 - **Zark (50%) and Juniper (43%)** now top the frontline. Fine while enemy damage is due to rise; trim if they stay on top after the encounter pass.
