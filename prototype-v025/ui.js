@@ -255,6 +255,14 @@
               <rect x="8" y="25" width="16" height="3" rx="1" fill="#d9a441" stroke="#140f0a" stroke-width="1.2"/>
               <polygon points="10,7 22,7 16,16" fill="#9be0ff" opacity="0.7" stroke="#140f0a" stroke-width="1.2"/>
               <polygon points="16,16 22,25 10,25" fill="#f5d17a" stroke="#140f0a" stroke-width="1.2"/>`;
+    } else if (id === 'banner_pack') {
+      body = `<line x1="9" y1="4" x2="9" y2="28" stroke="#c89a46" stroke-width="2.4"/>
+              <polygon points="10,6 25,8 22,16 25,22 10,20" fill="#46a874" stroke="#140f0a" stroke-width="1.3"/>
+              <polygon points="14,10 20,11 18,16 14,15" fill="#f5d17a"/>`;
+    } else if (id === 'chalice_grace') {
+      body = `<polygon points="9,6 23,6 20,16 12,16" fill="#f0c850" stroke="#140f0a" stroke-width="1.3"/>
+              <rect x="14.5" y="16" width="3" height="7" fill="#d4a336" stroke="#140f0a" stroke-width="1"/>
+              <polygon points="10,25 22,25 20,23 12,23" fill="#f0c850" stroke="#140f0a" stroke-width="1.2"/>`;
     } else if (/gloves|bracers/.test(id)) {
       body = `<polygon points="8,11 22,7 26,18 20,27 9,25" fill="${col}" stroke="#140f0a" stroke-width="1.4"/>
               <polygon points="12,13 20,11 22,18 14,20" fill="${hi}" opacity="0.55"/>

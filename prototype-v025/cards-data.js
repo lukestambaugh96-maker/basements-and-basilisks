@@ -8,14 +8,14 @@ const HERO_CARDS = {
     abilityName: "Sweeping Strike",
     ability: "Strike every adjacent foe for 2d8/tier + 2×STR physical damage and gain a 2d6/tier Ward per foe hit.",
     paths: [
-      { name: "Cleaving Sweep", text: "Sweeping Strike reaches 2 squares." },
+      { name: "Cleaving Sweep", text: "Sweeping Strike reaches 2 squares and Staggers all foes hit for 0.75s." },
       { name: "Initiative", text: "Start every fight with full ability charge." },
     ],
   },
   bram: {
-    feature: "Forge Aura: Every 3s, adjacent foes gain 1/tier Burn. Channel Divinity (1/fight): Below 50% HP, Bram regenerates HP each second equal to the Burn on all enemies for the rest of the fight.",
+    feature: "Forge Aura: Every 4s, adjacent foes gain 1/tier Burn. Channel Divinity (1/fight): Below 50% HP, Bram regenerates HP each second equal to the Burn on all enemies for the rest of the fight.",
     abilityName: "Forge Hammer",
-    ability: "Smash your target for 3d8/tier + 2×WIS physical damage and Stagger them for 0.75 / 1 / 1.25s.",
+    ability: "Smash your target for 4d8/tier + 2×WIS physical damage and Stagger them for 0.75 / 1 / 1.25s.",
     paths: [
       { name: "Soul of the Forge", text: "Burning foes deal 20% less damage to Bram." },
       { name: "Tempered Hammer", text: "Forge Hammer cleaves adjacent foes and adds 3/tier Burn to each foe hit." },
@@ -36,7 +36,7 @@ const HERO_CARDS = {
     ability: "Throw 1 / 2 / 3 daggers (1d4/tier + DEX each) at foes within 3 squares and trigger Sneak Attack.",
     paths: [
       { name: "Cutthroat", text: "Sneak Attack deals +1d8/tier on a 1.5s cooldown. Killing a foe refunds 60 charge (1s cooldown)." },
-      { name: "Pickpocket", text: "Killing a foe with Sneak Attack drops +3 gold during combat." },
+      { name: "Pickpocket", text: "Killing any foe drops +2 gold (max 6g/fight) and adds +1d4/tier to Sneak Attack." },
     ],
   },
   dane: {
@@ -53,8 +53,8 @@ const HERO_CARDS = {
     abilityName: "Twin Shot",
     ability: "For 3 / 4 / 5s, every Longbow attack fires a second arrow at your target and a bonus arrow at another Marked foe in range.",
     paths: [
-      { name: "Colossus Slayer", text: "Favored Foe upgrades to +1d10/tier against Marked foes above 50% HP." },
-      { name: "Horde Breaker", text: "When any Marked foe dies, Hunter’s Mark jumps to the nearest enemy and Lorcan’s next attack strikes all adjacent foes." },
+      { name: "Colossus Slayer", text: "Favored Foe upgrades to +2d6/tier against Marked foes above 50% HP." },
+      { name: "Horde Breaker", text: "Twin Shot hits up to 2 extra foes; Marked kills jump Mark, cleave adjacent foes, and grant +30% attack speed (3s)." },
     ],
   },
   juniper: {
@@ -67,12 +67,12 @@ const HERO_CARDS = {
     ],
   },
   rosalind: {
-    feature: 'Bardic Inspiration: Grants 1 / 1 / 2 allies a 1d8/tier Inspiration die, spent automatically on their next cast for bonus damage or Ward.',
-    abilityName: 'Dissonant Whispers',
-    ability: 'Deal 1d6/tier + 2×CHA magic damage, Slow 30% for 2s (High Stuns 1s), and grant Bardic Inspiration to 1 / 1 / 2 allies.',
+    feature: "Bardic Inspiration: Grants 1 / 1 / 2 allies a 1d10/tier Inspiration die and Advantage on their next ability roll.",
+    abilityName: "Dissonant Whispers",
+    ability: "Deal 1d6/tier + 2×CHA magic damage, shred -3 SR (3s), Slow 30% (High Stuns 1s), and inspire allies.",
     paths: [
-      { name: 'Cutting Words', text: 'Dissonant Whispers hits 2 foes. When an ally spends Inspiration, strike their attacker for 1d8/tier magic damage and Slow 35% (2s).' },
-      { name: 'Heroism', text: 'Inspired allies also gain a 1d8/tier + CHA Ward and +20% attack speed for 3s.' },
+      { name: "Cutting Words", text: "Dissonant Whispers hits 2 foes. When an ally spends Inspiration, strike their attacker for 1d8/tier magic damage and Slow 35% (2s)." },
+      { name: "Heroism", text: "Inspired allies also gain a 2d8/tier + CHA Ward and +20 ability charge." },
     ],
   },
   zark: {
@@ -80,8 +80,8 @@ const HERO_CARDS = {
     abilityName: "Bear Roar",
     ability: "Swing in a full circle, hitting every adjacent foe for 2d8/tier + 2×STR physical damage and Staggering them for 0.5 / 0.75 / 1s.",
     paths: [
-      { name: "Bear Totem", text: "Rage lasts +1s longer and Taunts all adjacent foes while active." },
-      { name: "Wolf Totem", text: "Bear Roar reaches 2 squares." },
+      { name: "Bear Totem", text: "Rage lasts +2s longer, Taunts adjacent foes, and heals Zark for 15% max HP on cast." },
+      { name: "Wolf Totem", text: "Bear Roar reaches 2 squares and grants all allies +25% attack speed while Zark Rages." },
     ],
   },
   naill: {
@@ -90,7 +90,7 @@ const HERO_CARDS = {
     ability: "Unleash rapid Unarmed Strikes against your target (+1 strike and 1s Stun at 5 Ki).",
     paths: [
       { name: "Stunning Strike", text: "At 5 Ki, Flurry of Blows Stuns for 1.5s and restores +25 charge." },
-      { name: "Step of the Wind", text: "At 5 Ki, leap to the rearmost enemy before unleashing Flurry of Blows." },
+      { name: "Combo Flow", text: "At 5 Ki, Flurry gains +1 strike, grants 25% damage reduction (3s), and dashes to the next foe on kill." },
     ],
   },
   nettle: {
@@ -118,16 +118,16 @@ const HERO_CARDS = {
     ability: "Bloom the 3×3 squares around Laurel for 4 / 5 / 6s; allies inside heal 1d8/tier + 2×CHA every second.",
     paths: [
       { name: "Sanctuary", text: "Allies inside Garden of Faith take 20% less damage." },
-      { name: "Martyr’s Glaive", text: "Laurel’s Smite also heals all adjacent allies for the Smite damage dealt." },
+      { name: "Martyr’s Glaive", text: "Smite triggers every 2nd attack and heals all adjacent allies for 100% of Smite damage dealt." },
     ],
   },
   lumen: {
-    feature: 'Pact: Sacred Beam applies Hex on hit (deals Radiant damage). Damaging a Hexed foe heals the lowest-HP ally for 2d6/tier (3s cooldown).',
-    abilityName: 'Celestial Beam',
-    ability: 'Fire a Radiant beam in a line, applying Hex and dealing Radiant damage to every enemy hit.',
+    feature: "Pact: Sacred Beam applies Hex on hit (deals Radiant damage). Damaging a Hexed foe heals the lowest-HP ally for 2d6/tier + CHA (3s cooldown).",
+    abilityName: "Celestial Beam",
+    ability: "Fire a Radiant beam in a line, applying Hex and dealing 3d8/tier + 2×CHA Radiant damage to every enemy hit.",
     paths: [
-      { name: 'Searing Light', text: 'Celestial Beam gains +2 dice for each extra enemy hit; Sacred Beam deals +1d6 Radiant to Hexed foes.' },
-      { name: 'Healing Light', text: 'Pact heals 2 allies for 2d8/tier on a 2s cooldown.' },
+      { name: "Searing Light", text: "Celestial Beam gains +2 dice for each extra enemy hit; Sacred Beam deals +1d6 Radiant to Hexed foes." },
+      { name: "Healing Light", text: "Pact heals 2 allies for 2d8/tier + CHA on a 2s cooldown." },
     ],
   },
   jamison: {
@@ -158,7 +158,7 @@ const HERO_CARDS = {
     ],
   },
   velith: {
-    feature: "Sneak Attack: Starts in Stealth. Attacks apply 1 Poison and trigger a bonus strike (+1d4/tier + 1 Poison, 1.5s cd) against any Poisoned foe or from Stealth.",
+    feature: "Sneak Attack: Starts in Stealth. Attacks apply 1 Poison and trigger a bonus strike (+1d4/tier + 1 Poison, 2.5s cd) against any Poisoned foe or from Stealth.",
     abilityName: "Shadow Ambush",
     ability: "On Mid/High, leap behind the lowest-HP foe, Crit, apply Poison (double on High), and trigger Sneak Attack.",
     paths: [
@@ -169,19 +169,19 @@ const HERO_CARDS = {
   cinder: {
     feature: "Metamagic: Each Fire Bolt grants +1 Sorcery Point (max 4). Casting at 4 SP spends all 4 to cast twice.",
     abilityName: "Scorching Ray",
-    ability: "Fire 2 / 3 / 4 rays dealing 2d6/tier magic damage each (+1d6/tier bonus damage against Burning foes).",
+    ability: "Fire 2 / 3 / 4 rays dealing 2d6/tier + 2×CHA magic damage each (+1d6/tier bonus damage against Burning foes).",
     paths: [
       { name: "Scorched Earth", text: "Rays splash 1d4/tier to adjacent foes and ignite burning ground tiles (1d4/s for 2s)." },
       { name: "Living Flame", text: "Fire Bolt becomes 1d6/tier + CHA. Casting grants 1 / 1 / 2 Flame stacks (+20% attack speed each)." },
     ],
   },
   gains: {
-    feature: 'Arcane Recovery: Whenever gold drops in combat, Gains recovers +30 charge.',
-    abilityName: 'Gilded Beam',
-    ability: 'Blast the highest-HP enemy for 10d8/tier + 3×INT magic damage, drop +1 gold on hit, and gild the target (+1 gold on death; High gilds an adjacent foe too).',
+    feature: "Arcane Recovery: Whenever gold drops in combat, Gains recovers +30 charge.",
+    abilityName: "Gilded Beam",
+    ability: "Blast the highest-HP enemy for 10d8/tier + 3×INT magic damage, drop +1 gold on hit, and gild the target (+1 gold on death).",
     paths: [
-      { name: 'Compound Interest', text: 'Gilded Beam gains +3d8 damage, plus +2d8 for every 10 gold you hold (max +8d8 bonus).' },
-      { name: 'Liquid Assets', text: 'Beam drops +2 gold on hit, gilded kills drop +2 gold, and gold drops grant +20 charge to all allies.' },
+      { name: "Compound Interest", text: "Gilded Beam gains +3d8 damage, plus +2d8 for every 10 gold you hold (max +8d8 bonus)." },
+      { name: "Liquid Assets", text: "Beam drops +2 gold on hit, gilded kills drop +2 gold, and every gold drop grants +25 charge to all allies (+15 extra to Gains)." },
     ],
   },
   corvin: {
@@ -194,18 +194,18 @@ const HERO_CARDS = {
     ],
   },
   saint: {
-    feature: "Channel Divinity (1/fight): The first time an ally drops below 35% HP, grant them Stealth (2s) and +25% Evasion (3s). Toll the Dead deals 1d12 vs wounded foes.",
-    abilityName: 'Invoke Mirror Double',
-    ability: 'Grant the frontmost wounded ally +15% Evasion (3s) and summon a Mirror Double (20% HP, lasts 2 / 2.5 / 3s, Taunts 0 / 1 / 1.5s).',
+    feature: "Channel Divinity (1/fight): The first time an ally drops below 35% HP, grant them Stealth (2s). Mirror Double HP scales +5% per WIS mod.",
+    abilityName: "Invoke Mirror Double",
+    ability: "Summon a Taunting Mirror Double of your frontmost wounded ally (45% HP + 5%/WIS, lasts 2 / 2.5 / 3s).",
     paths: [
-      { name: 'Invoke Duplicity', text: 'Doubles have 40% HP, last +1.5s, cast a Low copy of the ally’s ability, and Channel Divinity also summons a Double.' },
-      { name: 'Cloak of Shadows', text: 'Evasion buff rises to +25% (4s), grants Stealth (1.5s) when the Double expires, and ally evades restore +15 charge.' },
+      { name: "Invoke Duplicity", text: "Doubles last +1.5s, cast a Low copy of the ally’s ability, and Channel Divinity also summons a Double." },
+      { name: "Cloak of Shadows", text: "When a Double expires, grant the ally Stealth (2s) and restore +25 charge to Saint." },
     ],
   },
   kaska: {
-    feature: "Wild Shape: Moon Beast grants 4d10/tier + 3×CON bonus HP, +25% attack speed, heals Kaska 1d4/tier on hit, and howls on entry (+20% ally attack speed for 4s).",
+    feature: "Wild Shape: Moon Beast grants 3d10/tier + 2×CON bonus HP, +25% attack speed, heals Kaska 1d4/tier on hit, and howls on entry (+20% ally attack speed for 4s).",
     abilityName: "Moon Pounce",
-    ability: "On Mid/High, leap to the farthest foe, strike for 5d8/tier + 3×STR, and enter Moon Beast form.",
+    ability: "On Mid/High, leap to the farthest foe, strike for 3d8/tier + 2×STR, and enter Moon Beast form.",
     paths: [
       { name: "Panther", text: "Start every fight in Panther form (3d10/tier + CON bonus HP, +40% attack speed, 1d10 attacks, 1d6/tier self-heal on hit)." },
       { name: "Dire Bear", text: "Start every fight in Dire Bear form (5d10/tier + CON bonus HP, +3 AC, 2d6 attacks, 1d4/tier cleave, Taunt adjacent foes 2s)." },
@@ -223,19 +223,19 @@ const HERO_CARDS = {
   father_gorr: {
     feature: "Channel Divinity (1/fight): When a foe drops below 50% HP, empower your next strike & Spiritual Weapon to Crit and ignore defenses. Spiritual Weapon strikes the farthest foe for 1d4 Radiant on attack.",
     abilityName: "War Priest’s Command",
-    ability: "Strike your foe for 2d8/tier + 2×STR physical damage and command Spiritual Weapon to blast the farthest foe for 2d6/tier Radiant.",
+    ability: "Strike your foe for 2d8/tier + 2×STR physical damage and command Spiritual Weapon to blast the farthest foe twice for 2d6/tier Radiant each.",
     paths: [
       { name: "Crusader’s Mantle", text: "Spiritual Weapon strikes splash 1d6/tier Radiant damage to all foes adjacent to the target." },
       { name: "War God’s Blessing", text: "Channel Divinity refreshes once per fight and grants all allies guaranteed Crit on their next strike plus +15 charge." },
     ],
   },
   morel: {
-    feature: 'Wild Shape: Symbiotic Entity grants 2d6/tier + CON bonus HP and speeds up Mushroom Pods by 25%, doubling their Poison from 1 to 2.',
-    abilityName: 'Symbiotic Bloom',
-    ability: 'Enter Symbiotic Entity, deal 1d6/tier magic damage, and sprout 1 / 1 / 2 Mushroom Pods (max 3) that pulse Poison every 3.2s.',
+    feature: "Wild Shape: Symbiotic Entity grants 2d6/tier + CON bonus HP and speeds up Mushroom Pods by 25%. Pods pulse faster with Charge Rate and scale Poison with WIS.",
+    abilityName: "Symbiotic Bloom",
+    ability: "Enter Symbiotic Entity, deal 1d6/tier magic damage, and sprout 1 / 1 / 2 Mushroom Pods (max 3) that pulse Poison.",
     paths: [
-      { name: 'Spore Detonation', text: 'Pods detonate on replacement or death, dealing 1d6/tier magic damage and applying Poison to adjacent foes.' },
-      { name: 'Mycelial Network', text: 'Every Mushroom Pod pulse also heals allies within 2 squares for 2d6/tier HP.' },
+      { name: "Spore Detonation", text: "Pods detonate on replacement or death, dealing 1d6/tier magic damage and applying Poison to adjacent foes." },
+      { name: "Mycelial Network", text: "Every Mushroom Pod pulse also heals allies within 2 squares for 2d6/tier HP." },
     ],
   },
   tova: {
@@ -266,12 +266,12 @@ const HERO_CARDS = {
     ],
   },
   orlo: {
-    feature: 'Arcane Recovery: Arcane Spark never misses (ignores Evasion). Each Magic Missile fired restores +3 charge (up to +15 per cast).',
-    abilityName: 'Magic Missile',
-    ability: 'Fire 2 / 2 / 3 guaranteed-hit missiles dealing 1d4/tier magic damage each; every cast permanently adds +1 missile for the rest of the fight.',
+    feature: "Arcane Recovery: Arcane Spark never misses. Each Magic Missile fired restores +3 charge (up to +15 per cast) and adds +1 damage per 2 INT mod.",
+    abilityName: "Magic Missile",
+    ability: "Fire 2 / 2 / 3 guaranteed-hit missiles dealing 1d4/tier + half INT magic damage each; every cast permanently adds +1 missile.",
     paths: [
-      { name: 'Seeking Barrage', text: 'Start with +1 bonus missile, each hit shreds -2 SR (max -8, 4s), and hitting evasive foes restores +10 extra charge.' },
-      { name: 'Arcane Warhead', text: 'Every 3rd cast launches a massive warhead dealing 10d8/tier magic damage in a 1-square blast radius.' },
+      { name: "Seeking Barrage", text: "Start with +1 bonus missile, each hit shreds -2 SR (max -8, 4s), and hitting evasive foes restores +10 extra charge." },
+      { name: "Arcane Warhead", text: "Every 3rd cast launches a massive warhead dealing 10d8/tier magic damage in a 1-square blast radius." },
     ],
   },
   leagues: {
@@ -287,7 +287,7 @@ const HERO_CARDS = {
   ylowyn: {
     feature: "Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.",
     abilityName: "Flumphry’s Spores",
-    ability: "Grant the frontmost wounded ally +20% Evasion (3 / 4 / 5s) and a 3d6/tier + 2×CHA Ward.",
+    ability: "Grant the frontmost wounded ally +25% Evasion (3 / 4 / 5s) and impose Disadvantage on their attacker (2.5s).",
     paths: [
       { name: "Telepathic Bond", text: "Start at 4 SP (refund 1 SP on Twincast); triggering Twincast grants both Ylowyn and the ally +40 charge and 2d6/tier Ward." },
       { name: "Protective Spores", text: "Grants the party +15% Evasion (3s), imposes Disadvantage on 2 foes (2.5s), and heals allies for 2d6/tier when they evade." },
@@ -298,7 +298,7 @@ const HERO_CARDS = {
     abilityName: "Wild Surge",
     ability: "Unleash 5d8/tier + 3×CHA magic damage with chaotic band effects: Low weakens 30% + 2d6/tier splash; Mid splashes 3d6/tier; High strikes 2 extra foes and grants allies +25 charge.",
     paths: [
-      { name: "Controlled Chaos", text: "Start with 3 Sorcery Points and grant the party Advantage on their next d20 ability rolls on a 4-SP surge." },
+      { name: "Controlled Chaos", text: "Start with 3 SP; Wild Surge never Fizzles or rolls Low, and 4-SP surges grant the party Advantage and +20 charge." },
       { name: "Spell Bombardment", text: "High rolls bounce a 3d8/tier chaotic bolt to another foe and refund 2 Sorcery Points." },
     ],
   },
@@ -317,7 +317,7 @@ const HERO_CARDS = {
     ability: "Grant nearby allies a 2d8/tier + 2×CHA Ward and hand out Bardic Inspiration.",
     paths: [
       { name: "Hold the Line", text: "Rallying Horn also grants +3 AC and +3 SR (4s), and allies heal 1d6/tier when they spend Inspiration." },
-      { name: "Over the Top", text: "Rallying Horn grants allies +35% attack speed (4s) and +15 ability charge." },
+      { name: "Over the Top", text: "Rallying Horn grants all nearby allies +25 ability charge." },
     ],
   },
   vela: {
@@ -358,12 +358,12 @@ const HERO_CARDS = {
     ],
   },
   moxie: {
-    feature: 'Bardic Inspiration: Builds up to 3 Juggled Daggers on attacks (+1d4 blade damage each) and grants allies a 1d6/tier Inspiration die on cast.',
-    abilityName: 'Cloud of Daggers',
-    ability: 'Summon a swirling 2×2 dagger vortex lasting 3 / 4 / 5s that slashes all foes inside for 1d8/tier physical damage every second.',
+    feature: "Bardic Inspiration: Builds up to 3 Juggled Daggers on attacks (+1d4 blade damage each) and grants allies a 1d6/tier Inspiration die on cast.",
+    abilityName: "Cloud of Daggers",
+    ability: "Summon a swirling 2×2 dagger vortex lasting 3 / 4 / 5s that slashes foes inside for 1d8/tier + DEX (pulses faster with Charge Rate).",
     paths: [
-      { name: 'Grand Finale', text: 'Start with 2 Juggled Daggers (max 5); High casts fan bonus daggers across up to 3 foes.' },
-      { name: 'Razor Encore', text: 'When an ally spends Inspiration, every active Cloud of Daggers pulses 3d6/tier damage and restores +25 charge to Moxie.' },
+      { name: "Grand Finale", text: "Start with 2 Juggled Daggers (max 5); High casts fan bonus daggers across up to 3 foes." },
+      { name: "Razor Encore", text: "When an ally spends Inspiration, every active Cloud of Daggers pulses 3d6/tier damage and restores +25 charge to Moxie." },
     ],
   },
   maxim: {
@@ -381,31 +381,31 @@ const HERO_CARDS = {
     ability: "Loose a precision arrow dealing 3d8/tier + 2×DEX physical damage (+2d6/tier bonus damage against Slowed or AC-shredded foes).",
     paths: [
       { name: "One with the Bow", text: "Start with 1 Ki; at 2+ Ki, attacks pierce through to a second foe within 2 squares for 3d6/tier physical damage." },
-      { name: "Patient Aim", text: "Start with 2 Ki; Deft Shot shreds -4 AC (4s) and Slows the target by 30% (2s)." },
+      { name: "Patient Aim", text: "Start with 2 Ki; Deft Shot always Crits and Slows the target by 35% (2.5s)." },
     ],
   },
   petra: {
     feature: "Smite: Dragonnel momentum grants +25% attack speed and faster charge while chasing top damage. Killing a foe with Dragonnel Charge refunds +50 charge.",
     abilityName: "Dragonnel Charge",
-    ability: "Crit your foe for 2d10/tier + 3×STR physical damage plus a 2d8/tier Radiant Smite.",
+    ability: "Leap to the farthest foe, Crit for 2d10/tier + 3×STR + 2d8/tier Radiant Smite, and knock them 2 squares back toward your party.",
     paths: [
       { name: "Platinum Rival", text: "Dragonnel Charge triggers an immediate follow-up lance strike, and kills refund an extra +90 charge." },
       { name: "Bahamut’s Banner", text: "Grants allies +3 AC, +3 SR, and a 1d6/tier Ward on cast." },
     ],
   },
   burbrax: {
-    feature: "Ki: Builds up to 5 Ki on attacks; each Ki grants +5% attack speed and attacks inflict 1 Burn.",
+    feature: "Ki: Builds up to 5 Ki on attacks; each Ki grants +5% attack speed and every 2nd attack inflicts 1 Burn.",
     abilityName: "Firewater Breath",
-    ability: "Exhale blazing spirits in a cone for 2d6/tier + 2×CON magic damage and 3 / 4 / 5 Burn.",
+    ability: "Exhale blazing spirits in a cone for 3d6/tier + 2×CON magic damage and 4 / 5 / 6 Burn.",
     paths: [
       { name: "Top-Shelf Proof", text: "Firewater Breath detonates Burn on hit foes for +1d6/tier magic damage per Burn stack (max 6)." },
       { name: "Drunken Sway", text: "Start with 2 Ki, and Burning foes deal 20% less damage to Burbrax." },
     ],
   },
   colony: {
-    feature: "Favored Foe: Orbiting bees sting any Hunter’s Marked foe every 2s for 1d4/tier damage and Slow them 30% (2s).",
+    feature: "Favored Foe: Orbiting bees sting any Hunter’s Marked foe for 1d4/tier + WIS magic damage (faster with Charge Rate) and Slow them 30% (2s).",
     abilityName: "Hive Surge",
-    ability: "Mark enemies within 2 squares, dealing 1d8/tier + 2×WIS magic damage and Slowing them 35% (2 / 3 / 4s).",
+    ability: "Mark and Slow (40%, 2 / 3 / 4s) all foes within 2 squares, then unleash an immediate bee swarm volley on every Marked foe.",
     paths: [
       { name: "Killer Bees", text: "Bee stings apply 1 Poison, and Hunter’s Mark jumps to a new foe whenever the Marked enemy dies." },
       { name: "Blinding Swarm", text: "Bee stings also impose Disadvantage on Marked foes for 2.5s." },
@@ -414,9 +414,9 @@ const HERO_CARDS = {
   nix: {
     feature: "Sneak Attack: Every 4s against a controlled foe, Nix deals +1d4/tier magic damage and steals 20 charge (min +12 charge granted to an ally).",
     abilityName: "Mage Hand Sabotage",
-    ability: "Impose Disadvantage on an enemy caster (3 / 4 / 5s) + trigger Sneak Attack, and shield an ally with a 2d6/tier + INT Ward.",
+    ability: "Impose Disadvantage on an enemy caster (3 / 4 / 5s), steal 30 charge directly to your top carry, and trigger Sneak Attack.",
     paths: [
-      { name: "Versatile Trickster", text: "Sabotage also strips 2d6/tier enemy Ward and grants the warded ally +15 charge." },
+      { name: "Versatile Trickster", text: "Sabotage also strips 2d6/tier enemy Ward and grants your frontmost ally +25 charge." },
       { name: "Spell Thief", text: "Sneak Attack steals 35 charge (min +25 to an ally) and upgrades bonus damage to 2d6/tier." },
     ],
   },
@@ -434,7 +434,7 @@ const HERO_CARDS = {
     abilityName: "Overclock",
     ability: "Buff your top carry with +6 / +8 / +10 to their Key Stat and +45% attack speed for 5s.",
     paths: [
-      { name: "Trance of Order", text: "Overclock restores +15 charge and prevents the buffed ally from Fizzling for 5s." },
+      { name: "Trance of Order", text: "Overclock restores +30 charge and prevents the buffed ally from Fizzling for 5s." },
       { name: "Clockwork Cavalcade", text: "Start with 2 SP; at 4 SP, Overclock shields the whole party for 3d8/tier Ward and cleanses 1 debuff." },
     ],
   },

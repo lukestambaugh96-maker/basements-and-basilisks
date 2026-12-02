@@ -74,6 +74,33 @@ function makeHeroUnit(rec) {
     if (it.castDie) u.castDie = Math.max(u.castDie || 0, it.castDie);
     if (it.scale) { const v = Math.min(it.scale.cap, it.scale.per * (ir.wins || 0)); if (it.scale.f === 'flat') u.flat += v; if (it.scale.f === 'as') u.as += v; }
     if (it.onHit) u.onHitItems.push(it.onHit);
+    if (it.onHitStatus) { u.onHitStatusItems = u.onHitStatusItems || []; u.onHitStatusItems.push(it.onHitStatus); }
+    if (it.castHealPct) u.castHealPct = (u.castHealPct || 0) + it.castHealPct;
+    if (it.castWardPct) u.castWardPct = (u.castWardPct || 0) + it.castWardPct;
+    if (it.castHaste) u.castHaste = Math.max(u.castHaste || 0, it.castHaste);
+    if (it.healAmp) u.healAmp = (u.healAmp || 0) + it.healAmp;
+    if (it.halfHealPct) u.halfHealPct = Math.max(u.halfHealPct || 0, it.halfHealPct);
+    if (it.halfCharge) u.halfCharge = (u.halfCharge || 0) + it.halfCharge;
+    if (it.firstCastAdv) u.advNext = true;
+    if (it.allCastAdv) u.allCastAdv = true;
+    if (it.critEveryN) u.critEveryN = u.critEveryN ? Math.min(u.critEveryN, it.critEveryN) : it.critEveryN;
+    if (it.shredEveryN) { u.shredEveryN = u.shredEveryN ? Math.min(u.shredEveryN, it.shredEveryN) : it.shredEveryN; u.shredAmt = Math.max(u.shredAmt || 0, it.shredAmt || 2); }
+    if (it.atkChargeMult) u.atkChargeMult = (u.atkChargeMult || 0) + it.atkChargeMult;
+    if (it.hitChargeBonus) u.hitChargeBonus = (u.hitChargeBonus || 0) + it.hitChargeBonus;
+    if (it.cleavePct) { u.cleavePct = Math.max(u.cleavePct || 0, it.cleavePct); u.cleaveAll = u.cleaveAll || !!it.cleaveAll; }
+    if (it.radiantAttacks) u.radiantAttacks = true;
+    if (it.killCharge) u.killCharge = (u.killCharge || 0) + it.killCharge;
+    if (it.vsControlledDmg) u.vsControlledDmg = (u.vsControlledDmg || 0) + it.vsControlledDmg;
+    if (it.drainHp) u.drainHp = (u.drainHp || 0) + it.drainHp;
+    if (it.burnAmp) u.burnAmp = (u.burnAmp || 0) + it.burnAmp;
+    if (it.dotAmp) u.dotAmp = (u.dotAmp || 0) + it.dotAmp;
+    if (it.summonHpMult) {
+      u.summonHpMult = (u.summonHpMult || 0) + it.summonHpMult;
+      u.summonAsBonus = (u.summonAsBonus || 0) + (it.summonAsBonus || 0);
+      if (!['bellin', 'morel', 'toot', 'tova', 'saint', 'father_gorr'].includes(u.id)) u.stats[u.key] += 2;
+    }
+    if (it.allyHelpCharge) u.allyHelpCharge = (u.allyHelpCharge || 0) + it.allyHelpCharge;
+    if (it.holyAura) u.holyAura = true;
     if (it.kw) u.gk.add(it.kw);
     if (it.rangedAs && def.range >= 2) u.as += it.rangedAs;
     if (it.meleeFlat && def.range <= 1) u.flat += it.meleeFlat;
@@ -201,6 +228,7 @@ function addWard(F, src, t, amt, replaceIfBigger = true) {
   if (replaceIfBigger) { if (amt > t.ward) { const gain = amt - t.ward; t.ward = amt; t.wardAbs = 0; t.wardSrc = src; if (src) src.stat.ward += gain; } }
   else { t.ward += amt; t.wardSrc = src; if (src) src.stat.ward += amt; }
   ev(F, { k: 'ward', s: src, t, v: amt });
+  if (src && src !== t && src.allyHelpCharge > 0 && amt > 0 && !F._helpChargeLock) { F._helpChargeLock = true; try { addCharge(t, src.allyHelpCharge); } finally { F._helpChargeLock = false; } }
   if (typeof onAllyHelpHook === 'function' && src && src.side === 'H' && t !== src && src.t3 && amt > 0 && !F._helpHook) { F._helpHook = true; try { onAllyHelpHook(F, src, t, amt); } finally { F._helpHook = false; } }
   if (t.st.bond > 0 && t.bondShare > 0 && !F._bondSharing && amt > 0) {
     F._bondSharing = true;
@@ -212,6 +240,7 @@ function addWard(F, src, t, amt, replaceIfBigger = true) {
 function heal(F, src, t, amt) {
   if (!t.alive || amt <= 0) return 0;
   if (src && src._castingAb && src.castDie && !F._bondSharing) amt += rollDice(1, src.castDie, src._castCrit);
+  if (t.healAmp > 0) amt = Math.round(amt * (1 + t.healAmp));
   amt = roundAmt(amt);
   if (t.st.necrosis > 0) amt = Math.floor(amt * 0.5);
   if (t.counters && t.counters.pRage && t.def.cfg.cast2 && t.def.cfg.cast2.rage && t.def.cfg.cast2.rage.healRefills) { t.ward += amt; if (src) src.stat.heal += amt; return amt; } // Pillar: healing during his Rage refills the Ward
@@ -219,6 +248,7 @@ function heal(F, src, t, amt) {
   if (t.rageBar > 0) { t.rageBar += amt; if (src) src.stat.heal += amt; return amt; }
   const real = Math.min(amt, t.maxHp - t.hp); t.hp += real; if (src) src.stat.heal += real;
   if (real > 0) ev(F, { k: 'heal', s: src, t, v: real });
+  if (src && src !== t && src.allyHelpCharge > 0 && amt > 0 && !F._helpChargeLock) { F._helpChargeLock = true; try { addCharge(t, src.allyHelpCharge); } finally { F._helpChargeLock = false; } }
   if (typeof onAllyHelpHook === 'function' && src && src.side === 'H' && t !== src && src.t3 && real > 0 && !F._helpHook) { F._helpHook = true; try { onAllyHelpHook(F, src, t, real); } finally { F._helpHook = false; } }
   if (t.st.bond > 0 && t.bondShare > 0 && !F._bondSharing && amt > 0) {
     F._bondSharing = true;
@@ -246,8 +276,9 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   if (src && src !== t && src.st.weakenT > 0 && src.st.weaken > 0) raw = Math.max(1, roundAmt(raw * (1 - src.st.weaken)));
   if (o.attack && t.bardDie && t.bardDie.onDefend) { const bd = t.bardDie; t.bardDie = null; bd.onDefend(F, bd.src, t, src); }
   let R = 0;
-  if (type === 'phys') R = t.ac + (t.st.acModT > 0 ? t.st.acMod : 0) + (t._boonAc || 0) - (src ? src.pen || 0 : 0);
-  else if (type === 'magic') R = t.sr + (t.st.srModT > 0 ? t.st.srMod : 0) + (t._boonSr || 0) - (src ? src.spen || 0 : 0);
+  const holyB = (t.side === 'H' && F.units.some(a => a.alive && a.side === 'H' && a.holyAura && dist(a, t) <= 2)) ? 2 : 0;
+  if (type === 'phys') R = t.ac + holyB + (t.st.acModT > 0 ? t.st.acMod : 0) + (t._boonAc || 0) - (src ? src.pen || 0 : 0);
+  else if (type === 'magic') R = t.sr + holyB + (t.st.srModT > 0 ? t.st.srMod : 0) + (t._boonSr || 0) - (src ? src.spen || 0 : 0);
   if (src && src.side === 'E' && src !== t) {
     const ES = (src.def.act3 && CFG.act3 && CFG.act3.enemyScale) ? CFG.act3.enemyScale : (src.def.act2 && CFG.act2 && CFG.act2.enemyScale) ? CFG.act2.enemyScale : RULES.enemyScale;
     if (ES && ES.damage !== 1) raw = roundAmt(raw * ES.damage);
@@ -302,6 +333,7 @@ function hitCharge(t) { if (t.job === 'hit') addCharge(t, t.cHit); }
 function ev(F, e) { if (!F.headless) { e.t0 = F.t; F.ev.push(e); } }
 function fireHalf(F, t) {
   t.counters.halfFired = true;
+  if (t.halfHealPct > 0 && !t.counters.used_halfHeal) { t.counters.used_halfHeal = 1; heal(F, t, t, Math.round(t.maxHp * t.halfHealPct)); if (t.halfCharge > 0) addCharge(t, t.halfCharge); }
   for (const k of Object.keys(t.it || {})) { const it = ITEMS[k]; if (it && it.potion && !t.counters['used_' + k]) { t.counters['used_' + k] = 1; heal(F, t, t, rollDice(it.potion[0], it.potion[1]) + it.potion[2]); break; } }
   if (t.def.onHalf) t.def.onHalf(F, t);
   if (t.gk && t.gk.has('Rage') && RULES.items && RULES.items.useConfig && !t.counters.mcRage) {
@@ -340,10 +372,12 @@ function onGoldDrop(F) {
   }
 }
 function onKill(F, u, t, type) {
+  if (u.killCharge > 0) addCharge(u, u.killCharge);
   if (u.def.onKill) u.def.onKill(F, u, t, type);
   if (t.side === 'E' && t.pickpocket) { F.gold++; fx(F, t, '+1g', '#ffd75e'); onGoldDrop(F); }
 }
 function onHitTaken(F, t, src, raw) {
+  if (t.hitChargeBonus > 0) addCharge(t, t.hitChargeBonus);
   const legacyMcRage = !(RULES.items && RULES.items.useConfig);
   if (t.gk && ((legacyMcRage && t.gk.has('Rage')) || (t.def.kwRage && t.t2 != null))) { const cap = ((t.def.cfg && t.def.cfg.t2 && t.def.cfg.t2.rageCapBase) || 2) + t.tier; if ((t.rage || 0) < cap) { t.rage = (t.rage || 0) + 1; if (t.def.onRage) t.def.onRage(F, t); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, t, 'Rage', {}); } }
   if (t.def.onHitTaken) t.def.onHitTaken(F, t, src, raw);
@@ -406,7 +440,7 @@ function endForm(F, t) {
 
 // ---------------- the d20 ability roll ----------------
 function abilityRoll(F, u) {
-  let adv = !!u.advNext || !!u.def.abAdv || !!(u.it && u.it.ioun_mastery);
+  let adv = !!u.advNext || !!u.allCastAdv || !!u.def.abAdv || !!(u.it && u.it.ioun_mastery);
   if (u.firstBlood && !u.counters.fbUsed) { adv = true; u.counters.fbUsed = 1; }
   u.advNext = false;
   let dis = u.st.root > 0 || u.st.disadv > 0 || (u.hexedBy && u.hexedBy.alive);
@@ -417,8 +451,9 @@ function abilityRoll(F, u) {
   if (u.def && u.def.modifyRoll) nat = u.def.modifyRoll(F, u, nat);
   if (u.side === 'H' && (nat === 18 || nat === 19) && ((F.homebrews.length && F.homebrews.some(h => h.id === 'hb_loaded_dice')) || (u.tier >= 4 && u.t4 === 'eb_fate'))) nat = 20;
   const r = { nat, xd: 0, crit: false, fizzle: false, adv: adv && !dis, dis: dis && !adv };
-  if (nat === 1 && !(u.st.noFizzle > 0) && !(u.tier >= 3 && u.t3 === 'sor_empowered')) { r.fizzle = true; return r; }
-  if (nat === 1 && (u.st.noFizzle > 0 || (u.tier >= 3 && u.t3 === 'sor_empowered'))) { nat = 10; r.nat = 10; }
+  const noFiz = !!(u.st.noFizzle > 0 || (u.tier >= 3 && u.t3 === 'sor_empowered') || (u.def && u.def.noLow && u.def.noLow(u)));
+  if (nat === 1 && !noFiz) { r.fizzle = true; return r; }
+  if (nat === 1 && noFiz) { nat = 10; r.nat = 10; }
   let bonus = (u.side === 'H' ? u.m(u.key) : u.keyMod) + (u.rollB || 0);
   if (u.inspireDie) { bonus += d(u.inspireDie); u.inspireDie = 0; }
   if (u.st.bond > 0) bonus += d(4);
@@ -426,6 +461,7 @@ function abilityRoll(F, u) {
   if (u.id === 'gains' && u.t2 === 0 && !u.def.cfg.kit2) { const ci = u.def.cfg.t2.compoundInterest; bonus += Math.min(ci.max, ci.rollBonusPer10Gold * Math.floor((F.runGold || 0) / 10)); }
   r.total = nat + bonus;
   r.band = nat === 20 ? 'High' : r.total <= RULES.abilityRoll.lowAtOrBelow ? 'Low' : r.total >= RULES.abilityRoll.highAtOrAbove ? 'High' : 'Mid';
+  if (r.band === 'Low' && u.def && u.def.noLow && u.def.noLow(u)) r.band = 'Mid';
   r.crit = nat === 20;
   if (u.side === 'H' && F.terr && nearTerr(F, u, 'forge')) r.xd += 1;
   if (u.gk.has('Ki') && u.ki > 0) {
@@ -479,13 +515,15 @@ function basicAttack(F, u, t) {
   if (typeof onBasicAttackHook === 'function' && (u.t3 || u.t4 || F.homebrews.length) && t.alive) onBasicAttackHook(F, u, t);
   if (u.def.onAttack) u.def.onAttack(F, u, t);
   if (u.side === 'E' && u.st.hexed) for (const h of F.units) if (h.alive && h.side === 'H' && !h.summon && h.def.onHexedAttack) h.def.onHexedAttack(F, h, u, t);
-  if (u.job === 'attack') addCharge(u, u.cAtk);
+  if (u.job === 'attack') addCharge(u, u.cAtk * (1 + (u.atkChargeMult || 0)));
   if (u.gk.has('Action Surge') || (u.it && u.it.bm_gauntlet)) { u.counters.gas = (u.counters.gas || 0) + 1; const every = u.it.bm_gauntlet && !u.gk.has('Action Surge') ? 4 : (u.it.bm_gauntlet ? 4 : 5); if (u.counters.gas % every === 0 && t.alive) { u._inSurge = true; if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Action Surge', { target: t }); strike(F, u, t, {}); u._inSurge = false; } }
   if (u.arachnida && t.alive) addPoison(F, u, t, u.arachnida);
 }
 function strike(F, u, t, o) {
   const a = u.atk; const melee = u.range <= 1;
-  const forcedCrit = !!u.nextStrikeCrit; if (forcedCrit) u.nextStrikeCrit = false;
+  u.counters.strk = (u.counters.strk || 0) + 1;
+  const itemCrit = !!(u.critEveryN && u.counters.strk % u.critEveryN === 0);
+  const forcedCrit = !!u.nextStrikeCrit || itemCrit; if (u.nextStrikeCrit) u.nextStrikeCrit = false;
   const ignoreEva = !!o.ignoreEvasion || !!a.ignoreEvasion || !!u.nextStrikeTrue; if (u.nextStrikeTrue) u.nextStrikeTrue = false;
   let crit = !!o.crit || forcedCrit || !!u.stealthStrike || (melee && t.st.stun > 0 && !(t.st.stagger >= t.st.stun)); // a Stagger alone gives no free crits
   u.stealthStrike = false;
@@ -497,8 +535,20 @@ function strike(F, u, t, o) {
   if (u.whet > 0) { amt += rollDice(u.whetN || u.tier, 6, crit); u.whet--; }
   amt += hitRiders(F, u, t, crit, melee);
   if (typeof onStrikeBonusHook === 'function' && (u.t3 || u.t4 || F.homebrews.length)) amt += onStrikeBonusHook(F, u, t, crit, o);
-  const type = a.type || 'phys';
+  if (u.vsControlledDmg > 0 && controlled(t)) amt = Math.round(amt * (1 + u.vsControlledDmg));
+  const type = (u.radiantAttacks || (u.side === 'H' && F.units.some(al => al.alive && al.side === 'H' && al.holyAura && dist(al, u) <= 2))) ? 'radiant' : (a.type || 'phys');
   const dmg = dealDamage(F, u, t, amt, type, { attack: true, crit, melee, ignoreEvasion: ignoreEva });
+  if (u.drainHp > 0 && dmg > 0 && u.alive) heal(F, u, u, u.drainHp);
+  if (u.shredEveryN && u.counters.strk % u.shredEveryN === 0 && t.alive) {
+    const cur = t.st.acModT > 0 ? t.st.acMod : 0;
+    t.st.acMod = Math.max(-8, cur - (u.shredAmt || 2));
+    t.st.acModT = Math.max(t.st.acModT || 0, 4);
+  }
+  if (melee && u.cleavePct > 0 && dmg > 0) {
+    const adj = adjUnits(F, t, t.side);
+    const list = u.cleaveAll ? adj : adj.slice(0, 1);
+    for (const o2 of list) dealDamage(F, u, o2, Math.max(1, Math.round(dmg * u.cleavePct)), type, { area: true });
+  }
   if (u.side === 'H' && !u.summon && u.st.petraAura > 0 && dmg > 0 && t.alive) dealDamage(F, u, t, rollDice(1, 4, crit), 'radiant', { onhit: true });
   if (u.def.splash) for (const o of adjUnits(F, t, t.side)) dealDamage(F, u, o, rollDice(n, x, false) + flat, type, { area: true });
   itemOnHit(F, u, t, crit);
@@ -532,6 +582,7 @@ function hitRiders(F, u, t, crit, melee) {
 }
 function itemOnHit(F, u, t, crit) {
   for (const oh of u.onHitItems) { if (!t.alive) break; dealDamage(F, u, t, rollDice(oh.n, oh.x, crit) + (oh.flat || 0), oh.type, { onhit: true }); if (oh.slow && t.alive) applyControl(F, u, t, 'slow', 1, oh.slow); if (oh.burn && t.alive && (RULES.statuses.burnStacks || !(t.st.burnT > 0 && t.st.burn > oh.burn))) addBurn(F, u, t, oh.burn); if (oh.poison && t.alive) addPoison(F, u, t, oh.poison); if (oh.necrosis && t.alive) applyControl(F, u, t, 'necrosis', oh.necrosis); if (oh.heal) heal(F, u, u, oh.heal); }
+  for (const os of (u.onHitStatusItems || [])) { if (!t.alive) break; if (os.slow) applyControl(F, u, t, 'slow', os.slowSec || 1.5, os.slow); if (os.burn) addBurn(F, u, t, os.burn); if (os.poison) addPoison(F, u, t, os.poison); if (os.necrosis) applyControl(F, u, t, 'necrosis', os.necrosis); }
 }
 
 // ---------------- movement (BFS) ----------------
@@ -625,10 +676,10 @@ function tickUnit(F, u) {
   if (u.dotT >= 1) {
     u.dotT -= 1;
     if (S.burns) { S.burns = S.burns.filter(b => b.until > F.t - 1e-6); S.burn = S.burns.reduce((a, b) => a + b.v, 0); if (!S.burns.length) S.burnT = 0;
-      const bySrc = new Map(); for (const b of S.burns) bySrc.set(b.src, (bySrc.get(b.src) || 0) + b.v); for (const [src, v] of bySrc) if (u.alive) dealDamage(F, src, u, v, 'magic', { dot: 'burn' }); } // each source is credited its own stacks
-    else if (S.burnT > 0 && S.burn > 0) dealDamage(F, S.burnSrc, u, S.burn, 'magic', { dot: 'burn' });
-    if (u.alive && S.poison > 0) { dealDamage(F, S.poisonSrc, u, S.poison, 'magic', { dot: 'poison' }); S.poison = Math.max(0, S.poison - 1); }
-    if (u.alive && S.bleed > 0) { dealDamage(F, S.bleedSrc, u, S.bleed, 'phys', { dot: 'bleed', floor1: !!S.bleedFloor1 }); S.bleed = Math.max(0, S.bleed - 1); if (S.bleed === 0) S.bleedFloor1 = false; }
+      const bySrc = new Map(); for (const b of S.burns) bySrc.set(b.src, (bySrc.get(b.src) || 0) + b.v); for (const [src, v] of bySrc) if (u.alive) dealDamage(F, src, u, v + (src ? (src.burnAmp || 0) + (src.dotAmp || 0) : 0), 'magic', { dot: 'burn' }); } // each source is credited its own stacks
+    else if (S.burnT > 0 && S.burn > 0) dealDamage(F, S.burnSrc, u, S.burn + (S.burnSrc ? (S.burnSrc.burnAmp || 0) + (S.burnSrc.dotAmp || 0) : 0), 'magic', { dot: 'burn' });
+    if (u.alive && S.poison > 0) { dealDamage(F, S.poisonSrc, u, S.poison + (S.poisonSrc ? S.poisonSrc.dotAmp || 0 : 0), 'magic', { dot: 'poison' }); S.poison = Math.max(0, S.poison - 1); }
+    if (u.alive && S.bleed > 0) { dealDamage(F, S.bleedSrc, u, S.bleed + (S.bleedSrc ? S.bleedSrc.dotAmp || 0 : 0), 'phys', { dot: 'bleed', floor1: !!S.bleedFloor1 }); S.bleed = Math.max(0, S.bleed - 1); if (S.bleed === 0) S.bleedFloor1 = false; }
     if (u.alive && F.terr[u.y] && F.terr[u.y][u.x] === 'steam') dealDamage(F, null, u, 3, 'magic', { dot: 'fire' });
     if (u.alive && F.terr[u.y] && F.terr[u.y][u.x] === 'lava') dealDamage(F, null, u, 4, 'magic', { dot: 'fire' });
     if (u.alive) { let rg = u.regen || 0; if (u.rage > 0) { let per = Math.max(1, Math.floor(u.m('CON') / 2)); if (u.id === 'zark' && u.t2 === 0) per *= u.def.cfg.t2.bearTotem.regenMultiplier; if (u.gk.has('Rage') || u.id === 'zark') rg += per * u.rage; } if (rg > 0 && u.hp < u.maxHp) heal(F, u, u, rg); }
@@ -681,6 +732,9 @@ function resolveCast(F, u) {
   if (u.mote && !u.def.dmgAb) { const t = acquire(F, u) || nearest(tfoes(F, u), u); if (t) { dealDamage(F, u, t, rollDice(u.mote.n, u.mote.x || 8, r.crit) + u.mote.flat, 'magic', { ability: true, crit: r.crit }); motePop(F, u, r); } u.mote = null; }
   u._castingAb = true; u._castCrit = r.crit; const pend0 = u.pend.length;
   try { u.ab.cast(F, u, r); } finally { u._castingAb = false; u._castCrit = false; for (let i = pend0; i < u.pend.length; i++) u.pend[i].ab = true; }
+  if (u.alive && u.castHealPct > 0) heal(F, u, u, Math.round(u.maxHp * u.castHealPct));
+  if (u.alive && u.castWardPct > 0) addWard(F, u, u, Math.round(u.maxHp * u.castWardPct), false);
+  if (u.alive && u.castHaste > 0) { u.st.haste = Math.max(u.st.hasteT > 0 ? u.st.haste : 0, u.castHaste); u.st.hasteT = Math.max(u.st.hasteT || 0, 3); }
   if (u.side === 'H' && u.tier >= 4 && u.t4 === 'eb_spell_recall' && (r.band === 'High' || r.crit) && !u._inTwincast) u.st.twincast = 1;
   if (u.st.twincast > 0 && !u._inTwincast) {
     u.st.twincast = 0;
@@ -726,7 +780,7 @@ function summonDouble(F, src, ally, life, hpShare = 0.2) {
   const dbl = Object.assign(baseUnit(), { side: 'H', def: ally.def, id: ally.id, name: ally.name + "'s Double", summon: true, isDouble: true, tier: ally.tier, x: c.x, y: c.y, life });
   dbl.stats = Object.assign({}, ally.stats); dbl.m = k => mod(dbl.stats[k]); dbl.ac = ally.ac; dbl.sr = ally.sr; dbl.as = ally.as; dbl.cr = 0; dbl.rollB = 0; dbl.dieUp = ally.dieUp; dbl.flat = ally.flat; dbl.pen = ally.pen; dbl.spen = 0; dbl.regen = 0;
   dbl.range = ally.range; dbl.atk = Object.assign({}, ally.atk); dbl.ab = null; dbl.atkIvBase = ally.atkIvBase; dbl.ratio = ally.ratio; dbl.key = ally.key;
-  dbl.maxCharge = 100; dbl.maxHp = Math.max(5, Math.floor(ally.maxHp * hpShare)); dbl.hp = dbl.maxHp; dbl.lastStand = true; dbl.atkT = 0.3; dbl.onHitItems = [];
+  dbl.maxCharge = 100; dbl.maxHp = Math.max(5, Math.floor(ally.maxHp * hpShare * (1 + (src && src.summonHpMult ? src.summonHpMult : 0)))); dbl.hp = dbl.maxHp; dbl.as += (src && src.summonAsBonus ? src.summonAsBonus : 0); dbl.lastStand = true; dbl.atkT = 0.3; dbl.onHitItems = [];
   addUnit(F, dbl);
   ev(F, { k: 'summon', s: src, t: dbl, tag: 'double' });
   return dbl;
@@ -746,9 +800,9 @@ function summonMinion(F, owner, opts) {
   });
   m.stats = Object.assign({}, owner.stats); m.m = k => mod(m.stats[k]);
   m.ac = opts.ac != null ? opts.ac : owner.ac; m.sr = opts.sr != null ? opts.sr : owner.sr; m.eva = opts.evasion || 0;
-  m.as = opts.as || 0; m.cr = 0; m.rollB = 0; m.dieUp = 0; m.flat = 0; m.pen = 0; m.spen = 0; m.regen = 0;
+  m.as = (opts.as || 0) + (owner.summonAsBonus || 0); m.cr = 0; m.rollB = 0; m.dieUp = 0; m.flat = 0; m.pen = 0; m.spen = 0; m.regen = 0;
   m.range = opts.range || 1; m.atk = atk; m.ab = null; m.atkIvBase = atk.iv; m.ratio = 1; m.key = owner.key;
-  m.maxCharge = 100; m.maxHp = Math.max(5, roundAmt(opts.hp)); m.hp = m.maxHp; m.lastStand = true; m.atkT = opts.firstAtkT != null ? opts.firstAtkT : 0.35; m.onHitItems = [];
+  m.maxCharge = 100; m.maxHp = Math.max(5, roundAmt(opts.hp * (1 + (owner.summonHpMult || 0)))); m.hp = m.maxHp; m.lastStand = true; m.atkT = opts.firstAtkT != null ? opts.firstAtkT : 0.35; m.onHitItems = [];
   if (opts.onGone) m.onGone = opts.onGone;
   addUnit(F, m);
   ev(F, { k: 'summon', s: owner, t: m, tag: m.minionTag });

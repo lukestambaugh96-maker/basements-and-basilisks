@@ -394,6 +394,16 @@
     "heroes.durn.cast2": null,
     "heroes.falcorn.cast2": null,
     "heroes.kaska.cast1": null,
-    "heroes.rico.cast1": null
+    "heroes.rico.cast1": null,
+    "heroes.naill.stats.CON": 12,
+    "heroes.naill.ac": 15,
+    "heroes.lumen.ability.damage": {
+      "dice": "2d4",
+      "perTier": true,
+      "low": "-1",
+      "high": "+1"
+    },
+    "heroes.lumen.abilityMods": [],
+    "heroes.cinder.abilityMods": []
   }
 }

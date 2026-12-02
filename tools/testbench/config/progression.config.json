@@ -4,12 +4,12 @@
   "homebrewPrices": { "Uncommon": 10, "Rare": 18, "Epic": 28 },
   "legendaryPrice": 34,
   "legendaryItems": [
-    { "id": "holy_avenger", "name": "Holy Avenger", "rar": "Legendary", "sr": 4, "hp": 25, "onHit": { "n": 2, "x": 6, "type": "radiant" }, "text": "+4 SR, +25 HP. On hit: +2d6 Radiant." },
-    { "id": "belt_storm", "name": "Belt of Storm Giant Strength", "rar": "Legendary", "stats": { "STR": 5, "CON": 3 }, "flat": 4, "text": "+5 STR, +3 CON, +4 attack damage." },
-    { "id": "robe_archmagi", "name": "Robe of the Archmagi", "rar": "Legendary", "ac": 3, "sr": 4, "cr": 0.35, "stats": { "INT": 3, "WIS": 3, "CHA": 3 }, "text": "+3 AC, +4 SR, +35% Charge Rate, +3 INT/WIS/CHA." },
+    { "id": "holy_avenger", "name": "Holy Avenger", "rar": "Legendary", "sr": 4, "hp": 25, "holyAura": true, "text": "+4 SR, +25 HP. Allies within 2 squares gain +2 AC, +2 SR, and Radiant basic attacks." },
+    { "id": "belt_storm", "name": "Belt of Storm Giant Strength", "rar": "Legendary", "stats": { "STR": 5, "CON": 3 }, "flat": 5, "cleavePct": 0.4, "cleaveAll": true, "text": "+5 STR, +3 CON, +5 attack damage. Melee attacks cleave 40% damage to all adjacent foes." },
+    { "id": "robe_archmagi", "name": "Robe of the Archmagi", "rar": "Legendary", "ac": 3, "sr": 4, "cr": 0.35, "stats": { "INT": 3, "WIS": 3, "CHA": 3 }, "allCastAdv": true, "text": "+3 AC, +4 SR, +35% Charge Rate, +3 INT/WIS/CHA. All ability rolls have Advantage." },
     { "id": "cloak_invisibility", "name": "Mantle of Spell Resistance", "rar": "Legendary", "ac": 4, "sr": 5, "cr": 0.3, "hp": 35, "text": "+4 AC, +5 SR, +30% Charge Rate, +35 HP." },
-    { "id": "vorpal_blade", "name": "Vorpal Blade", "rar": "Legendary", "as": 0.35, "flat": 4, "onHit": { "n": 1, "x": 8, "type": "phys" }, "text": "+35% Attack Speed, +4 attack damage. On hit: +1d8 physical." },
-    { "id": "ring_regeneration", "name": "Ring of Regeneration", "rar": "Legendary", "hp": 45, "regen": 3, "ac": 2, "sr": 2, "potion": [8, 6, 10], "text": "+45 HP, +2 AC, +2 SR, 3 HP/s regen. Once at half HP: heal 8d6+10." }
+    { "id": "vorpal_blade", "name": "Vorpal Blade", "rar": "Legendary", "as": 0.35, "flat": 5, "critEveryN": 3, "shredEveryN": 3, "shredAmt": 3, "text": "+35% Attack Speed, +5 attack damage. Every 3rd attack is a guaranteed Crit and shreds -3 AC (4s)." },
+    { "id": "ring_regeneration", "name": "Ring of Regeneration", "rar": "Legendary", "hp": 45, "regen": 3, "ac": 2, "sr": 2, "castWardPct": 0.25, "text": "+45 HP, +2 AC, +2 SR, 3 HP/s regen. Casting grants a 25% max-HP Ward." }
   ],
   "epicBoons": [
     { "id": "eb_irresistible", "name": "Boon of Irresistible Offense", "text": "All damage you deal ignores AC and SR." },

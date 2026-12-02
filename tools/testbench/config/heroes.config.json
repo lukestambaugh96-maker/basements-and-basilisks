@@ -111,7 +111,8 @@
         },
         "t2": {
           "cleavingSweep": {
-            "reach": 2
+            "reach": 2,
+            "stagger": 0.75
           },
           "initiative": {}
         }
@@ -192,14 +193,14 @@
       },
       "cast2": {
         "aura": {
-          "every": 3,
+          "every": 4,
           "burn": 1,
           "perTier": true,
           "radius": 1
         },
         "hammer": {
           "damage": {
-            "dice": "3d8",
+            "dice": "4d8",
             "perTier": true,
             "bonus": "WIS"
           },
@@ -360,8 +361,12 @@
           }
         },
         "pickpocket2": {
-          "name": "Pickpocket",
-          "goldPerSneakKill": 3
+          "anyKillGold": 2,
+          "maxGold": 6,
+          "extraDice": {
+            "dice": "1d4",
+            "perTier": true
+          }
         }
       }
     },
@@ -459,13 +464,15 @@
           "colossusSlayer": {
             "aboveHp": 0.5,
             "bonus": {
-              "dice": "1d10",
+              "dice": "2d6",
               "perTier": true
             }
           },
           "hordeBreaker": {
-            "jumps": true,
-            "cleaveAll": true
+            "cleaveAll": true,
+            "extraTargets": 2,
+            "killAs": 0.3,
+            "killAsSeconds": 3
           }
         },
         "twinHitsMarked": true
@@ -670,7 +677,8 @@
           },
           "slow": 0.3,
           "slowSeconds": 2,
-          "highStunSeconds": 1
+          "highStunSeconds": 1,
+          "srShred": -3
         },
         "inspiration": {
           "allies": {
@@ -679,9 +687,10 @@
             "high": 2
           },
           "die": {
-            "dice": "1d8",
+            "dice": "1d10",
             "perTier": true
-          }
+          },
+          "grantAdv": true
         },
         "t2": {
           "cuttingWords": {
@@ -695,12 +704,12 @@
           },
           "heroism": {
             "ward": {
-              "dice": "1d8",
+              "dice": "2d8",
               "perTier": true,
               "bonus": "CHA"
             },
-            "attackSpeed": 0.2,
-            "seconds": 3
+            "allyCharge": 20,
+            "attackSpeed": 0
           }
         }
       },
@@ -872,10 +881,12 @@
         "t2": {
           "bearTotem": {
             "taunt": true,
-            "extraSeconds": 1
+            "extraSeconds": 2,
+            "healPct": 0.15
           },
           "wolfTotem": {
-            "reach": 2
+            "reach": 2,
+            "allyAttackSpeed": 0.25
           }
         }
       }
@@ -896,7 +907,9 @@
             "chargeOnStun": 25
           },
           "stepOfTheWind": {
-            "leap": true
+            "dr": 0.25,
+            "drSeconds": 3,
+            "extraStrikes": 1
           }
         }
       },
@@ -913,13 +926,13 @@
       "stats": {
         "STR": 10,
         "DEX": 16,
-        "CON": 12,
+        "CON": 14,
         "INT": 10,
         "WIS": 14,
         "CHA": 10
       },
       "key": "DEX",
-      "ac": 15,
+      "ac": 16,
       "sr": 13,
       "range": 1,
       "attack": {
@@ -1291,6 +1304,7 @@
             "dr": 0.2
           },
           "martyrsGlaive": {
+            "everyNth": 2,
             "allyHealShare": 1
           }
         }
@@ -1304,7 +1318,8 @@
           "cooldown": 3,
           "heal": {
             "dice": "2d6",
-            "perTier": true
+            "perTier": true,
+            "bonus": "CHA"
           }
         },
         "t2": {
@@ -1330,10 +1345,10 @@
         "Damage"
       ],
       "benchJob": "attacker",
-      "size": "big",
+      "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
-      "chargeToCast": 180,
+      "chargeToCast": 100,
       "stats": {
         "STR": 8,
         "DEX": 12,
@@ -1356,10 +1371,9 @@
         "name": "Sunbeam",
         "castTime": 0.4,
         "damage": {
-          "dice": "9d4",
+          "dice": "3d8",
           "perTier": true,
-          "low": "-1",
-          "high": "+1"
+          "bonus": "CHA"
         },
         "type": "radiant"
       },
@@ -1372,7 +1386,10 @@
         "healingLight": {
           "healShareOfDamage": 0.5
         }
-      }
+      },
+      "abilityMods": [
+        "CHA"
+      ]
     },
     "jamison": {
       "name": "Brother Jamison",
@@ -1803,7 +1820,7 @@
       "ancestry": "Drow",
       "kit2": {
         "sneakAttack": {
-          "cooldown": 1.5,
+          "cooldown": 2.5,
           "bonus": {
             "dice": "1d4",
             "perTier": true
@@ -1826,10 +1843,10 @@
         "Damage"
       ],
       "benchJob": "attacker",
-      "size": "big",
+      "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
-      "chargeToCast": 180,
+      "chargeToCast": 100,
       "startStealthSeconds": 3,
       "stats": {
         "STR": 10,
@@ -1855,7 +1872,7 @@
         "castTime": 0.2,
         "jumpReach": 4,
         "strike": {
-          "dice": "9d4",
+          "dice": "6d4",
           "perTier": true,
           "bonus": "DEX"
         },
@@ -1891,7 +1908,8 @@
         },
         "ray": {
           "dice": "2d6",
-          "perTier": true
+          "perTier": true,
+          "bonus": "CHA"
         },
         "t2": {
           "scorchedEarth": {
@@ -1976,7 +1994,10 @@
         "empoweredSpell": {
           "rerollUpTo": 2
         }
-      }
+      },
+      "abilityMods": [
+        "CHA"
+      ]
     },
     "gains": {
       "name": "Gains",
@@ -1999,9 +2020,10 @@
             "maxDice": 8
           },
           "liquidAssets": {
-            "gildedGold": 2,
             "goldOnBeamHit": 2,
-            "allyCharge": 20
+            "gildedGold": 2,
+            "allyCharge": 25,
+            "selfBonusCharge": 15
           }
         }
       },
@@ -2143,10 +2165,10 @@
       "kit2": {
         "heal": null,
         "evasion": {
-          "bonus": 0.15,
-          "seconds": 3
+          "bonus": 0,
+          "seconds": 0
         },
-        "doubleHpShare": 0.2,
+        "doubleHpShare": 0.45,
         "doubleSeconds": {
           "low": 2,
           "mid": 2.5,
@@ -2160,7 +2182,7 @@
         "channelDivinity": {
           "triggerBelowHp": 0.35,
           "stealthSeconds": 2,
-          "evasionBonus": 0.25,
+          "evasionBonus": 0,
           "evasionSeconds": 3
         },
         "t2": {
@@ -2171,12 +2193,11 @@
             "cdDoubleSeconds": 3
           },
           "cloakOfShadows": {
-            "evasionBonus": 0.25,
-            "evasionSeconds": 4,
-            "stealthOnExpire": 1.5,
-            "chargeOnAvoid": 15
+            "stealthOnExpire": 2,
+            "expireCharge": 25
           }
-        }
+        },
+        "wisHpPerMod": 0.05
       },
       "class": "Cleric",
       "subclass": "Trickery Domain",
@@ -2243,7 +2264,7 @@
       "kit2": {
         "pounce": {
           "damage": {
-            "dice": "5d8",
+            "dice": "3d8",
             "perTier": true,
             "bonus": "STR"
           },
@@ -2303,10 +2324,10 @@
         "Support"
       ],
       "benchJob": "brawler",
-      "size": "big",
+      "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
-      "chargeToCast": 180,
+      "chargeToCast": 100,
       "abilityMods": [
         "STR",
         "CON"
@@ -2363,7 +2384,7 @@
         "selfHeal": true,
         "noRestrain": true,
         "formHp": {
-          "dice": "4d10",
+          "dice": "3d10",
           "perTier": true,
           "bonus": "CON"
         },
@@ -2397,7 +2418,8 @@
             "low": 3,
             "mid": 4,
             "high": 5
-          }
+          },
+          "extraBacklineHits": 1
         },
         "channelDivinity": {
           "triggerBelowHp": 0.5
@@ -2986,19 +3008,15 @@
           "startSp": 2
         },
         "spores": {
-          "evasion": 0.2,
+          "evasion": 0.25,
           "evaSeconds": {
             "low": 3,
             "mid": 4,
             "high": 5
           },
-          "ward": {
-            "dice": "3d6",
-            "perTier": true,
-            "bonus": "CHA"
-          },
+          "ward": null,
           "heal": null,
-          "disadvSeconds": 0
+          "disadvSeconds": 2.5
         },
         "t2": {
           "telepathicBond": {
@@ -3095,7 +3113,8 @@
         "t2": {
           "controlledChaos": {
             "startSp": 3,
-            "partyAdv": true
+            "partyAdv": true,
+            "partyCharge": 20
           },
           "spellBombardment": {
             "bounce": {
@@ -3270,9 +3289,9 @@
             "acBonus": 3
           },
           "overTheTop": {
-            "asBonus": 0.35,
-            "asSeconds": 4,
-            "allyCharge": 15
+            "asBonus": 0,
+            "asSeconds": 0,
+            "allyCharge": 25
           }
         }
       },
@@ -3690,7 +3709,8 @@
           },
           "tickDamage": {
             "dice": "1d8",
-            "perTier": true
+            "perTier": true,
+            "bonus": "DEX"
           },
           "radius": 1
         },
@@ -3849,10 +3869,9 @@
           },
           "patientAim": {
             "startKi": 2,
-            "acShred": -4,
-            "acSeconds": 4,
-            "slow": 0.3,
-            "slowSeconds": 2
+            "alwaysCrit": true,
+            "slow": 0.35,
+            "slowSeconds": 2.5
           }
         }
       },
@@ -3913,7 +3932,8 @@
           },
           "selfWard": null,
           "push": 0,
-          "killRefund": 50
+          "killRefund": 50,
+          "pullBack": 2
         },
         "t2": {
           "platinumRival": {
@@ -3976,19 +3996,20 @@
         "ki": {
           "max": 5,
           "asPerKi": 0.05,
-          "burnOnHit": 1
+          "burnOnHit": 1,
+          "burnEveryNth": 2
         },
         "breath": {
           "damage": {
-            "dice": "2d6",
+            "dice": "3d6",
             "perTier": true,
             "bonus": "CON"
           },
           "selfWard": null,
           "burn": {
-            "low": 3,
-            "mid": 4,
-            "high": 5
+            "low": 4,
+            "mid": 5,
+            "high": 6
           },
           "disadvSeconds": 0,
           "allyEva": 0,
@@ -4054,10 +4075,12 @@
           "interval": 2,
           "damage": {
             "dice": "1d4",
-            "perTier": true
+            "perTier": true,
+            "bonus": "WIS"
           },
           "markSlow": 0.3,
-          "markSeconds": 2
+          "markSeconds": 2,
+          "every": 1.5
         },
         "surge": {
           "radius": 2,
@@ -4067,7 +4090,7 @@
             "bonus": "WIS"
           },
           "selfWard": null,
-          "slow": 0.35,
+          "slow": 0.4,
           "slowSeconds": {
             "low": 2,
             "mid": 3,
@@ -4094,7 +4117,7 @@
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
-      "chargeToCast": 100,
+      "chargeToCast": 80,
       "abilityMods": [
         "CON",
         "WIS"
@@ -4143,11 +4166,8 @@
             "mid": 4,
             "high": 5
           },
-          "allyWard": {
-            "dice": "2d6",
-            "perTier": true,
-            "bonus": "INT"
-          }
+          "allyWard": null,
+          "castSteal": 30
         },
         "t2": {
           "versatileTrickster": {
@@ -4157,7 +4177,7 @@
               "dice": "2d6",
               "perTier": true
             },
-            "allyCharge": 15
+            "allyCharge": 25
           },
           "spellThief": {
             "steal": 35,
@@ -4307,7 +4327,7 @@
         },
         "t2": {
           "tranceOfOrder": {
-            "allyCharge": 15,
+            "allyCharge": 30,
             "noFizzleSeconds": 5
           },
           "clockworkCavalcade": {
