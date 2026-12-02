@@ -15323,13 +15323,23 @@ const CLASS_COLORS = {
       panel.innerHTML = `<h2 class="serif">Free Recruit — Pick 1 of 3 Heroes</h2><div class="starter-grid" id="subGrid"></div>`;
       const g = $('#subGrid', panel);
       for (const id of sub.offers) {
-        const c = el('div', heroCardClass(1));
-        c.innerHTML = heroCardHTML(id, { compact: true }) + `<div class="hc-actions"><button class="btn primary sm" style="width:100%;" data-pick>Recruit ${esc(HEROES[id].name)}</button></div>`;
+        const owned = run.roster.find(r => r.id === id);
+        const maxTier = getActMeta(curAct(run)).maxTier || 2;
+        const canRankUp = !!(owned && owned.tier === 1 && owned.tier < maxTier);
+        const c = el('div', heroCardClass(canRankUp ? 2 : 1, canRankUp ? 'rankup' : ''));
+        c.innerHTML = heroCardHTML(id, { compact: true, displayTier: canRankUp ? 2 : 1, rankUp: canRankUp }) + `<div class="hc-actions"><button class="btn ${canRankUp ? 'emerald' : 'primary'} sm" style="width:100%;" data-pick>${canRankUp ? `Rank Up ${esc(HEROES[id].name)} → T2` : `Recruit ${esc(HEROES[id].name)}`}</button></div>`;
         $('[data-pick]', c).onclick = () => {
+          S.choiceSub = null;
+          if (canRankUp) {
+            owned.tier = 2;
+            owned.copies = 2;
+            run.rankUps = (run.rankUps || 0) + 1;
+            openPathPicker(owned, () => wipeToShop(run));
+            return;
+          }
           const rec = { uid: run.uid++, id, tier: 1, copies: 1, items: [], t2: null, t3: null, t4: null, mc: null, train: {}, pos: null, spent: 0 };
           run.roster.push(rec);
           curAutoPlace(run, rec, false);
-          S.choiceSub = null;
           showEventPopup({
             img: portraitSrc(id),
             eyebrow: 'New Ally Recruited',
