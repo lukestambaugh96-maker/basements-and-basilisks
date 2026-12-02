@@ -15,7 +15,10 @@
       "ac": 12,
       "sr": 9,
       "range": 1,
-      "attack": { "dice": "1d4+1", "interval": 1 }
+      "attack": {
+        "dice": "1d4+1",
+        "interval": 0.9
+      }
     },
     "goblin_archer": {
       "name": "Goblin Archer",
@@ -25,7 +28,10 @@
       "ac": 12,
       "sr": 10,
       "range": 4,
-      "attack": { "dice": "2d8+2", "interval": 1.4 }
+      "attack": {
+        "dice": "2d8+3",
+        "interval": 1.25
+      }
     },
     "ripper": {
       "name": "Ripper",
@@ -35,7 +41,11 @@
       "ac": 13,
       "sr": 10,
       "range": 1,
-      "attack": { "dice": "2d6", "interval": 1.6, "strikes": 2 }
+      "attack": {
+        "dice": "2d6+1",
+        "interval": 1.45,
+        "strikes": 2
+      }
     },
     "klarg": {
       "name": "Klarg",
@@ -46,13 +56,24 @@
       "sr": 10,
       "range": 1,
       "abilityRollBonus": 2,
-      "attack": { "dice": "4d6", "interval": 1.6 },
+      "attack": {
+        "dice": "4d6+2",
+        "interval": 1.45
+      },
       "ability": {
         "name": "Crushing Swing",
         "chargePerAttack": 25,
         "castTime": 0,
-        "damage": { "low": "3d8+4", "mid": "3d8+4", "high": "4d8+4" },
-        "stunSeconds": { "low": 0, "mid": 1, "high": 1 }
+        "damage": {
+          "low": "3d8+6",
+          "mid": "3d8+6",
+          "high": "4d8+7"
+        },
+        "stunSeconds": {
+          "low": 0,
+          "mid": 1,
+          "high": 1
+        }
       }
     },
     "redbrand": {
@@ -63,7 +84,11 @@
       "ac": 17,
       "sr": 12,
       "range": 1,
-      "attack": { "dice": "1d8+2", "interval": 1.6, "strikes": 2 }
+      "attack": {
+        "dice": "1d8+3",
+        "interval": 1.45,
+        "strikes": 2
+      }
     },
     "glasstaff": {
       "name": "Glasstaff",
@@ -75,14 +100,26 @@
       "sr": 14,
       "range": 4,
       "abilityRollBonus": 2,
-      "attack": { "dice": "2d10+6", "interval": 1.4, "type": "magic" },
+      "attack": {
+        "dice": "2d10+8",
+        "interval": 1.25,
+        "type": "magic"
+      },
       "ability": {
         "name": "Magic Missile",
         "castSeconds": 5,
         "castTime": 0.3,
-        "darts": { "low": 2, "mid": 3, "high": 3 },
-        "dart": { "dice": "2d4+2" },
-        "highWard": { "dice": "2d10+2" }
+        "darts": {
+          "low": 2,
+          "mid": 3,
+          "high": 3
+        },
+        "dart": {
+          "dice": "2d4+3"
+        },
+        "highWard": {
+          "dice": "2d10+2"
+        }
       }
     },
     "vine": {
@@ -93,8 +130,14 @@
       "ac": 13,
       "sr": 13,
       "range": 3,
-      "attack": { "dice": "2d8+4", "interval": 2, "type": "magic" },
-      "pullAtStart": { "restrainSeconds": 1.5 },
+      "attack": {
+        "dice": "2d8+6",
+        "interval": 1.8,
+        "type": "magic"
+      },
+      "pullAtStart": {
+        "restrainSeconds": 1.5
+      },
       "restrainEveryNthHit": 3,
       "restrainSeconds": 1.5
     },
@@ -106,7 +149,10 @@
       "ac": 12,
       "sr": 9,
       "range": 1,
-      "attack": { "dice": "2d4+2", "interval": 1 }
+      "attack": {
+        "dice": "2d4+3",
+        "interval": 0.9
+      }
     },
     "needle": {
       "name": "Needle Blight",
@@ -116,7 +162,10 @@
       "ac": 12,
       "sr": 10,
       "range": 3,
-      "attack": { "dice": "2d10+2", "interval": 1.4 }
+      "attack": {
+        "dice": "2d10+4",
+        "interval": 1.25
+      }
     },
     "flameskull": {
       "name": "Flameskull",
@@ -128,12 +177,20 @@
       "range": 4,
       "abilityRollBonus": 2,
       "splash": true,
-      "attack": { "dice": "3d6+8", "interval": 2.5, "type": "magic" },
+      "attack": {
+        "dice": "3d6+10",
+        "interval": 2.25,
+        "type": "magic"
+      },
       "ability": {
         "name": "Fireball",
         "castSeconds": 6,
         "castTime": 0.6,
-        "damage": { "low": "6d6", "mid": "8d6", "high": "10d6" }
+        "damage": {
+          "low": "6d6+3",
+          "mid": "8d6+3",
+          "high": "10d6+4"
+        }
       }
     },
     "lesser_skull": {
@@ -145,7 +202,11 @@
       "sr": 16,
       "range": 4,
       "splash": true,
-      "attack": { "dice": "3d6+6", "interval": 2.5, "type": "magic" }
+      "attack": {
+        "dice": "3d6+8",
+        "interval": 2.25,
+        "type": "magic"
+      }
     },
     "ghoul": {
       "name": "Ghoul",
@@ -156,7 +217,11 @@
       "ac": 13,
       "sr": 10,
       "range": 1,
-      "attack": { "dice": "2d6+8", "interval": 1.6, "strikes": 2 },
+      "attack": {
+        "dice": "2d6+10",
+        "interval": 1.45,
+        "strikes": 2
+      },
       "stunEveryNthHitOnSameHero": 3,
       "stunSeconds": 0.5
     },
@@ -169,14 +234,32 @@
       "sr": 14,
       "range": 1,
       "abilityRollBonus": 3,
-      "attack": { "dice": "4d6+20", "interval": 1.6 },
-      "halfHp": { "name": "Wing Buffet", "damage": { "dice": "2d6" }, "pushSquares": 2, "rechargesBreath": true },
+      "attack": {
+        "dice": "4d6+24",
+        "interval": 1.45
+      },
+      "halfHp": {
+        "name": "Wing Buffet",
+        "damage": {
+          "dice": "2d6+1"
+        },
+        "pushSquares": 2,
+        "rechargesBreath": true
+      },
       "ability": {
         "name": "Poison Breath",
         "castSeconds": 5,
         "castTime": 0.6,
-        "damage": { "low": "10d6+8", "mid": "10d6+8", "high": "10d6+8" },
-        "poison": { "low": 3, "mid": 3, "high": 5 }
+        "damage": {
+          "low": "10d6+13",
+          "mid": "10d6+13",
+          "high": "10d6+13"
+        },
+        "poison": {
+          "low": 3,
+          "mid": 3,
+          "high": 5
+        }
       }
     },
     "nezznar": {
@@ -188,15 +271,30 @@
       "sr": 16,
       "range": 4,
       "abilityRollBonus": 3,
-      "attack": { "dice": "2d8+14", "interval": 2, "type": "magic" },
-      "halfHp": { "name": "Darkness", "seconds": 6 },
+      "attack": {
+        "dice": "2d8+17",
+        "interval": 1.8,
+        "type": "magic"
+      },
+      "halfHp": {
+        "name": "Darkness",
+        "seconds": 6
+      },
       "ability": {
         "name": "Web",
         "castSeconds": 6,
         "castTime": 0.4,
         "heroes": 3,
-        "restrainSeconds": { "low": 2, "mid": 2, "high": 3 },
-        "damage": { "low": "8d6+10", "mid": "8d6+10", "high": "8d6+10" }
+        "restrainSeconds": {
+          "low": 2,
+          "mid": 2,
+          "high": 3
+        },
+        "damage": {
+          "low": "8d6+15",
+          "mid": "8d6+15",
+          "high": "8d6+15"
+        }
       }
     },
     "giant_spider": {
@@ -207,7 +305,11 @@
       "ac": 13,
       "sr": 10,
       "range": 1,
-      "attack": { "dice": "2d6+3", "interval": 1.6, "strikes": 2 }
+      "attack": {
+        "dice": "2d6+4",
+        "interval": 1.45,
+        "strikes": 2
+      }
     },
     "grol": {
       "name": "King Grol",
@@ -218,14 +320,28 @@
       "sr": 12,
       "range": 1,
       "abilityRollBonus": 3,
-      "attack": { "dice": "4d6+14", "interval": 1.6 },
-      "halfHp": { "name": "Enraged", "attackSpeedMultiplier": 0.7 },
+      "attack": {
+        "dice": "4d6+17",
+        "interval": 1.45
+      },
+      "halfHp": {
+        "name": "Enraged",
+        "attackSpeedMultiplier": 0.7
+      },
       "ability": {
         "name": "Brutal Charge",
         "castSeconds": 6,
         "castTime": 0.3,
-        "damage": { "low": "5d8+8", "mid": "6d8+8", "high": "6d8+8" },
-        "stunSeconds": { "low": 0, "mid": 1, "high": 1.5 }
+        "damage": {
+          "low": "5d8+12",
+          "mid": "6d8+12",
+          "high": "6d8+12"
+        },
+        "stunSeconds": {
+          "low": 0,
+          "mid": 1,
+          "high": 1.5
+        }
       }
     },
     "wolf": {
@@ -238,7 +354,10 @@
       "sr": 9,
       "range": 1,
       "moveSeconds": 0.35,
-      "attack": { "dice": "2d4+6", "interval": 1 },
+      "attack": {
+        "dice": "2d4+7",
+        "interval": 0.9
+      },
       "packAttackSpeed": 0.15
     },
     "bugbear": {
@@ -250,13 +369,24 @@
       "sr": 10,
       "range": 1,
       "abilityRollBonus": 2,
-      "attack": { "dice": "4d6", "interval": 1.6 },
+      "attack": {
+        "dice": "4d6+2",
+        "interval": 1.45
+      },
       "ability": {
         "name": "Crushing Swing",
         "chargePerAttack": 25,
         "castTime": 0,
-        "damage": { "low": "3d8+4", "mid": "3d8+4", "high": "4d8+4" },
-        "stunSeconds": { "low": 0, "mid": 1, "high": 1 }
+        "damage": {
+          "low": "3d8+6",
+          "mid": "3d8+6",
+          "high": "4d8+7"
+        },
+        "stunSeconds": {
+          "low": 0,
+          "mid": 1,
+          "high": 1
+        }
       }
     }
   },
@@ -264,41 +394,216 @@
     {
       "id": "goblins",
       "name": "Goblin Ambush",
-      "enemies": [["goblin", 5, 2], ["goblin", 5, 3]],
+      "enemies": [
+        [
+          "goblin",
+          5,
+          2
+        ],
+        [
+          "goblin",
+          5,
+          3
+        ]
+      ],
       "terrain": []
     },
     {
       "id": "klarg",
       "name": "Klarg's Cave",
-      "enemies": [["klarg", 5, 3], ["ripper", 5, 4], ["goblin_archer", 7, 0]],
-      "terrain": [["rock", 5, 1], ["rock", 6, 1], ["rock", 7, 1]]
+      "enemies": [
+        [
+          "klarg",
+          5,
+          3
+        ],
+        [
+          "ripper",
+          5,
+          4
+        ],
+        [
+          "goblin_archer",
+          7,
+          0
+        ]
+      ],
+      "terrain": [
+        [
+          "rock",
+          5,
+          1
+        ],
+        [
+          "rock",
+          6,
+          1
+        ],
+        [
+          "rock",
+          7,
+          1
+        ]
+      ]
     },
     {
       "id": "glasstaff",
       "name": "Glasstaff's Hideout",
-      "enemies": [["glasstaff", 7, 2], ["redbrand", 5, 2], ["redbrand", 4, 2]],
-      "terrain": [["chasm", 5, 0], ["chasm", 5, 1], ["chasm", 5, 3], ["chasm", 5, 4], ["chasm", 5, 5]]
+      "enemies": [
+        [
+          "glasstaff",
+          7,
+          2
+        ],
+        [
+          "redbrand",
+          5,
+          2
+        ],
+        [
+          "redbrand",
+          4,
+          2
+        ]
+      ],
+      "terrain": [
+        [
+          "chasm",
+          5,
+          0
+        ],
+        [
+          "chasm",
+          5,
+          1
+        ],
+        [
+          "chasm",
+          5,
+          3
+        ],
+        [
+          "chasm",
+          5,
+          4
+        ],
+        [
+          "chasm",
+          5,
+          5
+        ]
+      ]
     },
     {
       "id": "thundertree",
       "name": "Thundertree",
-      "enemies": [["vine", 7, 2], ["twig", 6, 1], ["twig", 7, 1], ["twig", 6, 3], ["twig", 7, 3], ["needle", 6, 5]],
+      "enemies": [
+        [
+          "vine",
+          7,
+          2
+        ],
+        [
+          "twig",
+          6,
+          1
+        ],
+        [
+          "twig",
+          7,
+          1
+        ],
+        [
+          "twig",
+          6,
+          3
+        ],
+        [
+          "twig",
+          7,
+          3
+        ],
+        [
+          "needle",
+          6,
+          5
+        ]
+      ],
       "terrain": [
-        ["wall", 5, 0],
-        ["wall", 6, 0],
-        ["wall", 7, 0],
-        ["wall", 5, 1],
-        ["wall", 5, 3],
-        ["wall", 5, 4],
-        ["wall", 6, 4],
-        ["wall", 7, 4]
+        [
+          "wall",
+          5,
+          0
+        ],
+        [
+          "wall",
+          6,
+          0
+        ],
+        [
+          "wall",
+          7,
+          0
+        ],
+        [
+          "wall",
+          5,
+          1
+        ],
+        [
+          "wall",
+          5,
+          3
+        ],
+        [
+          "wall",
+          5,
+          4
+        ],
+        [
+          "wall",
+          6,
+          4
+        ],
+        [
+          "wall",
+          7,
+          4
+        ]
       ]
     },
     {
       "id": "forge",
       "name": "Forge of Spells",
-      "enemies": [["flameskull", 7, 1], ["lesser_skull", 7, 4], ["ghoul", 5, 2], ["ghoul", 5, 3]],
-      "terrain": [["forge", 3, 2]]
+      "enemies": [
+        [
+          "flameskull",
+          7,
+          1
+        ],
+        [
+          "lesser_skull",
+          7,
+          4
+        ],
+        [
+          "ghoul",
+          5,
+          2
+        ],
+        [
+          "ghoul",
+          5,
+          3
+        ]
+      ],
+      "terrain": [
+        [
+          "forge",
+          3,
+          2
+        ]
+      ]
     }
   ],
   "_bosses": "Act 1 has one boss, Nezznar (Luke, 26 Nov): the check for entering Act 2. Venomfang and King Grol stay here with active: false for later acts.",
@@ -307,21 +612,127 @@
       "id": "venomfang",
       "active": false,
       "name": "Venomfang",
-      "enemies": [["venomfang", 6, 2]],
-      "terrain": [["tower", 1, 2], ["tower", 1, 3]]
+      "enemies": [
+        [
+          "venomfang",
+          6,
+          2
+        ]
+      ],
+      "terrain": [
+        [
+          "tower",
+          1,
+          2
+        ],
+        [
+          "tower",
+          1,
+          3
+        ]
+      ]
     },
     {
       "id": "nezznar",
       "name": "Nezznar, the Black Spider",
-      "enemies": [["nezznar", 7, 2], ["giant_spider", 5, 1], ["giant_spider", 5, 3], ["giant_spider", 5, 5]],
-      "terrain": [["web", 4, 1], ["web", 4, 2], ["web", 4, 4], ["web", 3, 3], ["web", 5, 4]]
+      "enemies": [
+        [
+          "nezznar",
+          7,
+          2
+        ],
+        [
+          "giant_spider",
+          5,
+          1
+        ],
+        [
+          "giant_spider",
+          5,
+          3
+        ],
+        [
+          "giant_spider",
+          5,
+          5
+        ]
+      ],
+      "terrain": [
+        [
+          "web",
+          4,
+          1
+        ],
+        [
+          "web",
+          4,
+          2
+        ],
+        [
+          "web",
+          4,
+          4
+        ],
+        [
+          "web",
+          3,
+          3
+        ],
+        [
+          "web",
+          5,
+          4
+        ]
+      ]
     },
     {
       "id": "grol",
       "active": false,
       "name": "King Grol",
-      "enemies": [["grol", 6, 2], ["wolf", 5, 1], ["wolf", 5, 3]],
-      "terrain": [["gate", 4, 0], ["gate", 4, 1], ["gate", 4, 3], ["gate", 4, 4], ["gate", 4, 5]]
+      "enemies": [
+        [
+          "grol",
+          6,
+          2
+        ],
+        [
+          "wolf",
+          5,
+          1
+        ],
+        [
+          "wolf",
+          5,
+          3
+        ]
+      ],
+      "terrain": [
+        [
+          "gate",
+          4,
+          0
+        ],
+        [
+          "gate",
+          4,
+          1
+        ],
+        [
+          "gate",
+          4,
+          3
+        ],
+        [
+          "gate",
+          4,
+          4
+        ],
+        [
+          "gate",
+          4,
+          5
+        ]
+      ]
     }
   ]
 }

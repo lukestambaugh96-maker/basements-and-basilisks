@@ -25,7 +25,9 @@
     "velith": "assets/heroes/velith.png",
     "corvin": "assets/heroes/corvin.png",
     "saint": "assets/heroes/saint.png",
-    "kaska": "assets/heroes/kaska.png"
+    "kaska": "assets/heroes/kaska.png",
+    "falcon": "assets/heroes/falcon.png",
+    "coin_soldier": "assets/heroes/coin_soldier.png"
   },
   "forms": {
     "arthur_form": "assets/heroes/arthur_form.png",

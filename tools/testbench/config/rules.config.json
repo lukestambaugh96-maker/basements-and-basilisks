@@ -1,8 +1,17 @@
 {
   "_about": "Game-wide rules and numbers that aren't one hero's or enemy's. Approved changes through 25 Nov are in.",
-  "map": { "columns": 8, "rows": 8, "southNorth": true },
-  "encounters": { "procedural": true },
-  "fight": { "tickSeconds": 0.05, "timeoutSeconds": 120 },
+  "map": {
+    "columns": 8,
+    "rows": 8,
+    "southNorth": true
+  },
+  "encounters": {
+    "procedural": true
+  },
+  "fight": {
+    "tickSeconds": 0.05,
+    "timeoutSeconds": 120
+  },
   "hp": {
     "base": 60,
     "hitDiceAtTier": 8,
@@ -21,10 +30,26 @@
       "Sorcerer": 6
     }
   },
-  "resistance": { "formula": "R / (R + K)", "K": 20, "minimumDamage": 1, "controlReadsSr": true },
-  "enemyScale": { "_about": "Act-wide enemy buff knobs (27 Nov): damage multiplier, attack speed bonus (0.1 = 10% faster), HP multiplier.", "damage": 1.12, "attackSpeed": 0.12, "hp": 1, "_set": "Luke, 27 Nov (post-cast rework + attackGrowth=1): +12% attack speed, 1.12x damage, 1.0x HP — bare dies at F3, sensible 54%, engine 65%." },
-  "evasion": { "note": "chance an attack misses; attacks only, never abilities; pierce lowers it", "cap": 0.5 },
-  "attackGrowth": { "note": "extra weapon dice per tier above 1 for heroes (Luke 26 Nov: 1; switched on 27 Nov after full 22-hero cast rework)", "extraDicePerTier": 1 },
+  "resistance": {
+    "formula": "R / (R + K)",
+    "K": 20,
+    "minimumDamage": 1,
+    "controlReadsSr": true
+  },
+  "enemyScale": {
+    "_about": "Baked directly into printed enemy dice/intervals (WYSIWYG tooltips; zero invisible multipliers).",
+    "damage": 1,
+    "attackSpeed": 0,
+    "hp": 1
+  },
+  "evasion": {
+    "note": "chance an attack misses; attacks only, never abilities; pierce lowers it",
+    "cap": 0.5
+  },
+  "attackGrowth": {
+    "note": "extra weapon dice per tier above 1 for heroes (Luke 26 Nov: 1; switched on 27 Nov after full 22-hero cast rework)",
+    "extraDicePerTier": 1
+  },
   "charge": {
     "attackerSecondsPerCast": 5,
     "_attacker": "charge per basic attack = 100 x attack interval / attackerSecondsPerCast",
@@ -36,35 +61,205 @@
     "minSecondsBetweenCasts": 1,
     "refundShare": 0.5,
     "_refund": "A Fizzle, or a Stun during a cast, leaves the hero with this share of their charge-to-cast.",
-    "_chargeToCast": "Each hero needs chargeToCast charge to cast (default 100). Gains per job stay the same; a bigger number means a bigger, rarer ability."
+    "_chargeToCast": "Each hero needs chargeToCast charge to cast (default 100). Gains per job stay the same; a bigger number means a bigger, rarer ability.",
+    "castResetsAttack": false,
+    "_castResetsAttack": "false = casting pauses the attack timer (Luke, 30 Nov). true restores the old rule, where every cast restarted the attack timer and gave hit-charged frontliners extra attacks from attack speed."
   },
-  "abilityRoll": { "lowAtOrBelow": 5, "highAtOrAbove": 14 },
-  "abilityScores": { "modifier": "half", "_modifier": "half = each point above 10 is worth half a modifier point (15 gives +2.5; Luke, 26 Nov), with .5 damage, heals and Wards rounding up or down at random. floor = D&D's rounded-down modifier (15 gives +2)." },
-  "shop": { "ownedHeroWeight": 1.65, "_ownedHeroWeight": "How likely a hero you already own is to be offered, next to one you don't (1 = equally likely; scaled from 0.75 -> 1.65 for the 48-hero pool on 28 Nov so duplicate odds stay ~10% per slot and T2@F5 stays ~1.1). Rerolls cost 1 gold, then 1 more for each reroll in the same shop (run.js)." },
-  "items": { "useConfig": true, "_note": "true = 3-tier stat-based items from config/items.config.json (class items on hold); false = legacy prototype2 item pool in run.js." },
-  "dice": { "mode": "random", "_modes": "random = normal play. average = every damage, heal, Ward and bonus die rolls its average; the d20 ability roll stays random. average-all = the d20 rolls its average too (10.5; Advantage 13.825, Disadvantage 7.175). The bench option --dice overrides this." },
+  "abilityRoll": {
+    "lowAtOrBelow": 5,
+    "highAtOrAbove": 14
+  },
+  "abilityScores": {
+    "modifier": "half",
+    "_modifier": "half = each point above 10 is worth half a modifier point (15 gives +2.5; Luke, 26 Nov), with .5 damage, heals and Wards rounding up or down at random. floor = D&D's rounded-down modifier (15 gives +2).",
+    "abilitySizeMultiplier": {
+      "small": 1,
+      "medium": 2,
+      "big": 3,
+      "nuke": 4
+    },
+    "_abilitySizeMultiplier": "An ability's roll that adds a modifier adds it this many times, by the hero's ability size (Luke, 30 Nov); cards write it as +2xWIS. Attacks, passives and the d20 roll add it once."
+  },
+  "shop": {
+    "ownedHeroWeight": 1.65,
+    "_ownedHeroWeight": "How likely a hero you already own is to be offered, next to one you don't (1 = equally likely; scaled from 0.75 -> 1.65 for the 48-hero pool on 28 Nov so duplicate odds stay ~10% per slot and T2@F5 stays ~1.1). Rerolls cost 1 gold, then 1 more for each reroll in the same shop (run.js)."
+  },
+  "items": {
+    "useConfig": true,
+    "_note": "true = 3-tier stat-based items from config/items.config.json (class items on hold); false = legacy prototype2 item pool in run.js."
+  },
+  "dice": {
+    "mode": "random",
+    "_modes": "random = normal play. average = every damage, heal, Ward and bonus die rolls its average; the d20 ability roll stays random. average-all = the d20 rolls its average too (10.5; Advantage 13.825, Disadvantage 7.175). The bench option --dice overrides this."
+  },
   "statuses": {
-    "restrained": { "attackSlow": 0.5, "noMove": true, "castsWithDisadvantage": true },
+    "restrained": {
+      "attackSlow": 0.5,
+      "noMove": true,
+      "castsWithDisadvantage": true
+    },
     "stunImmunityAfter": 1,
     "burnSeconds": 3,
     "bossControlShare": 0.5,
-    "lastStandSeconds": 1.5
+    "lastStandSeconds": 1.5,
+    "burnStacks": true
   },
-  "ward": { "stacking": "add" },
+  "ward": {
+    "stacking": "add"
+  },
   "abilitySizes": {
     "_about": "Set a hero's \"size\"; chargeToCast sets how often it casts. castsPer30s is what the engine actually delivers at tier 1 (walking and targeting included), measured 25 Nov.",
-    "small": { "chargeToCast": 60, "valuePerCast": 9, "shareOfOutput": "20-35%", "castsPer30s": 6 },
-    "medium": { "chargeToCast": 100, "valuePerCast": 20, "shareOfOutput": "35-50%", "castsPer30s": 3.5 },
-    "big": { "chargeToCast": 180, "valuePerCast": 35, "shareOfOutput": "50-60%", "castsPer30s": 2 },
-    "nuke": { "chargeToCast": 300, "valuePerCast": 70, "shareOfOutput": "60-75%", "castsPer30s": 1.2 }
+    "small": {
+      "chargeToCast": 60,
+      "valuePerCast": 9,
+      "shareOfOutput": "20-35%",
+      "castsPer30s": 6
+    },
+    "medium": {
+      "chargeToCast": 100,
+      "valuePerCast": 20,
+      "shareOfOutput": "35-50%",
+      "castsPer30s": 3.5
+    },
+    "big": {
+      "chargeToCast": 180,
+      "valuePerCast": 35,
+      "shareOfOutput": "50-60%",
+      "castsPer30s": 2
+    },
+    "nuke": {
+      "chargeToCast": 300,
+      "valuePerCast": 70,
+      "shareOfOutput": "60-75%",
+      "castsPer30s": 1.2
+    }
   },
   "jobTargets": {
     "_about": "Tier 1, no items, Act 1 regular fights. fightEhp = HP x (AC + 20) / 20 plus the Ward, healing and regen the hero gives itself in a 30-second fight. dps = the hero's own damage per second after enemy armor, ability included.",
-    "frontline": { "fightEhp": [280, 340], "dps": [2, 3] },
-    "brawler": { "fightEhp": [210, 260], "dps": [4, 5] },
-    "attacker": { "fightEhp": [160, 210], "dps": [4, 5], "abilityShareMax": 0.35 },
-    "caster": { "fightEhp": [140, 190], "dps": [4.5, 5.5], "abilityShareMin": 0.5 },
-    "support": { "fightEhp": [160, 210], "dps": [1, 2], "helpGiven": [60, 90], "partyDamage": [0.15, 0.25] },
-    "_calibrated": "Frontline effective HP is anchored to the five tanks approved 24-25 Nov (about 300); brawler to Zark and Arthur (about 220-230); the rest from the Act 1 reference fight."
+    "frontline": {
+      "fightEhp": [
+        280,
+        340
+      ],
+      "dps": [
+        3,
+        5
+      ]
+    },
+    "brawler": {
+      "fightEhp": [
+        210,
+        260
+      ],
+      "dps": [
+        5,
+        6
+      ]
+    },
+    "attacker": {
+      "fightEhp": [
+        160,
+        210
+      ],
+      "dps": [
+        5,
+        6
+      ],
+      "abilityShareMax": 0.35
+    },
+    "caster": {
+      "fightEhp": [
+        140,
+        190
+      ],
+      "dps": [
+        5.5,
+        6.5
+      ],
+      "abilityShareMin": 0.5
+    },
+    "support": {
+      "fightEhp": [
+        160,
+        210
+      ],
+      "dps": [
+        1,
+        2
+      ],
+      "helpGiven": [
+        60,
+        90
+      ],
+      "partyDamage": [
+        0.15,
+        0.25
+      ]
+    },
+    "_calibrated": "Frontline effective HP is anchored to the five tanks approved 24-25 Nov (about 300); brawler to Zark and Arthur (about 220-230); the rest from the Act 1 reference fight.",
+    "_targets30Nov": "30 Nov (Luke): tank damage target raised to 3-5 (tanks whose damage comes from their defence, like Gilthrax's breath, are fine); damage dealers raised 1 point. Enemy damage goes up next, so fight EHP targets get rechecked in the encounter pass."
+  },
+  "itemLevers": {
+    "_about": "What items are allowed to change (Luke, 30 Nov). Every item effect should map to one of these, so players can read where a hero's power comes from. node bench.js levers lists items outside the menu (the to-do list for the item pass).",
+    "allowed": {
+      "onHit": "on-hit dice",
+      "onHitStatus": "on-hit status (Slow/Burn/Poison/Necrosis)",
+      "flat": "flat damage",
+      "stats": "key score (any ability score)",
+      "sc": "starting charge",
+      "cr": "charge rate",
+      "as": "attack speed",
+      "hp": "HP",
+      "ac": "armour",
+      "sr": "resistance",
+      "regen": "regeneration",
+      "castHealPct": "heal % max HP on cast",
+      "castWardPct": "Ward % max HP on cast",
+      "castHaste": "attack speed burst on cast",
+      "healAmp": "healing received amplifier",
+      "halfHealPct": "once-per-fight half-HP heal",
+      "halfCharge": "once-per-fight half-HP charge",
+      "firstCastAdv": "Advantage on first ability roll",
+      "allCastAdv": "Advantage on ability rolls",
+      "critEveryN": "guaranteed Crit every Nth attack",
+      "shredEveryN": "AC shred every Nth attack",
+      "shredAmt": "AC shred amount",
+      "atkChargeMult": "bonus charge from basic attacks",
+      "hitChargeBonus": "bonus charge when hit",
+      "cleavePct": "melee cleave share",
+      "cleaveAll": "melee cleave all adjacent",
+      "radiantAttacks": "basic attacks deal Radiant",
+      "killCharge": "charge gained on kill",
+      "vsControlledDmg": "bonus damage vs Slowed/Controlled",
+      "drainHp": "flat HP drain on hit",
+      "burnAmp": "Burn tick damage bonus",
+      "dotAmp": "Poison/Burn/Bleed tick damage bonus",
+      "summonHpMult": "summon max HP multiplier",
+      "summonAsBonus": "summon attack speed bonus",
+      "allyHelpCharge": "charge granted when healing/Warding an ally",
+      "holyAura": "2-square ally AC/SR + Radiant aura"
+    },
+    "rare": {
+      "eva": "evasion: a specialized innate or buff status, so only a few items may give it"
+    },
+    "rareMaxItems": 2,
+    "notAllowed": {
+      "dieUp": "bigger weapon dice",
+      "castDie": "extra dice on abilities",
+      "pierce": "armour piercing"
+    },
+    "ignore": [
+      "id",
+      "name",
+      "rar",
+      "text",
+      "price",
+      "cls",
+      "scale",
+      "potion",
+      "shop",
+      "act",
+      "stock"
+    ]
   }
 }

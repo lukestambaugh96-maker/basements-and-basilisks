@@ -1,0 +1,113 @@
+{
+  "_about": "Basements & Basilisks v0.25: Act 2+ progression layer — Legendary items, 36 Tier 3 Class Boons (3 per class), and 20 party-wide Homebrew Rules (capped at 4 sellable slots). Polish Pass 2 applied.",
+  "homebrewMaxSlots": 4,
+  "homebrewPrices": { "Uncommon": 10, "Rare": 18, "Epic": 28 },
+  "legendaryPrice": 34,
+  "legendaryItems": [
+    { "id": "holy_avenger", "name": "Holy Avenger", "rar": "Legendary", "sr": 4, "hp": 25, "holyAura": true, "text": "+4 SR, +25 HP. Allies within 2 squares gain +2 AC, +2 SR, and Radiant basic attacks." },
+    { "id": "belt_storm", "name": "Belt of Storm Giant Strength", "rar": "Legendary", "stats": { "STR": 5, "CON": 3 }, "flat": 5, "cleavePct": 0.4, "cleaveAll": true, "text": "+5 STR, +3 CON, +5 attack damage. Melee attacks cleave 40% damage to all adjacent foes." },
+    { "id": "robe_archmagi", "name": "Robe of the Archmagi", "rar": "Legendary", "ac": 3, "sr": 4, "cr": 0.35, "stats": { "INT": 3, "WIS": 3, "CHA": 3 }, "allCastAdv": true, "text": "+3 AC, +4 SR, +35% Charge Rate, +3 INT/WIS/CHA. All ability rolls have Advantage." },
+    { "id": "cloak_invisibility", "name": "Mantle of Spell Resistance", "rar": "Legendary", "ac": 4, "sr": 5, "cr": 0.3, "hp": 35, "text": "+4 AC, +5 SR, +30% Charge Rate, +35 HP." },
+    { "id": "vorpal_blade", "name": "Vorpal Blade", "rar": "Legendary", "as": 0.35, "flat": 5, "critEveryN": 3, "shredEveryN": 3, "shredAmt": 3, "text": "+35% Attack Speed, +5 attack damage. Every 3rd attack is a guaranteed Crit and shreds -3 AC (4s)." },
+    { "id": "ring_regeneration", "name": "Ring of Regeneration", "rar": "Legendary", "hp": 45, "regen": 3, "ac": 2, "sr": 2, "castWardPct": 0.25, "text": "+45 HP, +2 AC, +2 SR, 3 HP/s regen. Casting grants a 25% max-HP Ward." }
+  ],
+  "epicBoons": [
+    { "id": "eb_irresistible", "name": "Boon of Irresistible Offense", "text": "All damage you deal ignores AC and SR." },
+    { "id": "eb_spell_recall", "name": "Boon of Spell Recall", "text": "High and Natural 20 abilities cast a second time." },
+    { "id": "eb_recovery", "name": "Boon of Recovery", "text": "First time dropping to 0 HP each fight, revive at 50% Max HP with 5d8 Ward." },
+    { "id": "eb_combat_prowess", "name": "Boon of Combat Prowess", "text": "Basic attacks deal +2d8 bonus damage and heal you for 30% of damage dealt." },
+    { "id": "eb_fate", "name": "Boon of Fate", "text": "Natural 18–19 count as Natural 20s and +3 to all d20 ability rolls." },
+    { "id": "eb_speed", "name": "Boon of Speed", "text": "+40% Attack Speed and +30% Cast Rate." },
+    { "id": "eb_fortitude", "name": "Boon of Fortitude", "text": "+120 Max HP and start every fight with a 6d10 Ward." },
+    { "id": "eb_night_spirit", "name": "Boon of the Night Spirit", "text": "+25% Evasion; evading grants +20 Charge and strikes back for 3d8." },
+    { "id": "eb_dimensional", "name": "Boon of Dimensional Travel", "text": "Start with +60 Charge; first time below 50% HP, blink (ranged to safety, melee to lowest-HP foe) with 6d8 Ward, 2.5s Stealth, and +30 Charge." }
+  ],
+  "classBoons": {
+    "Fighter": [
+      { "id": "ftr_second_wind", "name": "Second Wind", "cls": "Fighter", "text": "First time below 60% HP, heal 6d8 + CON, gain 4d8 Ward, and trigger Action Surge." },
+      { "id": "ftr_weapon_mastery", "name": "Weapon Mastery", "cls": "Fighter", "text": "Weapon die one size bigger (+1 more after 2 Action Surges) and +15% Attack Speed." },
+      { "id": "ftr_indomitable", "name": "Indomitable", "cls": "Fighter", "text": "+2 AC, +2 SR. Ignore the first 2 Stuns or Restrains each fight and gain +30% Attack Speed (5s)." }
+    ],
+    "Rogue": [
+      { "id": "rog_assassinate", "name": "Assassinate", "cls": "Rogue", "text": "Your first 2 attacks each fight are guaranteed Crits dealing +3d6 physical and ignoring Evasion." },
+      { "id": "rog_opportunist", "name": "Opportunist's Edge", "cls": "Rogue", "text": "+15% Evasion, +15% Pierce, and +1d8 physical against controlled or wounded foes." },
+      { "id": "rog_footwork", "name": "Cunning Footwork", "cls": "Rogue", "text": "+15% Evasion. Whenever you evade, strike for 3d6 + DEX and gain +20 Charge." }
+    ],
+    "Cleric": [
+      { "id": "clr_intervention", "name": "Divine Intervention", "cls": "Cleric", "text": "First time an ally drops below 50% HP, heal 6d8 + WIS, grant 3d8 Ward, and restore Channel Divinity." },
+      { "id": "clr_blessed_healer", "name": "Blessed Healer", "cls": "Cleric", "text": "Whenever you heal or Ward an ally, gain 2d8 + WIS Ward yourself and grant them +15% Attack Speed (3s)." },
+      { "id": "clr_sacred_flame", "name": "Sacred Flame", "cls": "Cleric", "text": "Basic attacks deal +1d6 Radiant and strip -2 SR for 3s." }
+    ],
+    "Paladin": [
+      { "id": "pal_improved_smite", "name": "Improved Divine Smite", "cls": "Paladin", "text": "Every 3rd basic attack deals +2d8 Radiant (counts as Smite)." },
+      { "id": "pal_aura_courage", "name": "Aura of Courage", "cls": "Paladin", "text": "Start with 4d8 Ward. +3 AC/SR plus +2 AC/SR per ally within 2 squares." },
+      { "id": "pal_vow_enmity", "name": "Vow of Enmity", "cls": "Paladin", "text": "First hit on each foe deals +1d8 Radiant, grants Advantage on your next cast, and +30% Attack Speed (5s)." }
+    ],
+    "Wizard": [
+      { "id": "wiz_signature", "name": "Signature Spell", "cls": "Wizard", "text": "+20% Cast Rate. Your first cast each fight refunds 55 Charge via Arcane Recovery." },
+      { "id": "wiz_sculpting", "name": "Spell Sculpting", "cls": "Wizard", "text": "Your abilities deal +2d8 bonus magic damage on every hit." },
+      { "id": "wiz_arcane_ward", "name": "Arcane Ward", "cls": "Wizard", "text": "Start every fight with 4d8 + INT Ward; while it holds, cast 25% faster." }
+    ],
+    "Sorcerer": [
+      { "id": "sor_font_magic", "name": "Font of Magic", "cls": "Sorcerer", "text": "+20% Cast Rate. Start every fight with +50 Charge and +2 Sorcery Points." },
+      { "id": "sor_elemental", "name": "Elemental Affinity", "cls": "Sorcerer", "text": "Basic attacks deal +2d6 fire and apply 4 Burn; abilities apply 3 Burn." },
+      { "id": "sor_empowered", "name": "Empowered Cast", "cls": "Sorcerer", "text": "+2 to d20 rolls. Abilities cannot Fizzle and deal +3d6 bonus magic on Mid, High, or Nat 20." }
+    ],
+    "Monk": [
+      { "id": "mnk_flurry", "name": "Flurry of Blows", "cls": "Monk", "text": "Every 3rd basic attack strikes an additional time." },
+      { "id": "mnk_patient", "name": "Patient Defense", "cls": "Monk", "text": "+20% Evasion, +4 AC, and regenerate 2 HP/s." },
+      { "id": "mnk_stunning", "name": "Stunning Strike", "cls": "Monk", "text": "First basic attack against each new target deals +2d8 physical and Stuns 1.0s." }
+    ],
+    "Ranger": [
+      { "id": "rng_prey_seeker", "name": "Prey Seeker", "cls": "Ranger", "text": "+12% Attack Speed for each unique status effect on enemies." },
+      { "id": "rng_colossus", "name": "Colossus Slayer", "cls": "Ranger", "text": "Attacks against foes below 75% HP deal +2d8 bonus physical damage." },
+      { "id": "rng_volley", "name": "Volley Readiness", "cls": "Ranger", "text": "+20% Attack Speed. Whenever a Marked foe dies, make 2 free attacks at the nearest foe." }
+    ],
+    "Barbarian": [
+      { "id": "brb_reckless", "name": "Reckless Fury", "cls": "Barbarian", "text": "While Raging (1+ stack), basic attacks deal +2d8 physical and gain +25% Pierce." },
+      { "id": "brb_frenzy", "name": "Frenzy", "cls": "Barbarian", "text": "+15% Attack Speed plus +5% Attack Speed per Rage stack (max +50%)." },
+      { "id": "brb_brutal_crit", "name": "Brutal Critical", "cls": "Barbarian", "text": "+40 HP, +15% Crit chance on attacks; Crits deal +3d8 bonus physical and grant +2 Rage." }
+    ],
+    "Warlock": [
+      { "id": "wlk_maddening", "name": "Maddening Hex", "cls": "Warlock", "text": "Attacks vs Hexed foes splash 1d8 magic to adjacent foes; Hexed death deals 3d8 + CHA AoE and jumps Hex." },
+      { "id": "wlk_spear", "name": "Eldritch Spear", "cls": "Warlock", "text": "+1 Attack Range, +25% Pierce, +15% Attack Speed, and attacks vs Hexed foes grant +15 Charge." },
+      { "id": "wlk_dark_blessing", "name": "Dark One's Blessing", "cls": "Warlock", "text": "Whenever a Hexed foe dies, gain 3d8 + CHA Ward." }
+    ],
+    "Bard": [
+      { "id": "brd_font", "name": "Font of Inspiration", "cls": "Bard", "text": "Your first cast each fight also grants +1d8 Ward and +20% Attack Speed (3s) to an ally." },
+      { "id": "brd_jack", "name": "Jack of All Trades", "cls": "Bard", "text": "+3 to all six ability scores (STR/DEX/CON/INT/WIS/CHA), +10% Attack Speed & Cast Rate." },
+      { "id": "brd_tempo", "name": "Cutting Tempo", "cls": "Bard", "text": "+20% Cast Rate. Whenever an ally spends Bardic Inspiration, gain +30 Charge and 2d6 Ward." }
+    ],
+    "Druid": [
+      { "id": "drd_primal", "name": "Primal Strike", "cls": "Druid", "text": "Basic attacks deal +2d6 Radiant and cleave adjacent foes for 1d8." },
+      { "id": "drd_thick_hide", "name": "Thick Hide", "cls": "Druid", "text": "Wild Shape grants +4d8 + CON extra bonus HP, +4 AC while shifted, and 2 HP/s regen." },
+      { "id": "drd_recovery", "name": "Natural Recovery", "cls": "Druid", "text": "Start with +35 Charge. When Wild Shape breaks, gain +60 Charge and heal 4d8 + WIS." }
+    ]
+  },
+  "homebrewRules": [
+    { "id": "hb_surge_training", "name": "Surge Training", "cat": "Feature", "rar": "Rare", "kw": "Action Surge", "text": "Action Surge attacks deal +1d6+4 damage (+4 per fight won where Action Surge triggered) and grant +10% Attack Speed (3s)." },
+    { "id": "hb_thieves_cant", "name": "Thieves' Cant", "cat": "Feature", "rar": "Rare", "kw": "Sneak Attack", "text": "Sneak Attacks (and every 3rd Rogue attack) deal +2d6 physical, strip -4 AC (4s), and mark targets for +1g on death (max 4g)." },
+    { "id": "hb_crusade_banner", "name": "Crusade Banner", "cat": "Feature", "rar": "Epic", "kw": "Smite", "text": "Whenever an ally triggers Smite, all allies gain 1d6 Ward and +10% Attack Speed for 3s." },
+    { "id": "hb_shared_leylines", "name": "Shared Leylines", "cat": "Feature", "rar": "Rare", "kw": "Arcane Recovery", "text": "Whenever an ally triggers Arcane Recovery or casts as a Wizard, other allies gain +10 Charge." },
+    { "id": "hb_pack_hunt", "name": "Pack Hunt", "cat": "Feature", "rar": "Uncommon", "kw": "Favored Foe", "text": "All allies deal +1d8 bonus damage and attack 15% faster against Hunter's Marked or Hexed foes." },
+    { "id": "hb_blood_thunder", "name": "Blood & Thunder", "cat": "Feature", "rar": "Epic", "kw": "Rage", "text": "Every 3 Rage stacks gained by your party gives all allies +1d8 on basic attacks this fight (max 3 stacks)." },
+    { "id": "hb_miracle_hour", "name": "Miracle Hour", "cat": "Feature", "rar": "Epic", "kw": "Channel Divinity", "text": "Triggering Channel Divinity (or a Cleric's first cast) grants all allies Advantage, 3d8 Ward, and +20 Charge." },
+    { "id": "hb_primal_pack", "name": "Primal Pack", "cat": "Feature", "rar": "Rare", "kw": "Wild Shape", "text": "While any ally is in Wild Shape, all allies regenerate 2 HP/s and gain +2 AC." },
+
+    { "id": "hb_heavy_metal", "name": "Heavy Metal", "cat": "Stat", "rar": "Uncommon", "stat": "STR", "text": "Heroes with 16+ STR gain +3 AC and +2 flat physical damage." },
+    { "id": "hb_quickdraw", "name": "Quickdraw", "cat": "Stat", "rar": "Uncommon", "stat": "CHA", "text": "Heroes with 14+ CHA start fights with +30 extra Charge and +10% Cast Rate." },
+    { "id": "hb_iron_con", "name": "Iron Constitution", "cat": "Stat", "rar": "Rare", "stat": "CON", "text": "All heroes gain +8 Max HP per point of CON modifier (+4 HP/hero after each fight won)." },
+    { "id": "hb_keen_mind", "name": "Keen Mind", "cat": "Stat", "rar": "Rare", "stat": "INT", "text": "Heroes with 14+ INT or WIS add +3 to d20 rolls, +20% cast rate, and +1d6 to casted abilities." },
+
+    { "id": "hb_guild_discount", "name": "Guild Discount", "cat": "Economy", "rar": "Uncommon", "text": "First 2 shop rerolls are free (0g), item sell-back is 85%, and party gains +15% Attack Speed for 5s at fight start." },
+    { "id": "hb_bounty_board", "name": "Bounty Board", "cat": "Economy", "rar": "Rare", "text": "Elites drop +6g and Bosses +25g; heroes gain +2 flat attack damage (+2 more per 20g held, max +10)." },
+    { "id": "hb_quartermaster", "name": "Quartermaster's Ledger", "cat": "Economy", "rar": "Epic", "text": "Each Rare, Epic, or Legendary item equipped grants its holder +18 Max HP and +1 to their key stat." },
+
+    { "id": "hb_caustic_brew", "name": "Caustic Brew", "cat": "Status", "rar": "Uncommon", "text": "First attack against each enemy applies 2 Poison; Poisoned/Burning foes spread full stacks (min 4) to adjacent foes on death." },
+    { "id": "hb_salt_wound", "name": "Salt the Wound", "cat": "Status", "rar": "Rare", "text": "Control durations on enemies last 35% longer, and controlled foes take +2d6 bonus damage from basic attacks." },
+    { "id": "hb_wildfire_pitch", "name": "Wildfire Pitch", "cat": "Status", "rar": "Epic", "text": "All party abilities apply 3 Burn; Burn deals +3 extra damage/s, lasts 1s longer, and bursts 2d6 fire on application." },
+
+    { "id": "hb_loaded_dice", "name": "Loaded Dice", "cat": "Wildcard", "rar": "Epic", "text": "Natural 18–19 count as Natural 20s, +2 to all party d20 rolls, and Natural 1s refund 75% Charge." },
+    { "id": "hb_underdog_table", "name": "Underdog Table", "cat": "Wildcard", "rar": "Rare", "text": "If you deploy 3 or fewer heroes in Act 2+, every hero gains +25% Attack Speed, +20% Cast Rate, and +40 Max HP." }
+  ]
+}

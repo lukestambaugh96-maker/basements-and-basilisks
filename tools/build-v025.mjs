@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * build-v025.mjs — Builds the self-contained playable v0.25 Act 1 prototype directly from
- * the locked testbench configs & engine (zero rules drift) + custom hero portraits.
+ * build-v025.mjs — Builds the self-contained playable v0.25 3-Act prototype directly from
+ * the locked testbench configs & engine (zero rules drift) + hero, enemy & NPC portraits.
  *
  * Outputs:
  *   - v025.html (repo root, ready for GitHub Pages)
@@ -24,6 +24,9 @@ const CFG = {
   enemies: readJson(path.join(tb, 'config', 'enemies.config.json')),
   items: readJson(path.join(tb, 'config', 'items.config.json')),
   maps: readJson(path.join(tb, 'config', 'maps.config.json')),
+  act2: readJson(path.join(tb, 'config', 'act2.config.json')),
+  act3: readJson(path.join(tb, 'config', 'act3.config.json')),
+  progression: readJson(path.join(tb, 'config', 'progression.config.json')),
 };
 
 function buildPortraits() {
@@ -37,16 +40,19 @@ function buildPortraits() {
     const abs = path.join(heroDir, fname);
     if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: id, abs, maxDim: 384 });
   }
-  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon']) {
+  for (const formKey of ['arthur_form', 'dane_form', 'pillar_form', 'kaska_form', 'morel_form', 'thia_form', 'flesh_homunculus', 'flumphry', 'spiritual_weapon', 'falcon', 'coin_soldier']) {
     const abs = path.join(heroDir, `${formKey}.png`);
     if (fs.existsSync(abs)) wanted.push({ group: 'hero', key: formKey, abs, maxDim: 384 });
   }
-  if (fs.existsSync(enemyDir)) {
-    for (const fname of fs.readdirSync(enemyDir).sort()) {
-      if (!fname.toLowerCase().endsWith('.png') || fname.startsWith('._')) continue;
-      const id = fname.replace(/\.png$/i, '');
-      wanted.push({ group: 'enemy', key: id, abs: path.join(enemyDir, fname), maxDim: 256 });
-    }
+  // Collect all Act 1, Act 2, and Act 3 enemy IDs
+  const enemyIds = new Set([
+    ...Object.keys(CFG.enemies.enemies || CFG.enemies),
+    ...Object.keys((CFG.act2 && CFG.act2.enemies) || {}),
+    ...Object.keys((CFG.act3 && CFG.act3.enemies) || {}),
+  ]);
+  for (const id of enemyIds) {
+    const abs = path.join(enemyDir, `${id}.png`);
+    if (fs.existsSync(abs)) wanted.push({ group: 'enemy', key: id, abs, maxDim: 256 });
   }
   const addSceneDir = (dir, maxDim) => {
     if (!fs.existsSync(dir)) return;
@@ -103,12 +109,13 @@ sys.stdout.write(json.dumps(res))
 const { portraits, enemyPortraits, npcArt, count, enemyCount, npcCount, mode } = buildPortraits();
 const css = read(path.join(proto, 'styles.css'));
 
-// Bundle exact locked engine + behaviour + run + 3-Act campaign + VFX/SFX + UI into one clean IIFE (zero global leaks)
+// Bundle exact locked engine + behaviour + run + act2 + act3 + VFX/SFX + UI into one clean IIFE (zero global leaks)
 const engineSrc = [
   read(path.join(tb, 'engine.js')),
   read(path.join(tb, 'behaviour.js')),
   read(path.join(tb, 'run.js')),
-  read(path.join(proto, 'acts-data.js')),
+  read(path.join(tb, 'act2.js')),
+  read(path.join(tb, 'act3.js')),
   read(path.join(proto, 'cards-data.js')),
   read(path.join(proto, 'vfx-sfx.js')),
   read(path.join(proto, 'ui.js')),
@@ -120,7 +127,7 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Basements &amp; Basilisks v0.25 · 3-Act Playable Prototype</title>
-  <meta name="description" content="Basements &amp; Basilisks v0.25 3-Act playable prototype: Act 1 Phandelver, Act 2 White Plume Mountain, Act 3 The Nine Hells — 48 heroes, 31 three-tier stat items, 43 enemies." />
+  <meta name="description" content="Basements &amp; Basilisks v0.25 playable 3-Act prototype (Lost Mine of Phandelver → White Plume Mountain → The Hells): 48 heroes, 37 items incl. Legendaries, 20 Homebrew Rules, 36 Class Boons, 9 Epic Boons, and Nezznar / Blackrazor / Orcus bosses." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;0,800;1,400&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -148,4 +155,4 @@ const distOut = path.join(root, 'dist', 'Basements_&_Basilisks_0.25.html');
 fs.mkdirSync(path.dirname(distOut), { recursive: true });
 fs.writeFileSync(rootOut, html, 'utf8');
 fs.writeFileSync(distOut, html, 'utf8');
-console.log(`Built v0.25 prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} hero + ${enemyCount} enemy + ${npcCount} npc/scene via ${mode})`);
+console.log(`Built v0.25 3-Act prototype -> ${rootOut} & ${distOut} (${(html.length / 1024).toFixed(1)} KB, ${count} hero + ${enemyCount} enemy + ${npcCount} npc/scene via ${mode})`);
