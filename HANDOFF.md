@@ -146,3 +146,9 @@ Workflow per batch: Luke gives a one-line direction per hero (or "your call") �
 ## 30 Nov: damage targets and enemy damage
 - Job damage targets raised (rules.config.json jobTargets): frontline 3-5, brawler and attacker 5-6, caster 5.5-6.5. Support unchanged.
 - Luke wants enemies to deal more damage too. That belongs to the encounter pass: raise enemy damage, then recheck fight-EHP targets and the whole-run and boss numbers.
+
+## 1 Dec: cast rework session (read `docs/v0.25/session-recap-2026-11-30-to-12-01.md` first)
+- Live: Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle (cast pass 1, approved).
+- Waiting: cast pass 2 (`--preset cast2`: Bram, Juniper, Laurel, Vela, Zark, Arthur, Rage for Falcorn/Pillar/Durn), Kaska, Rico (paused).
+- New rules: two-effect abilities, no default Ward on frontline abilities, one keyword per idea, class features keep their keyword, every hero needs a shop "YES!" hook (`docs/v0.25/hook-audit.md`). Proposed keywords: Stagger, stacking Burn, per-barbarian Rage.
+- Next: path rewrite → damage dealers as payoffs (Rico first) → item pass with keyword items → encounter pass (enemy damage up).
