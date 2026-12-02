@@ -2146,15 +2146,54 @@ body {
 
 
 /* ---------- v0.25 UI Pass: Shop Cards, Unified Shop, Fullscreen Map, Telemetry & Color-Coded Log ---------- */
-.dmg-range-pill {
+.dmg-avg-pill {
   display: inline-block;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 5px;
-  background: rgba(180, 118, 22, 0.14);
-  border: 1px solid rgba(154, 98, 16, 0.36);
-  color: #5c3406;
   font-weight: 800;
   cursor: help;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+.dmg-avg-pill.dmg-phys {
+  background: rgba(168, 72, 42, 0.14);
+  border-color: rgba(152, 58, 30, 0.38);
+  color: #7c240c;
+}
+.dmg-avg-pill.dmg-magic {
+  background: rgba(28, 128, 214, 0.15);
+  border-color: rgba(20, 108, 188, 0.42);
+  color: #0b4f8c;
+}
+.dmg-avg-pill.dmg-radiant {
+  background: rgba(232, 178, 24, 0.24);
+  border-color: rgba(186, 134, 8, 0.52);
+  color: #704900;
+}
+.dmg-avg-pill.dmg-heal {
+  background: rgba(34, 156, 84, 0.16);
+  border-color: rgba(26, 132, 68, 0.44);
+  color: #116232;
+}
+.dmg-avg-pill.dmg-ward {
+  background: rgba(24, 168, 206, 0.16);
+  border-color: rgba(18, 140, 176, 0.44);
+  color: #095b78;
+}
+.dmg-avg-pill.dmg-burn {
+  background: rgba(236, 98, 24, 0.18);
+  border-color: rgba(206, 78, 14, 0.46);
+  color: #963204;
+}
+.dmg-avg-pill.dmg-poison {
+  background: rgba(92, 178, 32, 0.18);
+  border-color: rgba(72, 148, 22, 0.45);
+  color: #2b640a;
+}
+.dmg-avg-pill.dmg-bleed {
+  background: rgba(206, 36, 52, 0.16);
+  border-color: rgba(176, 24, 38, 0.44);
+  color: #8c121e;
 }
 
 .hc-tagline-inline {

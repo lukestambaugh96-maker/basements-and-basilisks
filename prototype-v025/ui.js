@@ -1023,34 +1023,71 @@
     return pills.length ? `<div class="row" style="gap:4px;flex-wrap:wrap;">${pills.join('')}</div>` : '';
   }
 
-  // ---------------- Readable Damage Range Helper ----------------
+  // ---------------- Readable Damage Average Helper ----------------
   function diceRangeStr(n, x, flat) {
     const lo = Math.max(1, Math.round(n + flat));
     const hi = Math.max(lo, Math.round(n * x + flat));
-    const avg = ((n * (x + 1)) / 2 + flat);
-    return { lo, hi, avg: Math.round(avg * 10) / 10, label: lo === hi ? `${lo}` : `${lo}–${hi}` };
+    const avgRaw = ((n * (x + 1)) / 2 + flat);
+    const avg = Math.round(avgRaw * 10) / 10;
+    const avgInt = Math.max(1, Math.round(avgRaw));
+    return { lo, hi, avg, avgInt, label: lo === hi ? `${lo}` : `${lo}–${hi}` };
   }
-  function humanizeDice(text, st, tierNum) {
+  function inferDmgKind(ctxAfter, ctxBefore, fallbackType) {
+    const after = (ctxAfter || '').slice(0, 38).toLowerCase();
+    const before = (ctxBefore || '').slice(-32).toLowerCase();
+    if (/\bward\b|\bshield/.test(after) || /\bward\b/.test(before)) return 'ward';
+    if (/\bheal|\bbonus hp\b|\bhp\b/.test(after) || /\bheal[a-z]*\b/.test(before)) return 'heal';
+    if (/\bradiant\b|\bsmite\b/.test(after) || /\bradiant\b|\bsmite\b/.test(before)) return 'radiant';
+    if (/\bmagic\b|\barcane\b|\bchaotic\b/.test(after)) return 'magic';
+    if (/\bburn\b|\bfire\b|\bflame\b/.test(after)) return 'burn';
+    if (/\bpoison\b/.test(after)) return 'poison';
+    if (/\bbleed\b/.test(after)) return 'bleed';
+    if (/\bphysical\b|\bblade\b|\bweapon\b/.test(after)) return 'phys';
+    if (fallbackType === 'radiant' || fallbackType === 'magic' || fallbackType === 'phys') return fallbackType;
+    return 'phys';
+  }
+  function humanizeDice(text, st, tierNum, fallbackType) {
     if (!text || S.showRawDice) return annotateKw(text);
     const t = Math.max(1, tierNum || 1);
     const statMod = k => (st && st.stats && st.stats[k] != null) ? mod(st.stats[k]) : 0;
-    // Match patterns like "3d8/tier + 2×STR", "1d4/tier + half INT", "2d6/tier + CHA", "2d8/tier", "1d6"
-    const replaced = String(text).replace(
+    const tokens = [];
+    const rawStr = String(text);
+    // Replace dice expressions with safe placeholders BEFORE annotateKw so esc() never escapes our HTML
+    const tokenized = rawStr.replace(
       /(\+?)(\d+)d(\d+)(\/tier)?(?:\s*\+\s*(?:(\d+)\s*[×x]\s*(STR|DEX|CON|INT|WIS|CHA)|half\s+(STR|DEX|CON|INT|WIS|CHA)|(STR|DEX|CON|INT|WIS|CHA)))?/g,
-      (full, leadPlus, nStr, xStr, perTier, multStr, mStat, halfStat, soloStat) => {
+      (full, leadPlus, nStr, xStr, perTier, multStr, mStat, halfStat, soloStat, offset) => {
         const baseN = Number(nStr) * (perTier ? t : 1);
         const x = Number(xStr);
         let flat = 0;
-        if (mStat) flat = Number(multStr || 1) * statMod(mStat);
-        else if (halfStat) flat = Math.floor(statMod(halfStat) / 2);
-        else if (soloStat) flat = statMod(soloStat);
+        let modBreakdown = '';
+        if (mStat) {
+          const mv = statMod(mStat);
+          flat = Number(multStr || 1) * mv;
+          modBreakdown = ` + ${multStr}×${mStat} (${fmtMod(flat)})`;
+        } else if (halfStat) {
+          flat = Math.floor(statMod(halfStat) / 2);
+          modBreakdown = ` + ½${halfStat} (${fmtMod(flat)})`;
+        } else if (soloStat) {
+          flat = statMod(soloStat);
+          modBreakdown = ` + ${soloStat} (${fmtMod(flat)})`;
+        }
         const rng = diceRangeStr(baseN, x, flat);
-        const formula = `${baseN}d${x}${flat ? (flat > 0 ? '+' + flat : flat) : ''}`;
-        const tip = tipAttr(`D&D Roll: ${full}`, `At Tier ${t}: ${formula} (Range ${rng.label}, avg ${rng.avg}). Toggle raw dice in Hero Inspect.`);
-        return `<span class="dmg-range-pill" ${tip}>${leadPlus}${rng.label}</span>`;
+        const diceAvg = Math.round(((baseN * (x + 1)) / 2) * 10) / 10;
+        const kind = inferDmgKind(rawStr.slice(offset + full.length), rawStr.slice(0, offset), fallbackType);
+        const tip = tipAttr(
+          `D&D Roll: ${full}`,
+          `Tier ${t}: ${baseN}d${x} (avg ${diceAvg})${modBreakdown} = ${rng.avg} avg (range ${rng.label}).`
+        );
+        const idx = tokens.length;
+        tokens.push(`<span class="dmg-avg-pill dmg-${kind}" ${tip}>${leadPlus}${rng.avgInt}</span>`);
+        return `@@DICE_TOK_${idx}@@`;
       }
     );
-    return annotateKw(replaced);
+    let html = annotateKw(tokenized);
+    for (let i = 0; i < tokens.length; i++) {
+      html = html.replace(`@@DICE_TOK_${i}@@`, tokens[i]);
+    }
+    return html;
   }
 
   // ---------------- Hero Card HTML ----------------
@@ -1111,7 +1148,7 @@
       ? `<div class="hc-boon-tag t4" ${tipAttr(`Epic Boon (T4): ${t4Boon.name}`, t4Boon.text)}>&#9733; ${esc(t4Boon.name)}</div>` : '';
     const mcDesc = rec.mc ? (MULTICLASS_INFO[rec.mc] || '') : '';
     const mcBox = rec.mc
-      ? `<div class="mc-box"><b>✦ Multiclass — ${esc(rec.mc)}:</b> ${humanizeDice(mcDesc, st, tierNum)}</div>` : '';
+      ? `<div class="mc-box"><b>✦ Multiclass — ${esc(rec.mc)}:</b> ${humanizeDice(mcDesc, st, tierNum, st.type)}</div>` : '';
     const evaChip = st.eva > 0
       ? ` · <span class="kw" data-tip-kw="Evasion">${Math.round(st.eva * 100)}% Eva</span>` : '';
     const hpTip = tipAttr(`Health: ${st.hp} HP`, `Base ${BASE_HP} + ${RULES.hp.hitDiceAtTier * rec.tier}d${hd} class Hit Dice + CON modifier (${fmtMod(mod(st.stats.CON))}) × ${RULES.hp.hitDiceAtTier * rec.tier}${rec.items.length ? ' + item HP' : ''}.`);
@@ -1123,12 +1160,16 @@
     const dispAtkFlat = isCinderFlame ? mod(st.stats.CHA) : st.flat;
     const parsedAtk = dispAtkDice.match(/(\d+)d(\d+)/);
     const atkRng = parsedAtk ? diceRangeStr(Number(parsedAtk[1]), Number(parsedAtk[2]), dispAtkFlat) : null;
-    const atkDispText = (!S.showRawDice && atkRng) ? atkRng.label : `${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}`;
-    const atkTip = tipAttr(`${atkName} (${st.type})`, `Deals ${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}${atkRng ? ` (${atkRng.label}, avg ${atkRng.avg})` : ''} ${st.type} damage every ${st.iv.toFixed(2)}s.${isCinderFlame ? ' Upgraded by Living Flame (1d6/tier + CHA).' : ' Gains +1 weapon die per tier.'}`);
+    const atkKind = st.type === 'radiant' ? 'radiant' : st.type === 'magic' ? 'magic' : 'phys';
+    const atkDispText = (!S.showRawDice && atkRng)
+      ? `<span class="dmg-avg-pill dmg-${atkKind}">${atkRng.avgInt}</span>`
+      : `${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}`;
+    const atkTip = tipAttr(`${atkName} (${st.type})`, `D&D Roll: ${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}${atkRng ? ` = ${atkRng.avg} avg (range ${atkRng.label})` : ''} ${st.type} damage every ${st.iv.toFixed(2)}s.${isCinderFlame ? ' Upgraded by Living Flame (1d6/tier + CHA).' : ' Gains +1 weapon die per tier.'}`);
     const chgTip = tipAttr(`Ability Charge: ${st.maxCharge}`, `Starts fight with ${st.sc} charge (${def.job === 'hit' ? 'gains charge when hit' : def.job === 'attack' ? 'gains charge on basic attacks' : 'gains charge over time, faster with INT'}). Casts roll d20 + ${def.key} mod.`);
     const rngTip = tipAttr(`Attack Range: ${st.range}`, `Can target enemies up to ${st.range} square${st.range > 1 ? 's' : ''} away${st.range > 1 ? ' (requires line of sight)' : ' (melee)'}.`);
     const dispAbName = isCinderFlame ? 'Living Flame' : (card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability');
     const dispAbText = isCinderFlame ? 'Ignite 1 / 1 / 2 Flame stacks (+20% attack speed each and extra Fire Bolts per attack). Spends 4 Sorcery Points to double stacks.' : (card.ability || '');
+    const abFallbackType = (def.cfg.ability && def.cfg.ability.type) || st.type;
 
     return `
       <div class="hc-stage">
@@ -1157,8 +1198,8 @@
           <div class="stat-cell" ${atkTip}><b>${atkDispText}</b><span>${st.iv.toFixed(2)}s</span></div>
         </div>
         ${opts.compact ? '' : `<div class="hc-scores">${scoresHtml}</div>`}
-        <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${humanizeDice(dispAbText, st, tierNum)}</div>
-        ${card.feature ? `<div class="hc-feat">${humanizeDice(card.feature, st, tierNum)}</div>` : ''}
+        <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${humanizeDice(dispAbText, st, tierNum, abFallbackType)}</div>
+        ${card.feature ? `<div class="hc-feat">${humanizeDice(card.feature, st, tierNum, st.type)}</div>` : ''}
         ${(pathInfo || t3Tag || t4Tag) ? `<div class="row" style="gap:4px;">${pathInfo}${t3Tag}${t4Tag}</div>` : ''}
         ${runScalingHTML(rec, S.run)}
         ${mcBox}
@@ -4147,7 +4188,7 @@
       box.innerHTML = `
         <div class="row between" style="margin-bottom:8px;">
           <span class="sec-label">Hero Full Sheet</span>
-          <button class="btn sm" id="btnToggleDiceMode">${S.showRawDice ? '📊 Show Damage Ranges' : '🎲 Show D&D Dice'}</button>
+          <button class="btn sm" id="btnToggleDiceMode">${S.showRawDice ? '📊 Show Averages' : '🎲 Show D&D Dice'}</button>
         </div>
         <div class="${heroCardClass(mTier)}">${heroCardHTML(m.id, { rec: m.rec })}</div>
         <div class="sec-label mt-12">Tier 2 Specialization Paths</div>
