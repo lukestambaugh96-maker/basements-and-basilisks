@@ -304,6 +304,14 @@ function fireHalf(F, t) {
   t.counters.halfFired = true;
   for (const k of Object.keys(t.it || {})) { const it = ITEMS[k]; if (it && it.potion && !t.counters['used_' + k]) { t.counters['used_' + k] = 1; heal(F, t, t, rollDice(it.potion[0], it.potion[1]) + it.potion[2]); break; } }
   if (t.def.onHalf) t.def.onHalf(F, t);
+  if (t.gk && t.gk.has('Rage') && RULES.items && RULES.items.useConfig && !t.counters.mcRage) {
+    t.counters.mcRage = 1;
+    t.st.rageT = Math.max(t.st.rageT || 0, 4);
+    t.st.rageDr = Math.max(t.st.rageDr || 0, 0.25);
+    t.st.rageDmgUp = Math.max(t.st.rageDmgUp || 0, 0.25);
+    ev(F, { k: 'rage', t }); fx(F, t, 'Rage', '#ff5a3c');
+    if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, t, 'Rage', {});
+  }
   for (const a of alliesOf(F, t)) { if (a.def.onAllyHalf) a.def.onAllyHalf(F, a, t); if (a.gk.has('Channel Divinity') && !a.counters.gcd) { a.counters.gcd = 1; heal(F, a, t, rollDice(2, 8) + a.m('WIS')); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, a, 'Channel Divinity', { target: t }); } }
   if (typeof onHalfHook === 'function' && (F.homebrews.length || t.t3 || t.t4 || F.units.some(u => u.alive && u.side === 'H' && (u.t3 || u.t4)))) onHalfHook(F, t);
 }
@@ -336,7 +344,8 @@ function onKill(F, u, t, type) {
   if (t.side === 'E' && t.pickpocket) { F.gold++; fx(F, t, '+1g', '#ffd75e'); onGoldDrop(F); }
 }
 function onHitTaken(F, t, src, raw) {
-  if (t.gk && (t.gk.has('Rage') || (t.def.kwRage && t.t2 != null))) { const cap = ((t.def.cfg && t.def.cfg.t2 && t.def.cfg.t2.rageCapBase) || 2) + t.tier; if ((t.rage || 0) < cap) { t.rage = (t.rage || 0) + 1; if (t.def.onRage) t.def.onRage(F, t); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, t, 'Rage', {}); } }
+  const legacyMcRage = !(RULES.items && RULES.items.useConfig);
+  if (t.gk && ((legacyMcRage && t.gk.has('Rage')) || (t.def.kwRage && t.t2 != null))) { const cap = ((t.def.cfg && t.def.cfg.t2 && t.def.cfg.t2.rageCapBase) || 2) + t.tier; if ((t.rage || 0) < cap) { t.rage = (t.rage || 0) + 1; if (t.def.onRage) t.def.onRage(F, t); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, t, 'Rage', {}); } }
   if (t.def.onHitTaken) t.def.onHitTaken(F, t, src, raw);
   if (src && t.formThorns) { const th = t.formThorns; dealDamage(F, t, src, rollDice(th.n, th.x) + th.flat, 'phys', {}); }
 }
@@ -513,7 +522,11 @@ function hitRiders(F, u, t, crit, melee) {
   if ((u.gk.has("Hunter's Mark") || u.gk.has('Favored Foe')) && !u.def.kwMark) { if (!u.markT || !u.markT.alive) { u.markT = t; u.markDie = 6; } }
   if (u.it && u.it.hunters_quiver && u.target === t) extra += rollDice(1, 4, crit);
   if (melee && (u.gk.has('Smite') || (u.it && u.it.devotion_brand))) { u.counters.gsm = (u.counters.gsm || 0) + 1; if (u.counters.gsm % 3 === 0) { dealDamage(F, u, t, rollDice(2, 8, crit), 'radiant', { crit }); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Smite', { target: t }); } }
-  if ((u.gk.has('Sneak Attack') || (u.it && u.it.cutpurse_cloak)) && controlled(t) && !(u.counters.gsa > F.t)) { u.counters.gsa = F.t + 3; dealDamage(F, u, t, rollDice(2, 6, crit), 'phys', { crit }); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Sneak Attack', { target: t }); }
+  if ((u.gk.has('Sneak Attack') || (u.it && u.it.cutpurse_cloak)) && !(u.counters.gsa > F.t)) {
+    const liveSa = !!(RULES.items && RULES.items.useConfig);
+    const allyOn = liveSa && alliesOf(F, u).some(a => a !== u && a.target === t);
+    if (controlled(t) || allyOn) { u.counters.gsa = F.t + (liveSa ? 2.5 : 3); dealDamage(F, u, t, rollDice(2, 6, crit), 'phys', { crit }); if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Sneak Attack', { target: t }); }
+  }
   if (u.gk.has('Ki') && !u.def.kwKi) { const prev = u.ki || 0; u.ki = Math.min(4, prev + 1); if (RULES.items && RULES.items.useConfig && u.ki > prev) u.as += 0.05; }
   return extra;
 }
