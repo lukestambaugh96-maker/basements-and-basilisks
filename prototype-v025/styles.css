@@ -2144,3 +2144,275 @@ body {
   pointer-events: none;
 }
 
+
+/* ---------- v0.25 UI Pass: Shop Cards, Unified Shop, Fullscreen Map, Telemetry & Color-Coded Log ---------- */
+.dmg-range-pill {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(180, 118, 22, 0.14);
+  border: 1px solid rgba(154, 98, 16, 0.36);
+  color: #5c3406;
+  font-weight: 800;
+  cursor: help;
+}
+
+.hc-tagline-inline {
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  color: #7c4f12;
+  white-space: nowrap;
+}
+
+.hero-card.card-shop-offer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.hero-card.card-shop-offer:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(42, 26, 8, 0.24);
+}
+.hero-card.card-shop-offer .hc-stage-shop {
+  height: 124px;
+  cursor: pointer;
+}
+.hero-card.card-shop-offer .hc-body-shop {
+  padding: 8px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.hero-card.card-shop-offer .hc-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.hero-card.card-shop-offer .hc-tagline {
+  margin-top: 2px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(188, 134, 42, 0.16), rgba(146, 94, 24, 0.08));
+  border: 1px solid rgba(156, 106, 30, 0.32);
+  color: #4f2f08;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.hero-card.card-shop-offer .hc-actions {
+  padding: 6px 10px 10px;
+}
+.summon-tag {
+  background: rgba(20, 120, 160, 0.14) !important;
+  color: #0d4f6b !important;
+  border: 1px solid rgba(20, 120, 160, 0.42) !important;
+}
+
+/* Unified Single-Page Shop Sections */
+.shop-unified-col {
+  display: flex;
+  flex-direction: column;
+}
+.shop-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.shop-section-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #2c1e10;
+  letter-spacing: 0.02em;
+}
+.shop-vendor-caption {
+  min-height: 15vh;
+}
+.shop-items-row .item-card {
+  padding: 10px 11px;
+}
+
+/* Near Full-Screen Battlemap (no heavy edge vignette crop) */
+.arena-canvas-wrap {
+  height: calc(100vh - 4px) !important;
+  width: calc(100vw - 4px) !important;
+}
+.arena-canvas-wrap #battleCanvas {
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(124, 88, 34, 0.48) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  box-shadow: 0 12px 38px rgba(32, 20, 8, 0.34) !important;
+}
+
+/* Reworked Live Combatant & Unit Fight Autopsy Card */
+.lcu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lcu-state {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.lcu-state.alive { background: rgba(34, 134, 72, 0.14); color: #196236; border: 1px solid rgba(34, 134, 72, 0.35); }
+.lcu-state.cast { background: rgba(188, 132, 24, 0.18); color: #7a4c08; border: 1px solid rgba(188, 132, 24, 0.42); }
+.lcu-state.cc { background: rgba(132, 60, 184, 0.16); color: #5c1c8c; border: 1px solid rgba(132, 60, 184, 0.38); }
+.lcu-state.dead { background: rgba(176, 36, 28, 0.16); color: #8c1a14; border: 1px solid rgba(176, 36, 28, 0.38); }
+
+.lcu-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lcu-bar-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+.lcu-bar-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #6b5438;
+  letter-spacing: 0.04em;
+}
+.lcu-bar-track {
+  position: relative;
+  height: 10px;
+  background: rgba(24, 16, 10, 0.14);
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(100, 72, 34, 0.28);
+}
+.lcu-bar-fill {
+  height: 100%;
+  transition: width 0.12s linear;
+}
+.lcu-bar-fill.hp-h { background: linear-gradient(90deg, #2ca05c, #52d888); }
+.lcu-bar-fill.hp-e { background: linear-gradient(90deg, #b82c24, #eb5c4d); }
+.lcu-bar-fill.chg { background: linear-gradient(90deg, #c98a1c, #f5c246); }
+.lcu-bar-ward {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3.5px;
+  background: #48d8ff;
+}
+.lcu-bar-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2b1e12;
+  min-width: 58px;
+  text-align: right;
+}
+
+.lcu-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: rgba(35, 26, 18, 0.05);
+  border: 1px solid rgba(124, 88, 34, 0.24);
+}
+.bar-dot {
+  background: #84d838;
+  height: 100%;
+}
+.lcu-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: #4a3824;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(124, 88, 34, 0.22);
+}
+.lcu-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lcu-item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 250, 238, 0.85);
+  border: 1px solid rgba(132, 94, 38, 0.32);
+  font-size: 11px;
+  font-weight: 700;
+  color: #2b1e12;
+  cursor: help;
+}
+.lcu-feed {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.lcu-feed-line {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(124, 88, 34, 0.12);
+}
+
+/* Color-Coded Descriptive Combat Log */
+.hud-log-drawer {
+  width: min(440px, 42vw) !important;
+  max-height: 230px !important;
+}
+.hud-log-drawer .combat-log {
+  max-height: 185px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.clog-line {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(124, 88, 34, 0.14) !important;
+}
+.clog-t { color: #7a6244; font-weight: 700; font-size: 10.5px; margin-right: 3px; }
+.clog-u.h { color: #196236; font-weight: 800; }
+.clog-u.e { color: #9c221a; font-weight: 800; }
+.clog-src { color: #5c462e; font-style: italic; }
+.clog-ab { color: #78480a; }
+.clog-roll { color: #6e583c; font-size: 10.5px; }
+.clog-dmg { font-weight: 800; padding: 0 3px; border-radius: 3px; }
+.clog-dmg.phys { color: #3a2614; background: rgba(120, 88, 52, 0.12); }
+.clog-dmg.magic { color: #0c5f94; background: rgba(38, 152, 224, 0.14); }
+.clog-dmg.radiant { color: #8c5c00; background: rgba(240, 194, 48, 0.24); }
+.clog-dmg.burn { color: #b84208; background: rgba(240, 112, 32, 0.16); }
+.clog-dmg.poison { color: #2f7510; background: rgba(112, 208, 42, 0.18); }
+.clog-dmg.bleed { color: #a81826; background: rgba(224, 48, 64, 0.15); }
+.clog-crit { color: #b86c00; }
+.clog-heal { color: #177a42; font-weight: 800; }
+.clog-ward { color: #0b6f9c; font-weight: 800; }
+.clog-evade { color: #5c4688; font-weight: 700; }
+
+/* Clickable Autopsy Rows */
+.autopsy-clickable {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 4px 6px;
+  transition: background 0.12s ease;
+}
+.autopsy-clickable:hover {
+  background: rgba(186, 134, 46, 0.14);
+}

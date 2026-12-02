@@ -4,6 +4,7 @@
 
 const HERO_CARDS = {
   arthur: {
+    tagline: "Rushdown Attacker",
     feature: "Action Surge (Alert): +100% attack speed and +50% move speed for 3s at fight start, and for 2s whenever Arthur switches target or hits a Staggered or Stunned foe.",
     abilityName: "Sweeping Strike",
     ability: "Strike every adjacent foe for 2d8/tier + 2×STR physical damage and gain a 2d6/tier Ward per foe hit.",
@@ -13,6 +14,7 @@ const HERO_CARDS = {
     ],
   },
   bram: {
+    tagline: "Burning Aura",
     feature: "Forge Aura: Every 4s, adjacent foes gain 1/tier Burn. Channel Divinity (1/fight): Below 50% HP, Bram regenerates HP each second equal to the Burn on all enemies for the rest of the fight.",
     abilityName: "Forge Hammer",
     ability: "Smash your target for 4d8/tier + 2×WIS physical damage and Stagger them for 0.75 / 1 / 1.25s.",
@@ -22,6 +24,7 @@ const HERO_CARDS = {
     ],
   },
   faelan: {
+    tagline: "Arcane Warder",
     feature: 'Arcane Recovery: Each time a Ward Faelan cast absorbs a hit, Faelan gains +10 charge (up to 3 times per Shield).',
     abilityName: 'Shield',
     ability: 'Grant the lowest-HP ally a Ward of 2d10 / 3d10 / 4d10 per tier + 2×INT.',
@@ -31,6 +34,7 @@ const HERO_CARDS = {
     ],
   },
   wallaby: {
+    tagline: "Backstab Skirmisher",
     feature: "Sneak Attack: When an ally is attacking Wallaby’s target, throw a bonus dagger dealing +1d6/tier damage (1.5s cooldown).",
     abilityName: "Dagger Toss",
     ability: "Throw 1 / 2 / 3 daggers (1d4/tier + DEX each) at foes within 3 squares and trigger Sneak Attack.",
@@ -40,6 +44,7 @@ const HERO_CARDS = {
     ],
   },
   dane: {
+    tagline: "Riposte Duelist",
     feature: 'Smite: Divine Smite deals +1d8/tier Radiant damage on hit.',
     abilityName: 'Compelled Duel',
     ability: 'Taunt the deadliest foe within 3 squares for 2 / 3 / 4s and gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward. Your next 2 / 3 / 4 attacks on that foe Smite.',
@@ -49,6 +54,7 @@ const HERO_CARDS = {
     ],
   },
   lorcan: {
+    tagline: "Marked Volley",
     feature: "Favored Foe: Basic attacks apply Hunter’s Mark and deal +1d4/tier extra physical damage to any Marked foe (ally Marks count).",
     abilityName: "Twin Shot",
     ability: "For 3 / 4 / 5s, every Longbow attack fires a second arrow at your target and a bonus arrow at another Marked foe in range.",
@@ -58,6 +64,7 @@ const HERO_CARDS = {
     ],
   },
   juniper: {
+    tagline: "Wild Shape Tank",
     feature: "Wild Shape: After her 3rd Goodberry, Juniper becomes a Bear with 8d10/tier + 3×CON bonus HP, 2d6 claws, and +30% attack speed until depleted.",
     abilityName: "Goodberry",
     ability: "Eat a Goodberry and toss one to the lowest-HP ally, healing each for 2d6/tier + WIS.",
@@ -67,6 +74,7 @@ const HERO_CARDS = {
     ],
   },
   rosalind: {
+    tagline: "Inspiration & Shred",
     feature: "Bardic Inspiration: Grants 1 / 1 / 2 allies a 1d10/tier Inspiration die and Advantage on their next ability roll.",
     abilityName: "Dissonant Whispers",
     ability: "Deal 1d6/tier + 2×CHA magic damage, shred -3 SR (3s), Slow 30% (High Stuns 1s), and inspire allies.",
@@ -76,6 +84,7 @@ const HERO_CARDS = {
     ],
   },
   zark: {
+    tagline: "Raging Cleaver",
     feature: "Rage: Whenever Zark casts, he Rages for 3 / 3.5 / 4s and takes half damage.",
     abilityName: "Bear Roar",
     ability: "Swing in a full circle, hitting every adjacent foe for 2d8/tier + 2×STR physical damage and Staggering them for 0.5 / 0.75 / 1s.",
@@ -85,6 +94,7 @@ const HERO_CARDS = {
     ],
   },
   naill: {
+    tagline: "Ki Combo Duelist",
     feature: "Ki: Gain +1 Ki on every basic attack (max 5). Each Ki grants +4% attack speed; at 5 Ki, Flurry of Blows gains +1 strike and Stuns for 1s.",
     abilityName: "Flurry of Blows",
     ability: "Unleash rapid Unarmed Strikes against your target (+1 strike and 1s Stun at 5 Ki).",
@@ -94,6 +104,7 @@ const HERO_CARDS = {
     ],
   },
   nettle: {
+    tagline: "Hex & Burn Caster",
     feature: 'Pact: Nettle\u2019s attacks on a Hexed foe add 1 Burn (Burn stacks). When a Hexed foe dies, it explodes for 2d6/tier + CHA magic damage to adjacent foes, Burns them (2/tier), and Hex jumps to the nearest foe.',
     abilityName: 'Hex Blast',
     ability: 'Hex the target, blast it for 3d6/tier + 2×CHA magic damage, and Burn it (0 / 2 / 4+ per tier).',
@@ -104,6 +115,7 @@ const HERO_CARDS = {
   },
 
   pillar: {
+    tagline: "Unmovable Wall",
     feature: "Rage: The first time Pillar would die, he stays at 1 HP behind a draining Ward (30% max HP; healing refills it), attacking 40% faster with 2-square Maul splash.",
     abilityName: "Earthshaker Quake",
     ability: "Smash all adjacent foes for 8d6/tier physical damage and Stun them for 1 / 1.5 / 2s.",
@@ -113,6 +125,7 @@ const HERO_CARDS = {
     ],
   },
   laurel: {
+    tagline: "Healing Paladin",
     feature: "Glaive Sweep: Attacks hit every adjacent foe. Smite: Every 3rd attack Smites for +1d8/tier Radiant and heals Laurel for the damage.",
     abilityName: "Garden of Faith",
     ability: "Bloom the 3×3 squares around Laurel for 4 / 5 / 6s; allies inside heal 1d8/tier + 2×CHA every second.",
@@ -122,6 +135,7 @@ const HERO_CARDS = {
     ],
   },
   lumen: {
+    tagline: "Radiant Beam Healer",
     feature: "Pact: Sacred Beam applies Hex on hit (deals Radiant damage). Damaging a Hexed foe heals the lowest-HP ally for 2d6/tier + CHA (3s cooldown).",
     abilityName: "Celestial Beam",
     ability: "Fire a Radiant beam in a line, applying Hex and dealing 3d8/tier + 2×CHA Radiant damage to every enemy hit.",
@@ -131,6 +145,7 @@ const HERO_CARDS = {
     ],
   },
   jamison: {
+    tagline: "Peaceful Healer",
     feature: 'Channel Divinity (1/fight): The first time an ally drops below 35% HP, equalize HP % across all allies and grant everyone a 1d6/tier Ward.',
     abilityName: 'Emboldening Bond',
     ability: 'Bond Jamison with 1 / 2 / 2 allies for 6s and heal the lowest bonded ally for 2d6/tier + 2×CHA. Heals, Wards, and attack speed buffs on a bonded ally share 50% to other bonded allies.',
@@ -140,6 +155,7 @@ const HERO_CARDS = {
     ],
   },
   zoe: {
+    tagline: "Runic Enchanter",
     feature: 'Action Surge: Whenever Zoe casts Rummage, she immediately takes an extra weapon attack.',
     abilityName: 'Rummage',
     ability: 'Supply 1 / 1 / 2 allies with a Potion (heal), Spare Shield (Ward), or Whetstone (bonus attack dice), adding +1 die per item that ally holds.',
@@ -149,6 +165,7 @@ const HERO_CARDS = {
     ],
   },
   gilthrax: {
+    tagline: "Gold-Fed Dragon",
     feature: 'Action Surge: Whenever a Ward on Gilthrax breaks, he breathes fire in a 2-square cone at his nearest foe, dealing half that Ward\u2019s size as magic damage.',
     abilityName: 'Gilded Bulwark',
     ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare/Epic item).',
@@ -158,6 +175,7 @@ const HERO_CARDS = {
     ],
   },
   velith: {
+    tagline: "Venom Assassin",
     feature: "Sneak Attack: Starts in Stealth. Attacks apply 1 Poison and trigger a bonus strike (+1d4/tier + 1 Poison, 2.5s cd) against any Poisoned foe or from Stealth.",
     abilityName: "Shadow Ambush",
     ability: "On Mid/High, leap behind the lowest-HP foe, Crit, apply Poison (double on High), and trigger Sneak Attack.",
@@ -167,6 +185,7 @@ const HERO_CARDS = {
     ],
   },
   cinder: {
+    tagline: "Twin-Cast Pyromancer",
     feature: "Metamagic: Each Fire Bolt grants +1 Sorcery Point (max 4). Casting at 4 SP spends all 4 to cast twice.",
     abilityName: "Scorching Ray",
     ability: "Fire 2 / 3 / 4 rays dealing 2d6/tier + 2×CHA magic damage each (+1d6/tier bonus damage against Burning foes).",
@@ -176,6 +195,7 @@ const HERO_CARDS = {
     ],
   },
   gains: {
+    tagline: "Gilded Nuker",
     feature: "Arcane Recovery: Whenever gold drops in combat, Gains recovers +30 charge.",
     abilityName: "Gilded Beam",
     ability: "Blast the highest-HP enemy for 10d8/tier + 3×INT magic damage, drop +1 gold on hit, and gild the target (+1 gold on death).",
@@ -185,6 +205,7 @@ const HERO_CARDS = {
     ],
   },
   corvin: {
+    tagline: "Shadow Ambusher",
     feature: "Favored Foe: Basic attacks against any Hunter’s Marked foe strike twice and Slow them by 20% for 1s (ally Marks count).",
     abilityName: "Twin Volley",
     ability: "Apply Hunter’s Mark and strike the target rapidly (2 / 3 / 4 hits).",
@@ -194,6 +215,7 @@ const HERO_CARDS = {
     ],
   },
   saint: {
+    tagline: "Mirror Decoys",
     feature: "Channel Divinity (1/fight): The first time an ally drops below 35% HP, grant them Stealth (2s). Mirror Double HP scales +5% per WIS mod.",
     abilityName: "Invoke Mirror Double",
     ability: "Summon a Taunting Mirror Double of your frontmost wounded ally (45% HP + 5%/WIS, lasts 2 / 2.5 / 3s).",
@@ -203,6 +225,7 @@ const HERO_CARDS = {
     ],
   },
   kaska: {
+    tagline: "Pouncing Beast",
     feature: "Wild Shape: Moon Beast grants 3d10/tier + 2×CON bonus HP, +25% attack speed, heals Kaska 1d4/tier on hit, and howls on entry (+20% ally attack speed for 4s).",
     abilityName: "Moon Pounce",
     ability: "On Mid/High, leap to the farthest foe, strike for 3d8/tier + 2×STR, and enter Moon Beast form.",
@@ -212,6 +235,7 @@ const HERO_CARDS = {
     ],
   },
   toot: {
+    tagline: "Coin Summoner",
     feature: 'Bardic Inspiration: Grants an ally a 1d6/tier Inspiration die and 3d6/tier + CHA Ward, healing Coin Soldiers for 1d8/tier and granting them +25% attack speed (3s). Surviving Coins drop +1 gold each.',
     abilityName: 'Animate Gold',
     ability: 'Summon 1 / 1 / 2 Coin Soldiers (max 3 alive; 30% HP, +2 AC, 1d4/tier attacks) and inspire an ally.',
@@ -221,6 +245,7 @@ const HERO_CARDS = {
     ],
   },
   father_gorr: {
+    tagline: "Spectral War Priest",
     feature: "Channel Divinity (1/fight): When a foe drops below 50% HP, empower your next strike & Spiritual Weapon to Crit and ignore defenses. Spiritual Weapon strikes the farthest foe for 1d4 Radiant on attack.",
     abilityName: "War Priest’s Command",
     ability: "Strike your foe for 2d8/tier + 2×STR physical damage and command Spiritual Weapon to blast the farthest foe twice for 2d6/tier Radiant each.",
@@ -230,6 +255,7 @@ const HERO_CARDS = {
     ],
   },
   morel: {
+    tagline: "Spore Pod Summoner",
     feature: "Wild Shape: Symbiotic Entity grants 2d6/tier + CON bonus HP and speeds up Mushroom Pods by 25%. Pods pulse faster with Charge Rate and scale Poison with WIS.",
     abilityName: "Symbiotic Bloom",
     ability: "Enter Symbiotic Entity, deal 1d6/tier magic damage, and sprout 1 / 1 / 2 Mushroom Pods (max 3) that pulse Poison.",
@@ -239,6 +265,7 @@ const HERO_CARDS = {
     ],
   },
   tova: {
+    tagline: "Falcon Striker",
     feature: "Favored Foe: Starts combat with a Falcon (45% HP, 15 AC, 20% Evasion). Every 3rd attack against a Hunter's Marked foe commands the Falcon to dive for 3d6/tier + WIS physical damage.",
     abilityName: "Falconer's Call",
     ability: "Apply Hunter's Mark to the farthest foe, heal or resummon your Falcon (60 / 80 / 100% HP), and command an immediate Falcon dive.",
@@ -248,6 +275,7 @@ const HERO_CARDS = {
     ],
   },
   bellin: {
+    tagline: "Undead Summoner",
     feature: 'Arcane Recovery: Starts with a Flesh Homunculus (45% HP, 14 AC). Whenever an enemy dies, Bellin recovers +35 charge and grafts +25% max HP, 35% heal, and +1d6/tier bonus strike damage onto the Homunculus.',
     abilityName: 'Death Knell',
     ability: 'Toll the bell for 3d6/tier magic damage (4d6/tier vs wounded foes; +1 die on High), apply Reverberate (8s), and revive a fallen Homunculus at 50% HP.',
@@ -257,6 +285,7 @@ const HERO_CARDS = {
     ],
   },
   thia: {
+    tagline: "Acorn Bombardier",
     feature: 'Wild Shape: Flaming Squirrel grants 2d8/tier + WIS bonus HP and +35% attack speed. Flaming Acorn basic attacks splash 1d4 magic damage and 1 Burn.',
     abilityName: 'Pinecone Barrage',
     ability: 'Enter or refresh Flaming Squirrel (+1d8/tier form HP) and lob 1 / 2 / 2 explosive pinecones dealing 2d4/tier magic damage + 2 Burn in an area.',
@@ -266,6 +295,7 @@ const HERO_CARDS = {
     ],
   },
   orlo: {
+    tagline: "Endless Missiles",
     feature: "Arcane Recovery: Arcane Spark never misses. Each Magic Missile fired restores +3 charge (up to +15 per cast) and adds +1 damage per 2 INT mod.",
     abilityName: "Magic Missile",
     ability: "Fire 2 / 2 / 3 guaranteed-hit missiles dealing 1d4/tier + half INT magic damage each; every cast permanently adds +1 missile.",
@@ -275,6 +305,7 @@ const HERO_CARDS = {
     ],
   },
   leagues: {
+    tagline: "Kraken Tentacles",
     feature: 'Pact: Spectral tentacles hold squares next to his Hexed foe (up to 4; they last the fight and block the square). Leagues attacks Hexed foes first, and each attack makes every tentacle next to the target slam a 2-square line through it for 1d4/tier + 2×CHA magic damage. When his Hexed foe dies, the Hex moves to the foe nearest the most tentacles.',
     abilityName: 'Abyssal Surge',
     ability: 'Hex a foe in range and raise 1 / 2 / 3 spectral tentacles in empty squares next to it.',
@@ -285,6 +316,7 @@ const HERO_CARDS = {
   },
 
   ylowyn: {
+    tagline: "Evasion & Spores",
     feature: "Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.",
     abilityName: "Flumphry’s Spores",
     ability: "Grant the frontmost wounded ally +25% Evasion (3 / 4 / 5s) and impose Disadvantage on their attacker (2.5s).",
@@ -294,6 +326,7 @@ const HERO_CARDS = {
     ],
   },
   chuk: {
+    tagline: "Wild Magic Surge",
     feature: "Metamagic: Starts with 1 Sorcery Point (max 4), gaining +1 on casts and whenever any ally rolls High or Crits. At 4 SP, forces a Natural 20 Wild Surge.",
     abilityName: "Wild Surge",
     ability: "Unleash 5d8/tier + 3×CHA magic damage with chaotic band effects: Low weakens 30% + 2d6/tier splash; Mid splashes 3d6/tier; High strikes 2 extra foes and grants allies +25 charge.",
@@ -303,6 +336,7 @@ const HERO_CARDS = {
     ],
   },
   durn: {
+    tagline: "Spiked Brawler",
     feature: "Rage: Spiked armor reflects AC/8 thorns to melee attackers (0.75s cd). Whenever a Ward on Durn breaks, he Rages for 4s, doubling his thorns.",
     abilityName: "Spiked Hug",
     ability: "Crush an adjacent foe for 1d8/tier + 50% AC physical damage and gain a 2d6/tier + 2×CON Ward.",
@@ -312,6 +346,7 @@ const HERO_CARDS = {
     ],
   },
   corporal_tobbin: {
+    tagline: "Rallying Shield",
     feature: "Bardic Inspiration: Rallying Horn grants 1 / 1 / 2 allies a 1d8/tier Inspiration die for their next cast or defense.",
     abilityName: "Rallying Horn",
     ability: "Grant nearby allies a 2d8/tier + 2×CHA Ward and hand out Bardic Inspiration.",
@@ -321,6 +356,7 @@ const HERO_CARDS = {
     ],
   },
   vela: {
+    tagline: "Plague & Anti-Heal",
     feature: "Ki: When a foe with Necrosis hits Vela, she gains +1 Ki (max 5). Each Ki grants 2/tier HP regeneration per second for the fight.",
     abilityName: "Hand of Harm",
     ability: "Strike for 1d8/tier + 2×WIS magic damage and Stagger (0.5 / 0.75 / 1s), then drain the foe 3 times for 1d6/tier (healing Vela and applying Necrosis 4s).",
@@ -330,6 +366,7 @@ const HERO_CARDS = {
     ],
   },
   lady_malice: {
+    tagline: "Draining Tyrant",
     feature: 'Smite: Her Smite adds 1d4/tier + CON Radiant (+1 per 15 harvested HP) to a hit. Conquest Aura (2 squares): each kill inside it grants +6 max HP for the run (cap 60/tier).',
     abilityName: 'Conquering Presence',
     ability: 'Spin your flail for 1 / 1.5 / 2s. Every foe within 2 squares is hit once with your weapon + Smite, and you heal half the damage dealt.',
@@ -340,6 +377,7 @@ const HERO_CARDS = {
   },
 
   malthrax: {
+    tagline: "Blood & Frost Knight",
     feature: "Pact: Basic attacks against any Hexed foe (ally Hexes count) trigger a blood slash (2s cd) dealing +1d6/tier magic damage and healing Malthrax for 50% of the damage.",
     abilityName: "Hexblade’s Curse",
     ability: "Apply Hex and cleave adjacent foes for 2d8/tier + 2×CHA physical damage.",
@@ -349,6 +387,7 @@ const HERO_CARDS = {
     ],
   },
   falcorn: {
+    tagline: "Sky Dive Striker",
     feature: "Rage: Each kill makes Falcorn Rage for 5s, gaining +40% damage and double charge rate.",
     abilityName: "Falcon Dive",
     ability: "Soar untargetable (0.8s), then slam the lowest-HP foe in the back half for 4d10/tier + 2×STR physical damage (High splashes half and Stuns 1s).",
@@ -358,6 +397,7 @@ const HERO_CARDS = {
     ],
   },
   moxie: {
+    tagline: "Dagger Vortex",
     feature: "Bardic Inspiration: Builds up to 3 Juggled Daggers on attacks (+1d4 blade damage each) and grants allies a 1d6/tier Inspiration die on cast.",
     abilityName: "Cloud of Daggers",
     ability: "Summon a swirling 2×2 dagger vortex lasting 3 / 4 / 5s that slashes foes inside for 1d8/tier + DEX (pulses faster with Charge Rate).",
@@ -367,6 +407,7 @@ const HERO_CARDS = {
     ],
   },
   maxim: {
+    tagline: "Rapid Crossbow",
     feature: "Action Surge: Every 5th crossbow bolt fires a rapid twin burst and shreds -2 AC for 4s (stacks to -6).",
     abilityName: "Sharpshooter Shot",
     ability: "Snipe the deadliest foe for 3d6 / 4d6 / 5d6 per tier + 2×DEX physical damage (High shreds -4 AC for 4s).",
@@ -376,6 +417,7 @@ const HERO_CARDS = {
     ],
   },
   suna: {
+    tagline: "Precision Sniper",
     feature: "Ki: Builds up to 3 Ki on Yumi Longbow shots; each Ki adds +1d4 bonus physical damage on hit.",
     abilityName: "Deft Shot",
     ability: "Loose a precision arrow dealing 3d8/tier + 2×DEX physical damage (+2d6/tier bonus damage against Slowed or AC-shredded foes).",
@@ -385,6 +427,7 @@ const HERO_CARDS = {
     ],
   },
   petra: {
+    tagline: "Pick-Off Lancer",
     feature: "Smite: Dragonnel momentum grants +25% attack speed and faster charge while chasing top damage. Killing a foe with Dragonnel Charge refunds +50 charge.",
     abilityName: "Dragonnel Charge",
     ability: "Leap to the farthest foe, Crit for 2d10/tier + 3×STR + 2d8/tier Radiant Smite, and knock them 2 squares back toward your party.",
@@ -394,6 +437,7 @@ const HERO_CARDS = {
     ],
   },
   burbrax: {
+    tagline: "Firewater Brawler",
     feature: "Ki: Builds up to 5 Ki on attacks; each Ki grants +5% attack speed and every 2nd attack inflicts 1 Burn.",
     abilityName: "Firewater Breath",
     ability: "Exhale blazing spirits in a cone for 3d6/tier + 2×CON magic damage and 4 / 5 / 6 Burn.",
@@ -403,6 +447,7 @@ const HERO_CARDS = {
     ],
   },
   colony: {
+    tagline: "Orbiting Bee Swarm",
     feature: "Favored Foe: Orbiting bees sting any Hunter’s Marked foe for 1d4/tier + WIS magic damage (faster with Charge Rate) and Slow them 30% (2s).",
     abilityName: "Hive Surge",
     ability: "Mark and Slow (40%, 2 / 3 / 4s) all foes within 2 squares, then unleash an immediate bee swarm volley on every Marked foe.",
@@ -412,6 +457,7 @@ const HERO_CARDS = {
     ],
   },
   nix: {
+    tagline: "Spell Thief",
     feature: "Sneak Attack: Every 4s against a controlled foe, Nix deals +1d4/tier magic damage and steals 20 charge (min +12 charge granted to an ally).",
     abilityName: "Mage Hand Sabotage",
     ability: "Impose Disadvantage on an enemy caster (3 / 4 / 5s), steal 30 charge directly to your top carry, and trigger Sneak Attack.",
@@ -421,6 +467,7 @@ const HERO_CARDS = {
     ],
   },
   rico: {
+    tagline: "Dashing Swashbuckler",
     feature: "Sneak Attack: Every 2s, strikes on an isolated, dueling, or controlled foe (Stunned, Restrained, Staggered, or Taunted by anyone) deal +2d8/tier + DEX.",
     abilityName: "Fancy Footwork",
     ability: "Shove your target 1 square away from its friends, step in to Taunt it (1.5 / 2.5 / 3.5s), and trigger Sneak Attack.",
@@ -430,6 +477,7 @@ const HERO_CARDS = {
     ],
   },
   hewitt: {
+    tagline: "Clockwork Overclock",
     feature: "Metamagic: Starts with 1 Sorcery Point (max 4), gaining +1 from buffed ally attacks and casts. At 4 SP, Overclock buffs 2 allies.",
     abilityName: "Overclock",
     ability: "Buff your top carry with +6 / +8 / +10 to their Key Stat and +45% attack speed for 5s.",

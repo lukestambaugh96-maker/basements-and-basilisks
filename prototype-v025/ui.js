@@ -191,6 +191,11 @@
     delayedEvs: [],
     deathAnims: [],
     shopTab: 'inn',
+    shopThemeOffset: 0,
+    showRawDice: false,
+    autopsyInspect: false,
+    unitTelemetry: new Map(), // fid -> { dotDmg, atkDmg, kills, casts, crits, evaded, log: [] }
+    richLog: [],
     showInspector: false,
     showLog: false,
     boardCache: null,
@@ -841,6 +846,9 @@
     S.floaters = [];
     S.delayedEvs = [];
     S.deathAnims = [];
+    S.unitTelemetry = new Map();
+    S.richLog = [];
+    S.autopsyInspect = false;
     S.evCursor = 0;
     S.fxCursor = 0;
     S.paused = false;
@@ -859,8 +867,10 @@
   function finishLiveFight() {
     cancelFightLoop();
     const F = S.fight;
+    ingestFightEvents();
     const res = curFinishFight(S.run, F);
     S.lastRes = res;
+    S.autopsyInspect = false;
     S.modal = { kind: 'autopsy', res };
     render();
     drawFightCanvas(0);
@@ -869,6 +879,7 @@
   function proceedAfterAutopsy() {
     const res = S.lastRes;
     S.modal = null;
+    S.autopsyInspect = false;
     const run = S.run;
     const act = curAct(run);
     const meta = getActMeta(act);
@@ -1012,6 +1023,36 @@
     return pills.length ? `<div class="row" style="gap:4px;flex-wrap:wrap;">${pills.join('')}</div>` : '';
   }
 
+  // ---------------- Readable Damage Range Helper ----------------
+  function diceRangeStr(n, x, flat) {
+    const lo = Math.max(1, Math.round(n + flat));
+    const hi = Math.max(lo, Math.round(n * x + flat));
+    const avg = ((n * (x + 1)) / 2 + flat);
+    return { lo, hi, avg: Math.round(avg * 10) / 10, label: lo === hi ? `${lo}` : `${lo}–${hi}` };
+  }
+  function humanizeDice(text, st, tierNum) {
+    if (!text || S.showRawDice) return annotateKw(text);
+    const t = Math.max(1, tierNum || 1);
+    const statMod = k => (st && st.stats && st.stats[k] != null) ? mod(st.stats[k]) : 0;
+    // Match patterns like "3d8/tier + 2×STR", "1d4/tier + half INT", "2d6/tier + CHA", "2d8/tier", "1d6"
+    const replaced = String(text).replace(
+      /(\+?)(\d+)d(\d+)(\/tier)?(?:\s*\+\s*(?:(\d+)\s*[×x]\s*(STR|DEX|CON|INT|WIS|CHA)|half\s+(STR|DEX|CON|INT|WIS|CHA)|(STR|DEX|CON|INT|WIS|CHA)))?/g,
+      (full, leadPlus, nStr, xStr, perTier, multStr, mStat, halfStat, soloStat) => {
+        const baseN = Number(nStr) * (perTier ? t : 1);
+        const x = Number(xStr);
+        let flat = 0;
+        if (mStat) flat = Number(multStr || 1) * statMod(mStat);
+        else if (halfStat) flat = Math.floor(statMod(halfStat) / 2);
+        else if (soloStat) flat = statMod(soloStat);
+        const rng = diceRangeStr(baseN, x, flat);
+        const formula = `${baseN}d${x}${flat ? (flat > 0 ? '+' + flat : flat) : ''}`;
+        const tip = tipAttr(`D&D Roll: ${full}`, `At Tier ${t}: ${formula} (Range ${rng.label}, avg ${rng.avg}). Toggle raw dice in Hero Inspect.`);
+        return `<span class="dmg-range-pill" ${tip}>${leadPlus}${rng.label}</span>`;
+      }
+    );
+    return annotateKw(replaced);
+  }
+
   // ---------------- Hero Card HTML ----------------
   function heroCardClass(tier, extra = '') {
     const t = Math.max(1, Math.min(4, tier || 1));
@@ -1020,10 +1061,36 @@
   function heroCardHTML(id, opts = {}) {
     const def = HEROES[id];
     const card = HERO_CARDS[id] || {};
-    const rec = opts.rec || { uid: 0, id, tier: 1, items: [], t2: null, mc: null, train: {} };
+    const rec = opts.rec || { uid: 0, id, tier: opts.displayTier || 1, items: [], t2: null, mc: null, train: {} };
     const tierNum = Math.max(1, Math.min(4, opts.displayTier || rec.tier || 1));
     const st = previewStats(rec);
     const clsColor = CLASS_COLORS[def.cls] || '#555';
+    const tagline = card.tagline || (def.cfg.benchJob || def.cls);
+    const SUMMON_HEROES = { toot: 'Coin Soldiers', father_gorr: 'Spiritual Weapon', tova: 'Falcon', bellin: 'Flesh Homunculus', saint: 'Mirror Double', morel: 'Mushroom Pods' };
+    const summonTag = SUMMON_HEROES[id]
+      ? `<span class="job-tag summon-tag" ${tipAttr('Summoner', `${def.name} summons ${SUMMON_HEROES[id]} onto the battlefield.`)}>✦ Summon</span>` : '';
+
+    // Variant 1: Clean Shop Card (portrait, name, class, job, appealing short tagline)
+    if (opts.variant === 'shop') {
+      return `
+        <div class="hc-stage hc-stage-shop" data-inspect-click>
+          <img class="hc-splash" src="${portraitSrc(id)}" alt="${esc(def.name)}" />
+          <div class="hc-stage-fade"></div>
+          ${opts.rankUp ? `<span class="hc-rankup-float">&uarr; Rank Up T${tierNum}</span>` : ''}
+          <span class="hc-tier-badge">T${tierNum}</span>
+        </div>
+        <div class="hc-body hc-body-shop" data-inspect-click>
+          <div class="hc-name">${esc(def.name)}</div>
+          <div class="hc-meta">
+            <span class="cls-tag" style="background:${clsColor}">${esc(def.cls)}</span>
+            <span class="job-tag">${esc(def.cfg.benchJob || '')}</span>
+            ${summonTag}
+          </div>
+          <div class="hc-tagline">${esc(tagline)}</div>
+        </div>
+      `;
+    }
+
     const hd = HIT_DIE[def.cls] || 8;
     const abMult = ((RULES.abilityScores && RULES.abilityScores.abilitySizeMultiplier) || {})[(def.cfg && def.cfg.size) || 'medium'] || 1;
     const scoresHtml = STATS.map(k => {
@@ -1044,7 +1111,7 @@
       ? `<div class="hc-boon-tag t4" ${tipAttr(`Epic Boon (T4): ${t4Boon.name}`, t4Boon.text)}>&#9733; ${esc(t4Boon.name)}</div>` : '';
     const mcDesc = rec.mc ? (MULTICLASS_INFO[rec.mc] || '') : '';
     const mcBox = rec.mc
-      ? `<div class="mc-box"><b>✦ Multiclass — ${esc(rec.mc)}:</b> ${annotateKw(mcDesc)}</div>` : '';
+      ? `<div class="mc-box"><b>✦ Multiclass — ${esc(rec.mc)}:</b> ${humanizeDice(mcDesc, st, tierNum)}</div>` : '';
     const evaChip = st.eva > 0
       ? ` · <span class="kw" data-tip-kw="Evasion">${Math.round(st.eva * 100)}% Eva</span>` : '';
     const hpTip = tipAttr(`Health: ${st.hp} HP`, `Base ${BASE_HP} + ${RULES.hp.hitDiceAtTier * rec.tier}d${hd} class Hit Dice + CON modifier (${fmtMod(mod(st.stats.CON))}) × ${RULES.hp.hitDiceAtTier * rec.tier}${rec.items.length ? ' + item HP' : ''}.`);
@@ -1054,12 +1121,12 @@
     const isCinderFlame = id === 'cinder' && rec.tier >= 2 && rec.t2 === 1;
     const dispAtkDice = isCinderFlame ? `${rec.tier}d6` : st.atkDice;
     const dispAtkFlat = isCinderFlame ? mod(st.stats.CHA) : st.flat;
-    const atkTip = tipAttr(`${atkName} (${st.type})`, `Deals ${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''} ${st.type} damage every ${st.iv.toFixed(2)}s.${isCinderFlame ? ' Upgraded by Living Flame (1d6/tier + CHA).' : ' Gains +1 weapon die per tier.'}`);
+    const parsedAtk = dispAtkDice.match(/(\d+)d(\d+)/);
+    const atkRng = parsedAtk ? diceRangeStr(Number(parsedAtk[1]), Number(parsedAtk[2]), dispAtkFlat) : null;
+    const atkDispText = (!S.showRawDice && atkRng) ? atkRng.label : `${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}`;
+    const atkTip = tipAttr(`${atkName} (${st.type})`, `Deals ${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}${atkRng ? ` (${atkRng.label}, avg ${atkRng.avg})` : ''} ${st.type} damage every ${st.iv.toFixed(2)}s.${isCinderFlame ? ' Upgraded by Living Flame (1d6/tier + CHA).' : ' Gains +1 weapon die per tier.'}`);
     const chgTip = tipAttr(`Ability Charge: ${st.maxCharge}`, `Starts fight with ${st.sc} charge (${def.job === 'hit' ? 'gains charge when hit' : def.job === 'attack' ? 'gains charge on basic attacks' : 'gains charge over time, faster with INT'}). Casts roll d20 + ${def.key} mod.`);
     const rngTip = tipAttr(`Attack Range: ${st.range}`, `Can target enemies up to ${st.range} square${st.range > 1 ? 's' : ''} away${st.range > 1 ? ' (requires line of sight)' : ' (melee)'}.`);
-    const SUMMON_HEROES = { toot: 'Coin Soldiers', father_gorr: 'Spiritual Weapon', tova: 'Falcon', bellin: 'Flesh Homunculus', saint: 'Mirror Double', morel: 'Mushroom Pods' };
-    const summonTag = SUMMON_HEROES[id]
-      ? `<span class="job-tag" style="background:rgba(20,120,160,0.14);color:#0d4f6b;border:1px solid rgba(20,120,160,0.42);" ${tipAttr('Summoner', `${def.name} summons ${SUMMON_HEROES[id]} onto the battlefield.`)}>✦ Summon</span>` : '';
     const dispAbName = isCinderFlame ? 'Living Flame' : (card.abilityName || (def.cfg.ability && def.cfg.ability.name) || 'Ability');
     const dispAbText = isCinderFlame ? 'Ignite 1 / 1 / 2 Flame stacks (+20% attack speed each and extra Fire Bolts per attack). Spends 4 Sorcery Points to double stacks.' : (card.ability || '');
 
@@ -1072,7 +1139,10 @@
       </div>
       <div class="hc-body">
         <div class="hc-title">
-          <div class="hc-name">${esc(def.name)}</div>
+          <div class="row between" style="align-items:baseline;">
+            <div class="hc-name">${esc(def.name)}</div>
+            <span class="hc-tagline-inline">${esc(tagline)}</span>
+          </div>
           <div class="hc-meta">
             <span class="cls-tag" style="background:${clsColor}">${esc(def.cls)}</span>
             <span class="job-tag">${esc(def.cfg.benchJob || '')}</span>
@@ -1084,11 +1154,11 @@
           <div class="stat-cell" ${hpTip}><b>${st.hp}</b><span>HP</span></div>
           <div class="stat-cell" ${acTip}><b>${st.ac}</b><span>AC (${resistPct(st.ac)}%)</span></div>
           <div class="stat-cell" ${srTip}><b>${st.sr}</b><span>SR (${resistPct(st.sr)}%)</span></div>
-          <div class="stat-cell" ${atkTip}><b>${dispAtkDice}${dispAtkFlat ? fmtMod(dispAtkFlat) : ''}</b><span>${st.iv.toFixed(2)}s</span></div>
+          <div class="stat-cell" ${atkTip}><b>${atkDispText}</b><span>${st.iv.toFixed(2)}s</span></div>
         </div>
-        <div class="hc-scores">${scoresHtml}</div>
-        <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${annotateKw(dispAbText)}</div>
-        ${card.feature ? `<div class="hc-feat">${annotateKw(card.feature)}</div>` : ''}
+        ${opts.compact ? '' : `<div class="hc-scores">${scoresHtml}</div>`}
+        <div class="hc-box"><b ${chgTip}>${esc(dispAbName)} (${st.maxCharge} chg):</b> ${humanizeDice(dispAbText, st, tierNum)}</div>
+        ${card.feature ? `<div class="hc-feat">${humanizeDice(card.feature, st, tierNum)}</div>` : ''}
         ${(pathInfo || t3Tag || t4Tag) ? `<div class="row" style="gap:4px;">${pathInfo}${t3Tag}${t4Tag}</div>` : ''}
         ${runScalingHTML(rec, S.run)}
         ${mcBox}
@@ -1223,19 +1293,21 @@
     const buyTxt = o.sold ? 'Sold'
       : isRankUp ? `Rank Up T${displayTier} · ${price}g`
       : (offerTier > 1 ? `Buy T${offerTier} · ${price}g` : `Buy ${price}g`);
-    const c = el('div', heroCardClass(displayTier, `${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
+    const c = el('div', heroCardClass(displayTier, `card-shop-offer ${o.sold ? 'sold' : ''}${isRankUp ? ' rankup' : ''}`.trim()));
     c.innerHTML = `
-      ${heroCardHTML(o.id, { compact: true, displayTier, rankUp: isRankUp })}
+      ${heroCardHTML(o.id, { variant: 'shop', displayTier, rankUp: isRankUp })}
       <div class="hc-actions">
-        <div class="row between">
-          <button class="btn vellum-btn sm" data-inspect>Inspect</button>
-          <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" data-buy ${canBuy ? '' : 'disabled'}>
+        <div class="row between" style="gap:6px;">
+          <button class="btn vellum-btn sm" data-inspect title="Inspect full card & paths">Details</button>
+          <button class="btn ${isRankUp ? 'emerald' : 'primary'} sm" style="flex:1;" data-buy ${canBuy ? '' : 'disabled'}>
             ${buyTxt}${o.sale && !o.sold ? ' <span class="sale-badge">-25%</span>' : ''}
           </button>
         </div>
       </div>
     `;
-    $('[data-inspect]', c).onclick = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
+    const openDetails = () => { S.modal = { kind: 'hero', id: o.id }; render(); };
+    $('[data-inspect]', c).onclick = openDetails;
+    c.querySelectorAll('[data-inspect-click]').forEach(node => { node.onclick = openDetails; });
     $('[data-buy]', c).onclick = () => {
       const res = buyOfferInRun(run, o);
       if (!res.ok) return toast(res.why);
@@ -1404,14 +1476,12 @@
     const meta = getActMeta(act);
     const enc = getRunEncounter(run);
     const maxB = curBoardMax(run);
-    const activeTab = S.shopTab === 'shop' ? 'shop' : 'inn';
-    const inn = meta.innkeepers[(S.seed + run.fight * 13) % meta.innkeepers.length];
-    const shop = meta.shopkeepers[(S.seed + run.fight * 17) % meta.shopkeepers.length];
-    const vendor = activeTab === 'inn' ? inn : shop;
+    const allKeepers = [...(meta.innkeepers || []), ...(meta.shopkeepers || [])];
+    const vendor = allKeepers[(S.seed + run.fight * 11 + (S.shopThemeOffset || 0)) % Math.max(1, allKeepers.length)] || { key: '', name: 'Merchant', place: 'Camp', quip: '' };
     const bgSrc = npcArtSrc(vendor.key);
     const hbUnlocked = act >= 2 || (run.homebrews && run.homebrews.length > 0);
 
-    // 1. Page-wide Shopkeeper Background (edges smoothly fade into vellum)
+    // 1. Page-wide Rotating Innkeeper/Shopkeeper Theme Background
     const bgLayer = el('div', 'shop-page-bg');
     bgLayer.innerHTML = `${bgSrc ? `<img src="${bgSrc}" alt="${esc(vendor.name)}" />` : ''}<div class="shop-page-bg-tint"></div>`;
     app.appendChild(bgLayer);
@@ -1427,16 +1497,18 @@
           <div class="small" style="color:#614d36;">Next: <b>${esc(enc.name)}</b></div>
         </div>
         <span class="pill" ${tipAttr('Active Party Size', `${onBoard(run).length} of ${maxB} board slots deployed (${onBench(run).length}/${ECON.benchMax} bench).`)}>Party ${onBoard(run).length}/${maxB}</span>
-        ${hbUnlocked ? `<span class="pill" ${tipAttr('Homebrew Rules', 'Party-wide permanent modifiers active in every fight (max 4 slots). Switch to The Shop tab to manage or sell rules.')}>✦ Rules ${(run.homebrews || []).length}/${HOMEBREW_MAX}</span>` : ''}
+        ${hbUnlocked ? `<span class="pill" ${tipAttr('Homebrew Rules', 'Party-wide permanent modifiers active in every fight (max 4 slots).')}>✦ Rules ${(run.homebrews || []).length}/${HOMEBREW_MAX}</span>` : ''}
         <span class="${piggyCls}">${piggyTxt}</span>
         ${run.bargainElite ? '<span class="pill elite">+1 Elite (2x Gold)</span>' : ''}
       </div>
       <div class="shop-top-pill-group">
+        <button class="btn sm" id="btnShopTheme" title="Cycle Innkeeper / Shopkeeper theme backdrop">🎨 Theme</button>
         <button class="btn sm" id="btnShopRules">Rules</button>
         <button class="btn sm" id="btnShopRestart">New Run</button>
         <button class="btn primary" id="btnDeployFight">⚔ Deploy &amp; Fight &rarr;</button>
       </div>
     `;
+    $('#btnShopTheme', topHud).onclick = () => { S.shopThemeOffset = ((S.shopThemeOffset || 0) + 1) % Math.max(1, allKeepers.length); render(); };
     $('#btnShopRules', topHud).onclick = () => { S.modal = { kind: 'rules' }; render(); };
     $('#btnShopRestart', topHud).onclick = () => { cancelFightLoop(); S.screen = 'title'; S.modal = null; render(); };
     $('#btnDeployFight', topHud).onclick = goToDeploy;
@@ -1463,137 +1535,135 @@
 
     const effectiveReroll = curRerollCost(run);
 
-    // 4. Bottom-Half Vellum Shop Window (Tabs right above what is on sale)
+    // 4. Unified Single-Page Vellum Shop Window (Heroes + Items + Homebrew on one page)
     const win = el('div', 'shop-bottom-window');
     const grid = el('div', 'shop-grid');
 
-    // Left side: Tabs + Offers
-    const left = el('div');
+    // Left side: Unified Heroes + Items + Homebrew
+    const left = el('div', 'shop-unified-col');
     left.innerHTML = `
-      <div class="shop-tabs-bar">
-        <div class="shop-tabs">
-          <button class="shop-tab-btn ${activeTab === 'inn' ? 'active' : ''}" id="tabInn">🍺 The Inn · Heroes</button>
-          <button class="shop-tab-btn ${activeTab === 'shop' ? 'active' : ''}" id="tabShop">⚒ The Shop · Items &amp; Homebrew${hbUnlocked ? ' ✦' : ''}</button>
-        </div>
-        <button class="btn sm" id="btnReroll" ${run.gold < effectiveReroll ? 'disabled' : ''}>🎲 Reroll (${effectiveReroll === 0 ? 'FREE' : effectiveReroll + 'g'})</button>
+      <div class="shop-section-bar">
+        <div class="shop-section-title">🍺 Tavern Heroes <span class="small muted" style="font-weight:500;">· Click any card for full stats &amp; paths</span></div>
+        <button class="btn sm primary" id="btnReroll" ${run.gold < effectiveReroll ? 'disabled' : ''}>🎲 Reroll Shop (${effectiveReroll === 0 ? 'FREE' : effectiveReroll + 'g'})</button>
       </div>
-      ${activeTab === 'inn' ? '<div class="offer-row mt-8" id="heroOffers"></div>' : `
-        <div class="offer-row mt-8" id="itemOffers"></div>
-        <div class="homebrew-shelf mt-12" id="hbShelf" style="display:block;"></div>
-      `}
+      <div class="offer-row shop-heroes-row" id="heroOffers"></div>
+
+      <div class="shop-section-bar mt-12">
+        <div class="shop-section-title">⚒ Relics &amp; Gear <span class="small muted" style="font-weight:500;">· Kit-potential upgrades</span></div>
+      </div>
+      <div class="offer-row shop-items-row" id="itemOffers"></div>
+
+      <div class="homebrew-shelf mt-12" id="hbShelf" style="display:block;"></div>
     `;
-    $('#tabInn', left).onclick = () => { S.shopTab = 'inn'; render(); };
-    $('#tabShop', left).onclick = () => { S.shopTab = 'shop'; render(); };
     $('#btnReroll', left).onclick = () => {
       if (curReroll(run)) render();
       else toast('Not enough gold to reroll.');
     };
 
-    if (activeTab === 'shop') {
-      const hbShelf = $('#hbShelf', left);
-      if (!hbUnlocked) {
-        hbShelf.innerHTML = `
-          <div class="row between">
-            <div>
-              <div class="hb-title">✦ Homebrew &amp; House Rules (Unlocks in Act 2)</div>
-              <div class="hb-desc">Defeat the Act 1 Boss (<b>Nezznar</b>) to enter the <b>Rousing Hall</b>, unlock your 4th party slot, and adopt permanent party-wide Homebrew Rules (max ${HOMEBREW_MAX} slots).</div>
-            </div>
-            <span class="pill" style="font-size:11.5px;">Unlocks at Rousing</span>
-          </div>
-        `;
-      } else {
-        const sellPct = Math.round(curSellRate(run) * 100);
-        hbShelf.innerHTML = `
-          <div class="row between">
-            <div class="hb-title">✦ Homebrew Rules · Active ${(run.homebrews || []).length}/${HOMEBREW_MAX}</div>
-            <span class="small muted">Party-wide permanent rules · Sell any rule for ${sellPct}% gold to pivot</span>
-          </div>
-          <div class="hb-active-strip" id="hbActiveStrip"></div>
-          <div class="hb-grid" id="hbOffers"></div>
-        `;
-        renderActiveHomebrewStrip(run, $('#hbActiveStrip', hbShelf));
-        const hbRow = $('#hbOffers', hbShelf);
-        const ho = run.offers.homebrew;
-        if (ho && HOMEBREWS[ho.id]) {
-          const def = HOMEBREWS[ho.id];
-          const cost = curOfferPrice(run, ho);
-          const barFull = (run.homebrews || []).length >= HOMEBREW_MAX;
-          const alreadyOwned = (run.homebrews || []).some(h => h.id === ho.id);
-          const canBuyHb = !ho.sold && !alreadyOwned && !barFull && run.gold >= cost;
-          const hc = el('div', `hb-card${ho.sold ? ' sold' : ''}`);
-          hc.innerHTML = `
-            <div>
-              <div class="row between">
-                <span class="rar-pill rar-${esc(def.rar)}">${esc(def.rar)} · ${esc(def.cat)}</span>
-                <span>${homebrewIconSVG(def.cat, def.rar, 24)}</span>
-              </div>
-              <div class="serif mt-8" style="font-size:14.5px;font-weight:800;">${esc(def.name)}</div>
-              <div class="small muted" style="margin-top:4px;">${annotateKw(def.text)}</div>
-            </div>
-            <button class="btn primary sm" data-buy-hb ${canBuyHb ? '' : 'disabled'}>
-              ${ho.sold ? 'Adopted' : alreadyOwned ? 'Owned' : barFull ? `Bar Full (${HOMEBREW_MAX}/${HOMEBREW_MAX})` : `Adopt Rule · ${cost}g`}
-            </button>
-          `;
-          $('[data-buy-hb]', hc).onclick = () => {
-            const res = buyOfferInRun(run, ho);
-            if (!res.ok) return toast(res.why);
-            render();
-            showEventPopup({
-              svg: homebrewIconSVG(def.cat, def.rar, 54),
-              eyebrow: `${def.rar} Homebrew Adopted`,
-              title: def.name,
-              html: `${annotateKw(def.text)}<br/><span class="small muted">Active for all remaining fights!</span>`,
-              tone: 'purple',
-              cta: 'Awesome',
-            });
-          };
-          hbRow.appendChild(hc);
-        }
-      }
+    // Populate Heroes
+    const hRow = $('#heroOffers', left);
+    for (const o of run.offers.heroes) {
+      hRow.appendChild(renderHeroOfferCard(run, o));
     }
 
-    if (activeTab === 'inn') {
-      const hRow = $('#heroOffers', left);
-      for (const o of run.offers.heroes) {
-        hRow.appendChild(renderHeroOfferCard(run, o));
-      }
+    // Populate Items
+    const iRow = $('#itemOffers', left);
+    for (const o of run.offers.items) {
+      const it = ITEMS[o.id];
+      const price = curOfferPrice(run, o);
+      const canBuy = !o.sold && run.gold >= price;
+      const c = el('div', `item-card${o.sold ? ' sold' : ''}`);
+      c.innerHTML = `
+        <div>
+          <div class="row between">
+            <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar)}</span>
+            ${o.sale && !o.sold ? '<span class="sale-badge">SALE -25%</span>' : ''}
+          </div>
+          <div class="item-head">
+            <div class="item-ico-box rar-${esc(it.rar)}">${itemIconSVG(it.id, it.rar, 30)}</div>
+            <div class="serif" style="font-size:14.5px;font-weight:700;line-height:1.2;">${esc(it.name)}</div>
+          </div>
+          <div class="small muted mt-6">${annotateKw(it.text)}</div>
+        </div>
+        <button class="btn primary sm mt-8" data-buy ${canBuy ? '' : 'disabled'}>${o.sold ? 'Sold' : `Buy ${price}g`}</button>
+      `;
+      $('[data-buy]', c).onclick = () => {
+        const res = buyOfferInRun(run, o);
+        if (!res.ok) return toast(res.why);
+        S.selectedStashIdx = run.stash.length - 1;
+        render();
+        const tone = it.rar === 'Legendary' ? 'gold' : it.rar === 'Epic' ? 'purple' : it.rar === 'Rare' ? 'cobalt' : 'emerald';
+        showEventPopup({
+          svg: itemIconSVG(it.id, it.rar, 52),
+          eyebrow: `${it.rar} Item Acquired`,
+          title: it.name,
+          html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash — click a hero on the right to equip!</span>`,
+          tone,
+          cta: 'Got It',
+        });
+      };
+      iRow.appendChild(c);
+    }
+
+    // Populate Homebrew Shelf
+    const hbShelf = $('#hbShelf', left);
+    if (!hbUnlocked) {
+      hbShelf.innerHTML = `
+        <div class="row between">
+          <div>
+            <div class="hb-title">✦ Homebrew &amp; House Rules (Unlocks in Act 2)</div>
+            <div class="hb-desc">Defeat <b>Nezznar</b> to enter the <b>Rousing Hall</b>, unlock your 4th party slot, and adopt permanent party-wide Homebrew Rules (max ${HOMEBREW_MAX} slots).</div>
+          </div>
+          <span class="pill" style="font-size:11.5px;">Unlocks at Rousing</span>
+        </div>
+      `;
     } else {
-      const iRow = $('#itemOffers', left);
-      for (const o of run.offers.items) {
-        const it = ITEMS[o.id];
-        const price = curOfferPrice(run, o);
-        const canBuy = !o.sold && run.gold >= price;
-        const c = el('div', `item-card${o.sold ? ' sold' : ''}`);
-        c.innerHTML = `
+      const sellPct = Math.round(curSellRate(run) * 100);
+      hbShelf.innerHTML = `
+        <div class="row between">
+          <div class="hb-title">✦ Homebrew Rules · Active ${(run.homebrews || []).length}/${HOMEBREW_MAX}</div>
+          <span class="small muted">Party-wide permanent rules · Sell any rule for ${sellPct}% gold to pivot</span>
+        </div>
+        <div class="hb-active-strip" id="hbActiveStrip"></div>
+        <div class="hb-grid" id="hbOffers"></div>
+      `;
+      renderActiveHomebrewStrip(run, $('#hbActiveStrip', hbShelf));
+      const hbRow = $('#hbOffers', hbShelf);
+      const ho = run.offers.homebrew;
+      if (ho && HOMEBREWS[ho.id]) {
+        const def = HOMEBREWS[ho.id];
+        const cost = curOfferPrice(run, ho);
+        const barFull = (run.homebrews || []).length >= HOMEBREW_MAX;
+        const alreadyOwned = (run.homebrews || []).some(h => h.id === ho.id);
+        const canBuyHb = !ho.sold && !alreadyOwned && !barFull && run.gold >= cost;
+        const hc = el('div', `hb-card${ho.sold ? ' sold' : ''}`);
+        hc.innerHTML = `
           <div>
             <div class="row between">
-              <span class="rar-pill rar-${esc(it.rar)}">${esc(it.rar)}</span>
-              ${o.sale && !o.sold ? '<span class="sale-badge">SALE -25%</span>' : ''}
+              <span class="rar-pill rar-${esc(def.rar)}">${esc(def.rar)} · ${esc(def.cat)}</span>
+              <span>${homebrewIconSVG(def.cat, def.rar, 24)}</span>
             </div>
-            <div class="item-head">
-              <div class="item-ico-box rar-${esc(it.rar)}">${itemIconSVG(it.id, it.rar, 32)}</div>
-              <div class="serif" style="font-size:15px;font-weight:700;line-height:1.2;">${esc(it.name)}</div>
-            </div>
-            <div class="small muted mt-8">${annotateKw(it.text)}</div>
+            <div class="serif mt-8" style="font-size:14.5px;font-weight:800;">${esc(def.name)}</div>
+            <div class="small muted" style="margin-top:4px;">${annotateKw(def.text)}</div>
           </div>
-          <button class="btn primary sm mt-8" data-buy ${canBuy ? '' : 'disabled'}>${o.sold ? 'Sold' : `Buy ${price}g`}</button>
+          <button class="btn primary sm" data-buy-hb ${canBuyHb ? '' : 'disabled'}>
+            ${ho.sold ? 'Adopted' : alreadyOwned ? 'Owned' : barFull ? `Bar Full (${HOMEBREW_MAX}/${HOMEBREW_MAX})` : `Adopt Rule · ${cost}g`}
+          </button>
         `;
-        $('[data-buy]', c).onclick = () => {
-          const res = buyOfferInRun(run, o);
+        $('[data-buy-hb]', hc).onclick = () => {
+          const res = buyOfferInRun(run, ho);
           if (!res.ok) return toast(res.why);
-          S.selectedStashIdx = run.stash.length - 1;
           render();
-          const tone = it.rar === 'Legendary' ? 'gold' : it.rar === 'Epic' ? 'purple' : it.rar === 'Rare' ? 'cobalt' : 'emerald';
           showEventPopup({
-            svg: itemIconSVG(it.id, it.rar, 52),
-            eyebrow: `${it.rar} Item Acquired`,
-            title: it.name,
-            html: `${annotateKw(it.text)}<br/><span class="small muted">Added to your Item Stash — click a hero on the right to equip!</span>`,
-            tone,
-            cta: 'Got It',
+            svg: homebrewIconSVG(def.cat, def.rar, 54),
+            eyebrow: `${def.rar} Homebrew Adopted`,
+            title: def.name,
+            html: `${annotateKw(def.text)}<br/><span class="small muted">Active for all remaining fights!</span>`,
+            tone: 'purple',
+            cta: 'Awesome',
           });
         };
-        iRow.appendChild(c);
+        hbRow.appendChild(hc);
       }
     }
 
@@ -1613,12 +1683,12 @@
 
     const stage = el('div', 'arena-stage');
 
-    // Maximal full-height combat board canvas
+    // Maximal full-height combat board canvas (crisp 1200x1200)
     const wrap = el('div', 'arena-canvas-wrap');
     const canvas = el('canvas');
     canvas.id = 'battleCanvas';
-    canvas.width = SOUTH_NORTH ? 960 : 1040;
-    canvas.height = SOUTH_NORTH ? 960 : 680;
+    canvas.width = SOUTH_NORTH ? 1200 : 1280;
+    canvas.height = SOUTH_NORTH ? 1200 : 840;
     wrap.appendChild(canvas);
     stage.appendChild(wrap);
 
@@ -1630,13 +1700,13 @@
         <div class="hud-enc-title">${esc(enc.name)}</div>
         <div class="hud-enc-sub">
           <span>${esc(meta.short)} · Fight ${fightNum}/6${run.fight === 5 ? ' · BOSS' : ''}</span>
-          ${isFight ? `<span>·</span><span id="fightClock" class="hud-clock">${S.fight ? S.fight.t.toFixed(1) : '0.0'}s</span>` : '<span>· Deploy Phase</span>'}
+          ${isFight ? `<span>·</span><span id="fightClock" class="hud-clock">${S.fight ? S.fight.t.toFixed(1) : '0.0'}s${S.autopsyInspect ? ' · ENDSTATE' : ''}</span>` : '<span>· Deploy Phase</span>'}
         </div>
       </div>
     `;
     stage.appendChild(hudTL);
 
-    // Top-Right Floating HUD: Action / Speed Controls + Drawers
+    // Top-Right Floating HUD: Action / Speed Controls + Drawers (or Post-Battle Autopsy Bar)
     const hudTR = el('div', 'hud-float hud-top-right');
     if (!isFight) {
       hudTR.innerHTML = `
@@ -1647,6 +1717,19 @@
       $('#btnBackShop', hudTR).onclick = () => { S.screen = 'shop'; render(); };
       $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
       $('#btnStartFight', hudTR).onclick = launchFight;
+    } else if (S.autopsyInspect && S.lastRes) {
+      const won = S.lastRes.result === 'win';
+      hudTR.innerHTML = `
+        <span class="pill" style="background:${won ? '#1e5c36' : '#7c1d18'};color:#fff;font-weight:800;">${won ? 'Victory' : 'Defeat'} · Autopsy</span>
+        <button class="btn sm ${S.showLog ? 'primary' : ''}" id="btnToggleLog">Log</button>
+        <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
+        <button class="btn sm" id="btnShowSummary">📊 Summary</button>
+        <button class="btn primary sm" id="btnContinuePost">Continue &rarr;</button>
+      `;
+      $('#btnToggleLog', hudTR).onclick = () => { S.showLog = !S.showLog; render(); };
+      $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
+      $('#btnShowSummary', hudTR).onclick = () => { S.autopsyInspect = false; S.modal = { kind: 'autopsy', res: S.lastRes }; render(); };
+      $('#btnContinuePost', hudTR).onclick = proceedAfterAutopsy;
     } else {
       hudTR.innerHTML = `
         <div class="speed-group">
@@ -1683,6 +1766,9 @@
     if (!isFight) {
       const hint = el('div', 'hud-deploy-hint', `Drag or click heroes in your South zone (rows 6–8) · Click any unit to inspect`);
       stage.appendChild(hint);
+    } else if (S.autopsyInspect) {
+      const hint = el('div', 'hud-deploy-hint', `🔍 Endstate Autopsy · Click any hero or enemy (alive or fallen) to inspect their full fight breakdown`);
+      stage.appendChild(hint);
     }
 
     // Floating Collapsible Inspector Drawer (Overlaps Right Margin)
@@ -1694,7 +1780,7 @@
     // Floating Collapsible Combat Log Drawer (Bottom-Left)
     if (isFight) {
       const logDrawer = el('div', `hud-log-drawer${S.showLog ? '' : ' collapsed'}`);
-      logDrawer.innerHTML = `<div class="sec-head" style="margin-bottom:2px;"><span class="sec-label" style="color:var(--brass-hi);font-size:11px;">Combat Log</span></div><div class="combat-log" id="combatLog"></div>`;
+      logDrawer.innerHTML = `<div class="sec-head" style="margin-bottom:3px;"><span class="sec-label" style="color:#6e4a14;font-size:11px;">Combat Log</span><span class="small muted" style="font-size:10px;">Color-coded by damage type</span></div><div class="combat-log" id="combatLog"></div>`;
       stage.appendChild(logDrawer);
     }
 
@@ -1703,6 +1789,12 @@
     bindCanvasEvents(canvas);
     if (!isFight) drawDeployCanvas();
     else { drawFightCanvas(0); syncCombatLog(); }
+  }
+
+  function getTelemetry(fid) {
+    let tm = S.unitTelemetry.get(fid);
+    if (!tm) { tm = { atkDmg: 0, abDmg: 0, dotDmg: 0, kills: 0, casts: 0, crits: 0, evaded: 0, log: [] }; S.unitTelemetry.set(fid, tm); }
+    return tm;
   }
 
   function renderInspectorHTML() {
@@ -1718,6 +1810,7 @@
       const hp = Math.round(e.hp);
       const iv = Number(e.atk.iv).toFixed(2);
       const eSrc = enemyPortraitSrc(it.data.id);
+      const eAtkRng = diceRangeStr(e.atk.n, e.atk.x, e.atk.flat || 0);
       return `
         <div class="sec-label" style="margin-bottom:8px;">Enemy Scout</div>
         <div class="hero-card">
@@ -1732,7 +1825,7 @@
             <div class="stat-cell"><b>${hp}</b><span>HP</span></div>
             <div class="stat-cell" ${tipAttr(`Armor Class: ${e.ac} (${resistPct(e.ac)}%)`, `Reduces incoming physical damage by ${resistPct(e.ac)}%. Radiant ignores AC.`)}><b>${e.ac}</b><span>AC (${resistPct(e.ac)}%)</span></div>
             <div class="stat-cell" ${tipAttr(`Spell Resistance: ${e.sr} (${resistPct(e.sr)}%)`, `Reduces incoming magic damage and control duration by ${resistPct(e.sr)}%. Radiant ignores SR.`)}><b>${e.sr}</b><span>SR (${resistPct(e.sr)}%)</span></div>
-            <div class="stat-cell"><b>${e.atk.n}d${e.atk.x}${e.atk.flat ? '+' + e.atk.flat : ''}${e.atk.strikes > 1 ? ` ×${e.atk.strikes}` : ''}</b><span>${iv}s</span></div>
+            <div class="stat-cell" ${tipAttr('Basic Attack', `${e.atk.n}d${e.atk.x}${e.atk.flat ? '+' + e.atk.flat : ''}${e.atk.strikes > 1 ? ` ×${e.atk.strikes}` : ''} every ${iv}s.`)}><b>${eAtkRng.label}${e.atk.strikes > 1 ? `×${e.atk.strikes}` : ''}</b><span>${iv}s</span></div>
           </div>
           <div class="hc-box">${annotateKw(ENEMY_NOTES[it.data.id] || '')}</div>
           ${e.ab ? `<div class="hc-feat"><b>Ability:</b> ${esc(e.ab.name || 'Special')} (${e.ab.perAtk ? 'charges on attacks' : `every ${e.ab.iv || '?'}s`})</div>` : ''}
@@ -1744,6 +1837,20 @@
       const isHero = u.side === 'H';
       const uSrc = isHero ? portraitSrc(u.id) : enemyPortraitSrc(u.id);
       const st = u.st || {};
+      const tm = getTelemetry(u.fid);
+      const isPost = !!(S.fight && S.fight.over);
+      const hpPct = Math.max(0, Math.min(100, Math.round((u.hp / Math.max(1, u.maxHp)) * 100)));
+      const chgPct = u.maxCharge > 0 ? Math.max(0, Math.min(100, Math.round((u.charge / u.maxCharge) * 100))) : 0;
+
+      // Current state / action badge
+      let statePill = u.alive ? `<span class="lcu-state alive">⚔ Active</span>` : `<span class="lcu-state dead">☠ Fell to ${esc(u.killedBy || 'enemy')}</span>`;
+      if (u.alive) {
+        if (st.stun > 0) statePill = `<span class="lcu-state cc">⚡ Stunned (${st.stun.toFixed(1)}s)</span>`;
+        else if (st.root > 0) statePill = `<span class="lcu-state cc">🕸 Webbed / Rooted (${st.root.toFixed(1)}s)</span>`;
+        else if (u.casting) statePill = `<span class="lcu-state cast">✨ Casting...</span>`;
+        else if (u.target && u.target.alive) statePill = `<span class="lcu-state alive">⚔ Targeting ${esc(u.target.name)}</span>`;
+      }
+
       const tags = [];
       // Buffs
       if (u.ward > 0) tags.push(['buff', `🛡 Ward ${Math.ceil(u.ward)}`]);
@@ -1760,64 +1867,116 @@
       if (st.petraAura > 0) tags.push(['buff', `★ Platinum Aura (${st.petraAura.toFixed(1)}s)`]);
       if (st.noFizzle > 0) tags.push(['buff', `⚙ No Fizzle (${st.noFizzle.toFixed(1)}s)`]);
       // Class Resources & Stacks
-      if (u.flameStacks > 0) tags.push(['res', `🔥 Living Flame ×${u.flameStacks}`]);
+      if (u.flameStacks > 0) tags.push(['res', `🔥 Flame ×${u.flameStacks}`]);
       if (u.rage2 > 0 || u.rage > 0) tags.push(['res', `💢 Rage ${u.rage2 || u.rage}`]);
       if (u.ki2 > 0 || u.ki > 0) tags.push(['res', `☯ Ki ${u.ki2 || u.ki}`]);
       if (u.sp > 0) tags.push(['res', `✴ SP ${u.sp}/4`]);
-      if (u.cd > 0) tags.push(['res', `☀ Channel Divinity Ready`]);
-      if (u._devourStacks > 0) tags.push(['res', `⚔ Devour Soul ×${u._devourStacks}`]);
+      if (u.cd > 0) tags.push(['res', `☀ Channel Divinity`]);
+      if (u._devourStacks > 0) tags.push(['res', `⚔ Devour ×${u._devourStacks}`]);
       // Debuffs
-      if (st.stun > 0) tags.push(['debuff', `⚡ Stunned (${st.stun.toFixed(1)}s)`]);
-      if (st.root > 0) tags.push(['debuff', `🕸 Restrained (${st.root.toFixed(1)}s)`]);
-      if (st.slowT > 0 && st.slow > 0) tags.push(['debuff', `❄ Slowed ${Math.round(st.slow * 100)}% (${st.slowT.toFixed(1)}s)`]);
-      if (st.taunt > 0) tags.push(['debuff', `🎯 Taunted (${st.taunt.toFixed(1)}s)`]);
+      if (st.stun > 0) tags.push(['debuff', `⚡ Stun (${st.stun.toFixed(1)}s)`]);
+      if (st.root > 0) tags.push(['debuff', `🕸 Web/Root (${st.root.toFixed(1)}s)`]);
+      if (st.slowT > 0 && st.slow > 0) tags.push(['debuff', `❄ Slow ${Math.round(st.slow * 100)}% (${st.slowT.toFixed(1)}s)`]);
+      if (st.taunt > 0) tags.push(['debuff', `🎯 Taunt (${st.taunt.toFixed(1)}s)`]);
       if (st.burnT > 0 && st.burn > 0) tags.push(['debuff', `🔥 Burn ${st.burn}/s (${st.burnT.toFixed(1)}s)`]);
       if (st.poison > 0) tags.push(['debuff', `☠ Poison ${st.poison}`]);
       if (st.bleed > 0) tags.push(['debuff', `🩸 Bleed ${st.bleed}`]);
       if (st.necrosis > 0) tags.push(['debuff', `💀 Necrosis (${st.necrosis.toFixed(1)}s)`]);
-      if (st.marked) tags.push(['debuff', `◎ Hunter's Mark`]);
+      if (st.marked) tags.push(['debuff', `◎ Marked`]);
       if (st.hexed) tags.push(['debuff', `☽ Hexed`]);
       if (st.weakenT > 0 && st.weaken > 0) tags.push(['debuff', `⬇ Weakened ${Math.round(st.weaken * 100)}%`]);
-      if (st.reverb > 0) tags.push(['debuff', `🔔 Reverberate (${st.reverb.toFixed(1)}s)`]);
-      if (st.disadv > 0) tags.push(['debuff', `🎲 Disadvantage (${st.disadv.toFixed(1)}s)`]);
-      if (st.dark > 0) tags.push(['debuff', `🌑 Darkness (${st.dark.toFixed(1)}s)`]);
+      if (st.reverb > 0) tags.push(['debuff', `🔔 Reverb (${st.reverb.toFixed(1)}s)`]);
+      if (st.disadv > 0) tags.push(['debuff', `🎲 Disadv (${st.disadv.toFixed(1)}s)`]);
+      if (st.dark > 0) tags.push(['debuff', `🌑 Dark (${st.dark.toFixed(1)}s)`]);
       if (st.acModT > 0 && st.acMod < 0) tags.push(['debuff', `AC ${st.acMod} (${st.acModT.toFixed(1)}s)`]);
       if (st.srModT > 0 && st.srMod < 0) tags.push(['debuff', `SR ${st.srMod} (${st.srModT.toFixed(1)}s)`]);
 
-      const t3Boon = isHero && u.tier >= 3 && u.t3 && CLASS_BOONS[u.t3] ? CLASS_BOONS[u.t3] : null;
-      const t4Boon = isHero && u.tier >= 4 && u.t4 && EPIC_BOONS[u.t4] ? EPIC_BOONS[u.t4] : null;
+      const totalDmg = Math.max(0, Math.round(u.stat.dmg));
+      const dotDmg = Math.min(totalDmg, Math.round(tm.dotDmg));
+      const abDmg = Math.min(Math.max(0, totalDmg - dotDmg), Math.round(u.stat.abDmg));
+      const atkDmg = Math.max(0, totalDmg - abDmg - dotDmg);
+      const barDen = Math.max(1, totalDmg, Math.round(u.stat.heal + u.stat.ward), Math.round(u.stat.taken));
+      const dps = S.fight && S.fight.t > 0.2 ? (totalDmg / S.fight.t).toFixed(1) : '0.0';
+
+      const itemsHtml = isHero && u.rec && u.rec.items && u.rec.items.length
+        ? `<div class="lcu-items">${u.rec.items.map(ir => { const itemDef = ITEMS[ir.id]; return itemDef ? `<span class="lcu-item-chip" ${tipAttr(itemDef.name, itemDef.text)}>${itemIconSVG(itemDef.id, itemDef.rar, 14)} ${esc(itemDef.name)}</span>` : ''; }).join('')}</div>`
+        : '';
+
       const tagsHtml = tags.length
         ? `<div class="st-tags">${tags.map(([kind, txt]) => `<span class="st-tag ${kind}">${esc(txt)}</span>`).join('')}</div>`
-        : '<div class="small muted mt-8">No active buffs or debuffs.</div>';
+        : '<div class="small muted">None active.</div>';
+
+      const feedHtml = tm.log.length
+        ? `<div class="lcu-feed">${tm.log.slice(-6).reverse().map(l => `<div class="lcu-feed-line">${l}</div>`).join('')}</div>`
+        : '';
 
       return `
-        <div class="sec-label" style="margin-bottom:8px;">Live Combatant</div>
-        <div class="hero-card">
+        <div class="sec-label" style="margin-bottom:6px;">${isPost ? '🔍 Unit Fight Autopsy' : '⚔ Live Combat Telemetry'}</div>
+        <div class="hero-card lcu-card">
           <div class="hc-top">
             ${uSrc ? `<div class="portrait sm"><img src="${uSrc}" alt="" />${isHero ? `<span class="tier-pip">T${u.tier}</span>` : ''}</div>` : ''}
             <div class="hc-title">
               <div class="hc-name">${esc(u.name)}</div>
-              <div class="small muted">${u.alive ? 'Alive' : 'Fallen'}${u.ward > 0 ? ` · Ward ${Math.ceil(u.ward)}` : ''}${u.formHp > 0 ? ` · Form ${Math.ceil(u.formHp)}` : ''}</div>
-              ${(t3Boon || t4Boon) ? `<div class="row" style="gap:4px;">${t3Boon ? `<span class="hc-boon-tag t3">&#10022; ${esc(t3Boon.name)}</span>` : ''}${t4Boon ? `<span class="hc-boon-tag t4">&#9733; ${esc(t4Boon.name)}</span>` : ''}</div>` : ''}
+              <div style="margin-top:3px;">${statePill}</div>
             </div>
           </div>
+
+          <div class="lcu-bars">
+            <div class="lcu-bar-row">
+              <span class="lcu-bar-lbl">HP</span>
+              <div class="lcu-bar-track">
+                <div class="lcu-bar-fill ${isHero ? 'hp-h' : 'hp-e'}" style="width:${hpPct}%"></div>
+                ${u.ward > 0 ? `<div class="lcu-bar-ward" style="width:${Math.min(100, Math.round((u.ward / Math.max(1, u.maxHp)) * 100))}%"></div>` : ''}
+              </div>
+              <span class="lcu-bar-val">${Math.max(0, Math.ceil(u.hp))}/${u.maxHp}${u.ward > 0 ? ` <b style="color:#0b6f9c;">+${Math.ceil(u.ward)}</b>` : ''}</span>
+            </div>
+            ${u.maxCharge > 0 && !u.summon ? `
+            <div class="lcu-bar-row">
+              <span class="lcu-bar-lbl">CHG</span>
+              <div class="lcu-bar-track"><div class="lcu-bar-fill chg" style="width:${chgPct}%"></div></div>
+              <span class="lcu-bar-val">${Math.floor(u.charge)}/${u.maxCharge}</span>
+            </div>` : ''}
+          </div>
+
           <div class="hc-stats">
-            <div class="stat-cell"><b>${Math.max(0, Math.ceil(u.hp))}/${u.maxHp}</b><span>HP</span></div>
-            <div class="stat-cell" ${tipAttr(`Armor Class: ${u.ac} (${resistPct(u.ac)}%)`, `Reduces incoming physical damage by ${resistPct(u.ac)}%.`)}><b>${u.ac}</b><span>AC (${resistPct(u.ac)}%)</span></div>
-            <div class="stat-cell" ${tipAttr(`Spell Resistance: ${u.sr} (${resistPct(u.sr)}%)`, `Reduces incoming magic damage and control duration by ${resistPct(u.sr)}%.`)}><b>${u.sr}</b><span>SR (${resistPct(u.sr)}%)</span></div>
-            <div class="stat-cell"><b>${Math.floor(u.charge)}/${u.maxCharge}</b><span>Charge</span></div>
+            <div class="stat-cell" ${tipAttr(`Armor Class: ${u.ac}`, `${resistPct(u.ac)}% physical reduction.`)}><b>${u.ac}</b><span>AC (${resistPct(u.ac)}%)</span></div>
+            <div class="stat-cell" ${tipAttr(`Spell Resistance: ${u.sr}`, `${resistPct(u.sr)}% magic & CC reduction.`)}><b>${u.sr}</b><span>SR (${resistPct(u.sr)}%)</span></div>
+            <div class="stat-cell"><b>${dps}</b><span>DPS</span></div>
+            <div class="stat-cell"><b>${tm.casts}</b><span>Casts</span></div>
           </div>
-          <div class="hc-box">
-            <b>Damage:</b> ${Math.round(u.stat.dmg)} (Ab: ${Math.round(u.stat.abDmg)})<br/>
-            <b>Healing:</b> ${Math.round(u.stat.heal)} · <b>Ward:</b> ${Math.round(u.stat.ward)}<br/>
-            <b>Taken:</b> ${Math.round(u.stat.taken)}
+
+          <div class="lcu-metrics">
+            <div class="lcu-metric-row">
+              <div class="row between"><span class="small"><b>Damage Dealt:</b> ${totalDmg}</span><span class="small muted">Atk ${atkDmg} · Ab ${abDmg}${dotDmg ? ` · DoT ${dotDmg}` : ''}</span></div>
+              <div class="bar-track" style="height:8px;margin-top:3px;">
+                <div class="bar-dmg" style="width:${Math.round(100 * atkDmg / barDen)}%"></div>
+                <div class="bar-ab" style="width:${Math.round(100 * abDmg / barDen)}%"></div>
+                <div class="bar-dot" style="width:${Math.round(100 * dotDmg / barDen)}%"></div>
+              </div>
+            </div>
+            <div class="lcu-metric-row">
+              <div class="row between"><span class="small"><b>Heal &amp; Ward:</b> ${Math.round(u.stat.heal + u.stat.ward)}</span><span class="small muted">Heal ${Math.round(u.stat.heal)} · Ward ${Math.round(u.stat.ward)}</span></div>
+              <div class="bar-track" style="height:8px;margin-top:3px;">
+                <div class="bar-heal" style="width:${Math.round(100 * u.stat.heal / barDen)}%"></div>
+                <div class="bar-ward" style="width:${Math.round(100 * u.stat.ward / barDen)}%"></div>
+              </div>
+            </div>
+            <div class="lcu-kpis">
+              <span>🛡 Taken: <b>${Math.round(u.stat.taken)}</b></span>
+              <span>☠ Kills: <b>${tm.kills}</b></span>
+              <span>★ Crits: <b>${tm.crits}</b></span>
+              ${tm.evaded ? `<span>💨 Evades: <b>${tm.evaded}</b></span>` : ''}
+            </div>
           </div>
+
+          ${itemsHtml}
+
           <div class="hc-feat">
-            <b>Buffs &amp; Status Effects</b>
+            <b>Statuses &amp; Buffs</b>
             ${tagsHtml}
           </div>
-          ${isHero && u.rec ? runScalingHTML(u.rec, S.run) : ''}
-          ${isHero && HERO_CARDS[u.id] ? `<div class="small muted">${annotateKw(HERO_CARDS[u.id].ability)}</div>` : (!isHero && ENEMY_NOTES[u.id] ? `<div class="small muted">${annotateKw(ENEMY_NOTES[u.id])}</div>` : '')}
+
+          ${feedHtml ? `<div class="hc-box"><b>Recent Activity</b>${feedHtml}</div>` : ''}
         </div>
       `;
     }
@@ -1830,7 +1989,7 @@
   }
 
   // ---------------- Canvas Geometry & Rendering ----------------
-  const PAD_X = 14, PAD_Y = 14;
+  const PAD_X = 8, PAD_Y = 8;
   function cellMetrics(canvas) {
     const cw = (canvas.width - PAD_X * 2) / COLS;
     const ch = (canvas.height - PAD_Y * 2) / ROWS;
@@ -1885,8 +2044,14 @@
           }
         }
       } else if (S.screen === 'fight' && S.fight) {
-        const u = S.fight.units.find(o => o.alive && o.x === cell.x && o.y === cell.y);
-        if (u) { S.inspectTarget = { kind: 'unit', data: u }; revealInspector(); }
+        const aliveU = S.fight.units.find(o => o.alive && o.x === cell.x && o.y === cell.y);
+        const fallenU = (S.fight.over || S.autopsyInspect) ? S.fight.units.find(o => !o.alive && !o.summon && o.x === cell.x && o.y === cell.y) : null;
+        const u = aliveU || fallenU;
+        if (u) {
+          S.inspectTarget = { kind: 'unit', data: u };
+          revealInspector();
+          if (S.fight.over) drawFightCanvas(0);
+        }
       }
     };
 
@@ -2408,14 +2573,14 @@
       : (unit && unit.summon ? '#a8e4ff' : (tier >= 4 ? '#ffe484' : tier === 3 ? '#e4c2ff' : '#f7eedc'));
     ctx.fillText(labelTxt, cx, topY + 8);
 
-    // Chunky In-Cell Health Bar (skip for untargetable spectral summons)
+    // Chunky In-Cell Health Bar with 50 / 100 HP Tick Marks (skip for untargetable spectral summons)
     if (!(unit && unit.untargetable)) {
       const by = topY + 11;
-      const bh = 9;
+      const bh = 13;
       ctx.fillStyle = '#090705';
       ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
-      ctx.strokeStyle = flash && flash > 0.2 ? '#ffe082' : 'rgba(218, 178, 102, 0.32)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = flash && flash > 0.2 ? '#ffe082' : 'rgba(218, 178, 102, 0.45)';
+      ctx.lineWidth = 1.2;
       ctx.strokeRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
 
       const safeMax = Math.max(1, maxHp);
@@ -2431,11 +2596,11 @@
       // Live HP fill with subtle depth gradient
       const hpGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
       if (side === 'H') {
-        hpGrad.addColorStop(0, '#4ed486');
-        hpGrad.addColorStop(1, '#26854c');
+        hpGrad.addColorStop(0, '#58e292');
+        hpGrad.addColorStop(1, '#227a44');
       } else {
-        hpGrad.addColorStop(0, '#eb594b');
-        hpGrad.addColorStop(1, '#9c241c');
+        hpGrad.addColorStop(0, '#f05e4f');
+        hpGrad.addColorStop(1, '#962018');
       }
       ctx.fillStyle = hpGrad;
       ctx.fillRect(bx, by, bw * hpFrac, bh);
@@ -2443,49 +2608,68 @@
       // Ward overlay (bright cyan strip across top of HP bar)
       if (ward > 0) {
         const wFrac = Math.min(1, ward / safeMax);
-        ctx.fillStyle = '#5ee0ff';
-        ctx.fillRect(bx, by, bw * wFrac, 3.2);
+        ctx.fillStyle = '#62e8ff';
+        ctx.fillRect(bx, by, bw * wFrac, 4);
       }
       // Wild Shape Form HP overlay (vivid lime strip along bottom of HP bar)
       if (formHp > 0) {
         const fFrac = Math.min(1, formHp / safeMax);
         ctx.fillStyle = '#a4f058';
-        ctx.fillRect(bx, by + bh - 3, bw * fFrac, 3);
+        ctx.fillRect(bx, by + bh - 3.5, bw * fFrac, 3.5);
+      }
+
+      // HP Tick Marks (every 50 HP minor / 100 HP major; or 100/250 for >450 HP bosses)
+      const minorStep = safeMax > 450 ? 100 : 50;
+      const majorStep = safeMax > 450 ? 250 : 100;
+      if (safeMax >= minorStep * 1.4) {
+        for (let v = minorStep; v < safeMax; v += minorStep) {
+          const tx = bx + (v / safeMax) * bw;
+          const isMajor = (v % majorStep === 0);
+          ctx.fillStyle = isMajor ? 'rgba(0, 0, 0, 0.78)' : 'rgba(0, 0, 0, 0.45)';
+          ctx.fillRect(tx - (isMajor ? 0.9 : 0.5), by, isMajor ? 1.8 : 1.0, isMajor ? bh : bh * 0.65);
+        }
       }
 
       // Charge bar tucked cleanly below HP bar
       if (maxCharge > 0 && charge !== undefined && !(unit && unit.summon)) {
         const cyBar = by + bh + 2;
         ctx.fillStyle = '#120e0a';
-        ctx.fillRect(bx, cyBar, bw, 3.5);
-        ctx.fillStyle = '#f2b840';
-        ctx.fillRect(bx, cyBar, bw * Math.max(0, Math.min(1, charge / maxCharge)), 3.5);
+        ctx.fillRect(bx, cyBar, bw, 5);
+        ctx.fillStyle = '#f5be42';
+        ctx.fillRect(bx, cyBar, bw * Math.max(0, Math.min(1, charge / maxCharge)), 5);
       }
     }
 
-    // Status badges (compact right-edge pips beside portrait)
+    // Larger Stackable Status Badges (right-edge pills beside portrait, up to 4)
     if (unit && unit.st) {
       const badges = [];
-      if (unit.flameStacks > 0) badges.push([`🔥${unit.flameStacks}`, '#ff8c32']);
-      if (unit.st.necrosis > 0) badges.push(['N', '#9c5ad8']);
-      if (unit.st.marked) badges.push(['M', '#3fb86c']);
-      if (unit.st.hexed) badges.push(['H', '#a85cc8']);
-      if (unit.st.burnT > 0) badges.push(['🔥', '#e86828']);
-      if (unit.st.poison > 0) badges.push([`P${unit.st.poison}`, '#6eb838']);
-      if (unit.st.bleed > 0) badges.push([`Bl${unit.st.bleed}`, '#d94545']);
-      if (unit.st.stun > 0) badges.push(['⚡', '#ffd54f']);
-      if (unit.st.root > 0) badges.push(['R', '#9e8b6b']);
-      if (unit.st.bond > 0) badges.push(['B', '#68c2e8']);
-      if (unit.rage2 > 0) badges.push([`R${unit.rage2}`, '#e04838']);
-      if (unit._devourStacks > 0) badges.push([`D${unit._devourStacks}`, '#d48cff']);
-      if (unit.st.dark > 0) badges.push(['🌑', '#555']);
-      badges.slice(0, 3).forEach(([txt, col], idx) => {
-        const px = cx + r - 1, py = cy - r + 10 + idx * 13;
-        ctx.fillStyle = col;
-        ctx.fillRect(px - 9, py - 6, 20, 12);
-        ctx.fillStyle = '#111';
-        ctx.font = '800 9.5px sans-serif';
-        ctx.fillText(txt, px + 1, py + 3);
+      if (unit.st.root > 0) badges.push(['🕸', '#dce8f8', '#142030']);
+      if (unit.st.stun > 0) badges.push(['⚡', '#ffe052', '#1a1204']);
+      if (unit.st.slowT > 0 && unit.st.slow > 0) badges.push(['❄', '#84e4ff', '#0c2434']);
+      if (unit.flameStacks > 0) badges.push([`🔥${unit.flameStacks}`, '#ff8c32', '#1a0a00']);
+      if (unit.st.burnT > 0 && unit.st.burn > 0) badges.push([`🔥${unit.st.burn}`, '#ff6824', '#fff']);
+      if (unit.st.poison > 0) badges.push([`☠${unit.st.poison}`, '#7ae038', '#0d1e04']);
+      if (unit.st.bleed > 0) badges.push([`🩸${unit.st.bleed}`, '#e83848', '#fff']);
+      if (unit.st.necrosis > 0) badges.push(['💀', '#9c4ae8', '#fff']);
+      if (unit.st.marked) badges.push(['◎', '#3ec86e', '#082010']);
+      if (unit.st.hexed) badges.push(['☽', '#b854e8', '#fff']);
+      if (unit.st.taunt > 0) badges.push(['🎯', '#e84040', '#fff']);
+      if (unit.st.disadv > 0) badges.push(['🎲', '#b894e8', '#160c24']);
+      if (unit.st.dark > 0) badges.push(['🌑', '#3c2a58', '#fff']);
+      if (unit.st.bond > 0) badges.push(['🔗', '#68c8f0', '#0a1e2a']);
+      if (unit.rage2 > 0) badges.push([`💢${unit.rage2}`, '#e04838', '#fff']);
+      if (unit._devourStacks > 0) badges.push([`⚔${unit._devourStacks}`, '#d48cff', '#140820']);
+      badges.slice(0, 4).forEach(([txt, bg, fg], idx) => {
+        const px = cx + r - 2, py = cy - r + 10 + idx * 17;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(px - 10, py - 7.5, 26, 15);
+        ctx.strokeRect(px - 10, py - 7.5, 26, 15);
+        ctx.fillStyle = fg || '#111';
+        ctx.font = '800 10.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, px + 3, py + 3.8);
       });
     }
     ctx.restore();
@@ -2500,7 +2684,7 @@
 
     const m = cellMetrics(canvas);
     const cellSize = Math.min(m.cw, m.ch);
-    const r = cellSize * 0.345;
+    const r = cellSize * 0.385;
 
     // Range preview for selected hero
     const sel = onBoard(S.run).find(x => x.uid === S.selectedDeployUid);
@@ -2600,10 +2784,51 @@
         vs.lx = dx * lunge; vs.ly = dy * lunge;
       }
     }
-    const dmgCol = e.crit ? '#ffe066' : e.dot === 'burn' ? '#ff9c4a' : e.dot === 'poison' ? '#9be858' : e.dot === 'bleed' ? '#ff6464' : e.type === 'radiant' ? '#fff098' : e.type === 'magic' ? '#a6dcff' : '#ffebe0';
-    const ox = staggerIdx > 0 ? (((staggerIdx % 3) - 1) * 0.24 + (staggerIdx % 2 === 0 ? -0.06 : 0.06)) : 0;
-    const oy = staggerIdx > 0 ? (-0.10 * Math.min(4, staggerIdx)) : 0;
-    S.floaters.push({ x: e.t.x + ox, y: e.t.y + oy, text: `${e.crit ? '★' : ''}-${Math.round(e.v)}`, color: dmgCol, t: 0, dur: e.crit ? 1.0 : 0.85, big: !!e.crit });
+    const dmgCol = e.crit ? '#ffe45e'
+      : e.dot === 'burn' ? '#ff8826'
+      : e.dot === 'poison' ? '#88f040'
+      : e.dot === 'bleed' ? '#ff4858'
+      : e.type === 'radiant' ? '#fff080'
+      : e.type === 'magic' ? '#5cd2ff'
+      : '#fff2e2';
+    const dmgIcon = e.crit ? '★'
+      : e.dot === 'burn' ? '🔥'
+      : e.dot === 'poison' ? '☠'
+      : e.dot === 'bleed' ? '🩸'
+      : e.type === 'radiant' ? '☀'
+      : e.type === 'magic' ? '✦'
+      : '';
+    const ox = staggerIdx > 0 ? (((staggerIdx % 3) - 1) * 0.26 + (staggerIdx % 2 === 0 ? -0.06 : 0.06)) : ((Math.random() - 0.5) * 0.14);
+    const oy = staggerIdx > 0 ? (-0.12 * Math.min(4, staggerIdx)) : 0;
+    const isBig = !!(e.crit || e.ability || e.v >= 28);
+    S.floaters.push({ x: e.t.x + ox, y: e.t.y + oy, text: `${dmgIcon}-${Math.round(e.v)}${e.crit ? '!' : ''}`, color: dmgCol, t: 0, dur: isBig ? 1.15 : 0.92, big: isBig, crit: !!e.crit });
+  }
+
+  function pushRichLog(tSec, html, units) {
+    const line = `<span class="clog-t">[${tSec.toFixed(1)}s]</span> ${html}`;
+    S.richLog.push(line);
+    if (S.richLog.length > 160) S.richLog.shift();
+    if (units) {
+      for (const u of units) {
+        if (!u || u.fid == null) continue;
+        const tm = getTelemetry(u.fid);
+        tm.log.push(line);
+        if (tm.log.length > 24) tm.log.shift();
+      }
+    }
+  }
+  function unitTagHTML(u) {
+    if (!u) return '<span class="clog-env">Environment</span>';
+    return `<span class="clog-u ${u.side === 'H' ? 'h' : 'e'}">${esc(u.name)}</span>`;
+  }
+  function dmgTypeBadge(e) {
+    if (e.dot === 'burn') return `<span class="clog-dmg burn">🔥${Math.round(e.v)} Burn</span>`;
+    if (e.dot === 'poison') return `<span class="clog-dmg poison">☠${Math.round(e.v)} Poison</span>`;
+    if (e.dot === 'bleed') return `<span class="clog-dmg bleed">🩸${Math.round(e.v)} Bleed</span>`;
+    if (e.dot === 'fire') return `<span class="clog-dmg burn">🔥${Math.round(e.v)} Fire</span>`;
+    if (e.type === 'radiant') return `<span class="clog-dmg radiant">☀${Math.round(e.v)} Radiant</span>`;
+    if (e.type === 'magic') return `<span class="clog-dmg magic">✦${Math.round(e.v)} Magic</span>`;
+    return `<span class="clog-dmg phys">⚔${Math.round(e.v)} Phys</span>`;
   }
 
   function ingestFightEvents() {
@@ -2612,7 +2837,23 @@
     const srcHitCounts = new Map();
     while (S.evCursor < F.ev.length) {
       const e = F.ev[S.evCursor++];
+      const tSec = e.t0 != null ? e.t0 : F.t;
       if (e.k === 'hit' && e.t) {
+        // Record telemetry & descriptive log
+        if (e.s) {
+          const sm = getTelemetry(e.s.fid);
+          if (e.dot) sm.dotDmg += e.v;
+          else if (e.ability) sm.abDmg += e.v;
+          else sm.atkDmg += e.v;
+          if (e.crit) sm.crits++;
+        }
+        const srcName = e.ability && e.s && e.s.side === 'H' && HERO_CARDS[e.s.id] ? HERO_CARDS[e.s.id].abilityName
+          : e.ability && e.s && e.s.def && e.s.def.ab ? e.s.def.ab.name
+          : e.dot ? (e.dot[0].toUpperCase() + e.dot.slice(1))
+          : (e.onhit ? 'On-Hit' : 'Attack');
+        if (e.crit || e.ability || e.v >= 12 || e.dot) {
+          pushRichLog(tSec, `${unitTagHTML(e.s)} <span class="clog-src">${esc(srcName)}</span> &rarr; ${unitTagHTML(e.t)} for ${dmgTypeBadge(e)}${e.crit ? ' <b class="clog-crit">CRIT!</b>' : ''}`, [e.s, e.t]);
+        }
         if (e.dot) {
           processHitEvent(e, 0);
         } else {
@@ -2631,34 +2872,46 @@
         if (fxMgr) fxMgr.spawnAttack(e.u, { x: e.u.x, y: e.u.y - 1 }, {});
       } else if (e.k === 'heal' && e.t) {
         if (fxMgr) fxMgr.spawnHeal(e.s, e.t);
-        S.floaters.push({ x: e.t.x, y: e.t.y, text: `+${Math.round(e.v)}`, color: '#6df09b', t: 0, dur: 0.85 });
+        S.floaters.push({ x: e.t.x, y: e.t.y, text: `+${Math.round(e.v)}`, color: '#5ef296', t: 0, dur: 0.92, big: e.v >= 18 });
+        if (e.v >= 4) pushRichLog(tSec, `${unitTagHTML(e.s || e.t)} heals ${unitTagHTML(e.t)} for <span class="clog-heal">+${Math.round(e.v)} HP</span>`, [e.s, e.t]);
       } else if (e.k === 'ward' && e.t) {
         if (fxMgr) fxMgr.spawnWard(e.s, e.t);
-        S.floaters.push({ x: e.t.x, y: e.t.y, text: `🛡${Math.round(e.v)}`, color: '#6cd8ff', t: 0, dur: 0.85 });
+        S.floaters.push({ x: e.t.x, y: e.t.y, text: `🛡+${Math.round(e.v)}`, color: '#62e4ff', t: 0, dur: 0.92, big: e.v >= 18 });
+        if (e.v >= 4) pushRichLog(tSec, `${unitTagHTML(e.s || e.t)} shields ${unitTagHTML(e.t)} with <span class="clog-ward">🛡${Math.round(e.v)} Ward</span>`, [e.s, e.t]);
       } else if ((e.k === 'dodge' || e.k === 'evade') && e.t) {
         if (fxMgr) fxMgr.spawnDodge(e.t);
-        S.floaters.push({ x: e.t.x, y: e.t.y, text: e.k === 'dodge' ? 'DODGE' : 'EVADE', color: '#c4dcff', t: 0, dur: 0.75 });
+        getTelemetry(e.t.fid).evaded++;
+        S.floaters.push({ x: e.t.x, y: e.t.y, text: e.k === 'dodge' ? 'DODGE' : 'EVADE', color: '#c4dcff', t: 0, dur: 0.8 });
+        pushRichLog(tSec, `${unitTagHTML(e.t)} <span class="clog-evade">${e.k === 'dodge' ? 'dodges' : 'evades'}</span> an attack!`, [e.t]);
       } else if (e.k === 'd20' && e.u) {
         const col = e.nat === 20 ? '#ffe066' : e.nat === 1 ? '#ff6b6b' : '#e0d6c2';
         const lbl = e.nat === 20 ? 'NAT 20!' : e.nat === 1 ? 'FIZZLE!' : `d20:${e.nat}`;
         S.floaters.push({ x: e.u.x, y: e.u.y - 0.35, text: lbl, color: col, t: 0, dur: 1.05, big: e.nat === 20 || e.nat === 1 });
         if (e.fizzle && fxMgr) fxMgr.spawnFizzle(e.u);
-        F.log.push(`[${(e.t0 || F.t).toFixed(1)}s] ${e.u.name} casts (${lbl}).`);
+        const abName = e.u.side === 'H' && HERO_CARDS[e.u.id] ? HERO_CARDS[e.u.id].abilityName : 'Ability';
+        pushRichLog(tSec, `${unitTagHTML(e.u)} casts <b class="clog-ab">${esc(abName)}</b> <span class="clog-roll">(${lbl})</span>`, [e.u]);
       } else if (e.k === 'cast' && e.u) {
+        getTelemetry(e.u.fid).casts++;
         const vu = S.visUnits.get(e.u.fid);
         if (vu) vu.castGlow = 1.0;
         const ab = fxMgr ? fxMgr.spawnAbility(e.u, e.target, { nat: e.nat, crit: e.crit }) : null;
         if (ab && ab.label && e.u.side === 'H') {
-          S.floaters.push({ x: e.u.x, y: e.u.y - 0.65, text: ab.label, color: ab.col || '#ffe088', t: 0, dur: 0.95, big: true });
+          S.floaters.push({ x: e.u.x, y: e.u.y - 0.65, text: ab.label, color: ab.col || '#ffe088', t: 0, dur: 1.0, big: true });
+        }
+        if (e.u.side === 'E') {
+          const eAb = e.u.def && e.u.def.ab ? e.u.def.ab.name : 'Special';
+          pushRichLog(tSec, `${unitTagHTML(e.u)} unleashes <b class="clog-ab">${esc(eAb)}</b>!`, [e.u]);
         }
       } else if (e.k === 'summon' && e.t) {
         if (fxMgr) fxMgr.spawnSummon(e.s, e.t);
+        pushRichLog(tSec, `${unitTagHTML(e.s)} summons <b>${esc(e.t.name)}</b>!`, [e.s, e.t]);
       } else if (e.k === 'tentSummon' && e.t) {
         if (fxMgr && fxMgr.spawnTentacleRise) fxMgr.spawnTentacleRise(e.s, e.t);
       } else if (e.k === 'tentSlam' && e.from) {
         if (fxMgr && fxMgr.spawnTentacleSlam) fxMgr.spawnTentacleSlam(e.from, e.cells);
       } else if (e.k === 'rage' && e.t) {
-        S.floaters.push({ x: e.t.x, y: e.t.y - 0.65, text: 'Rage', color: '#ff5a3c', t: 0, dur: 0.95, big: true });
+        S.floaters.push({ x: e.t.x, y: e.t.y - 0.65, text: 'RAGE!', color: '#ff5a3c', t: 0, dur: 0.95, big: true });
+        pushRichLog(tSec, `${unitTagHTML(e.t)} enters <b style="color:#d93a24;">Rage</b>!`, [e.t]);
       } else if (e.k === 'garden' && e.s) {
         S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Garden of Faith', color: '#8fe28a', t: 0, dur: 0.95, big: true });
       } else if (e.k === 'dragonBreath' && e.s) {
@@ -2666,8 +2919,11 @@
         S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Dragon Breath', color: '#ffb030', t: 0, dur: 0.95, big: true });
       } else if (e.k === 'steal' && e.t) {
         if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
+        pushRichLog(tSec, `${unitTagHTML(e.s)} steals charge from ${unitTagHTML(e.t)}${e.ally ? ` &rarr; ${unitTagHTML(e.ally)}` : ''}!`, [e.s, e.t, e.ally]);
       } else if (e.k === 'die' && e.t) {
         if (fxMgr) fxMgr.spawnDeath(e.t);
+        if (e.s) getTelemetry(e.s.fid).kills++;
+        pushRichLog(tSec, `☠ ${unitTagHTML(e.t)} falls${e.s ? ` to ${unitTagHTML(e.s)}` : ''}!`, [e.s, e.t]);
         const vu = S.visUnits.get(e.t.fid);
         S.deathAnims.push({
           u: e.t,
@@ -2767,9 +3023,10 @@
   function syncCombatLog() {
     const box = $('#combatLog');
     if (!box || !S.fight) return;
-    const lines = S.fight.log.length ? S.fight.log.slice(-40) : [`[0.0s] ${S.fight.enc.name} begins!`];
-    if (box.childElementCount !== lines.length || (lines.length === 1 && box.textContent !== lines[0])) {
-      box.innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
+    const lines = S.richLog.length ? S.richLog.slice(-100) : [`<span class="clog-t">[0.0s]</span> <b>${esc(S.fight.enc.name)}</b> begins!`];
+    if (box.childElementCount !== lines.length || box.dataset.lastLen !== String(S.richLog.length)) {
+      box.dataset.lastLen = String(S.richLog.length);
+      box.innerHTML = lines.map(l => `<div class="clog-line">${l}</div>`).join('');
       box.scrollTop = box.scrollHeight;
     }
   }
@@ -2802,7 +3059,7 @@
 
     const m = cellMetrics(canvas);
     const cellSize = Math.min(m.cw, m.ch);
-    const r = cellSize * 0.345;
+    const r = cellSize * 0.385;
     const lerpK = Math.min(1, dtReal * 14);
     const cc = (gx, gy) => cellCenter(canvas, gx, gy);
 
@@ -2811,6 +3068,33 @@
 
     // One-shot ground-layer ability VFX (beneath tokens)
     if (fxMgr) fxMgr.drawLayer(ctx, 'ground', cc, cellSize);
+
+    // In post-battle autopsy mode, render fallen non-summon units as clickable translucent ghost markers
+    if (F.over || S.autopsyInspect) {
+      for (const u of F.units) {
+        if (u.alive || u.summon) continue;
+        const { cx, cy: rawCy } = cc(u.x, u.y);
+        const cy = rawCy + cellSize * 0.11;
+        const isSel = S.inspectTarget && S.inspectTarget.kind === 'unit' && S.inspectTarget.data === u;
+        ctx.save();
+        ctx.globalAlpha = isSel ? 0.78 : 0.44;
+        drawUnitToken(ctx, {
+          cx, cy: rawCy, r: r * 0.9, cellSize, side: u.side, id: u.id, name: u.name,
+          tier: u.tier, hp: 0, maxHp: u.maxHp, dispHp: 0, ward: 0, formHp: 0,
+          charge: u.charge, maxCharge: u.maxCharge,
+          selected: isSel, unit: u, flash: 0, castGlow: 0,
+        });
+        ctx.globalAlpha = 0.95;
+        ctx.font = '800 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText('☠', cx, cy + 7);
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillText('☠', cx, cy + 7);
+        ctx.restore();
+      }
+    }
 
     // Draw units + persistent state-driven unit auras/statuses
     for (const u of F.units) {
@@ -2828,7 +3112,7 @@
       v.flash = Math.max(0, (v.flash || 0) - dtReal * 5.2);
       v.castGlow = Math.max(0, (v.castGlow || 0) - dtReal * 2.2);
 
-      const bob = Math.sin(F.t * 4.2 + u.fid * 1.7) * 1.4;
+      const bob = F.over ? 0 : Math.sin(F.t * 4.2 + u.fid * 1.7) * 1.4;
       const { cx, cy } = cc(v.x, v.y);
       const tx = cx + v.lx, ty = cy + v.ly + bob;
       drawUnitToken(ctx, {
@@ -2847,21 +3131,26 @@
     // Air-layer projectiles, slashes, beams & faceted particles (above tokens)
     if (fxMgr) fxMgr.drawLayer(ctx, 'air', cc, cellSize);
 
-    // Floating numbers & ability callouts
+    // Larger, high-contrast color-coded floating numbers & ability callouts
     for (let i = S.floaters.length - 1; i >= 0; i--) {
       const fl = S.floaters[i];
       fl.t += dtReal;
       if (fl.t >= fl.dur) { S.floaters.splice(i, 1); continue; }
       const p = fl.t / fl.dur;
       const c = cc(fl.x, fl.y);
+      const pop = p < 0.14 ? (1 + (0.14 - p) * (fl.crit ? 2.6 : 1.4)) : 1;
+      const fontSize = Math.round((fl.big ? 22 : 17) * pop);
+      const fy = c.cy - r * 0.55 - p * 44;
       ctx.save();
-      ctx.globalAlpha = 1 - p * p;
-      ctx.font = `800 ${fl.big ? 14.5 : 12.5}px sans-serif`;
+      ctx.globalAlpha = Math.max(0, 1 - Math.pow(p, 2.2));
+      ctx.font = `900 ${fontSize}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#000';
-      ctx.fillText(fl.text, c.cx + 1, c.cy - r * 0.5 - p * 34 + 1);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = fl.big ? 4.8 : 3.8;
+      ctx.strokeStyle = 'rgba(10, 6, 4, 0.92)';
+      ctx.strokeText(fl.text, c.cx, fy);
       ctx.fillStyle = fl.color;
-      ctx.fillText(fl.text, c.cx, c.cy - r * 0.5 - p * 34);
+      ctx.fillText(fl.text, c.cx, fy);
       ctx.restore();
     }
     ctx.restore();
@@ -3806,8 +4095,8 @@
         </div>
         <div class="mt-12">
           ${res.heroes.map(h => `
-            <div class="autopsy-row">
-              <div><b>${esc(h.name)}</b><div class="small muted">${h.alive ? `${Math.ceil(h.hp)}/${h.maxHp} HP` : `Fell to ${esc(h.killedBy || '?')}`}</div></div>
+            <div class="autopsy-row autopsy-clickable" data-autopsy-hero="${esc(h.id)}" title="Click to inspect ${esc(h.name)} on the endstate board">
+              <div><b>${esc(h.name)}</b><div class="small muted">${h.alive ? `${Math.ceil(h.hp)}/${h.maxHp} HP` : `☠ Fell to ${esc(h.killedBy || '?')}`}</div></div>
               <div>
                 <div class="bar-track" ${tipAttr('Damage Breakdown', `Total ${Math.round(h.dmg)} damage (${Math.round(Math.max(0, h.dmg - h.abDmg))} basic attacks in red, ${Math.round(h.abDmg)} abilities in orange).`)}>
                   <div class="bar-dmg" style="width:${Math.round(100 * Math.max(0, h.dmg - h.abDmg) / maxVal)}%"></div>
@@ -3825,16 +4114,41 @@
             </div>
           `).join('')}
         </div>
-        <div class="row mt-12" style="justify-content:flex-end;">
+        <div class="row between mt-12" style="gap:10px;">
+          <button class="btn" id="btnInspectBoard">🔍 Inspect Battlefield &amp; Units</button>
           <button class="btn primary lg" id="btnContinue">Continue &rarr;</button>
         </div>
       `;
+      const enterAutopsyBoard = (heroId) => {
+        S.autopsyInspect = true;
+        S.modal = null;
+        S.showInspector = true;
+        S.showLog = true;
+        if (S.fight) {
+          const targetU = heroId
+            ? S.fight.units.find(u => u.side === 'H' && !u.summon && u.id === heroId)
+            : S.fight.units.find(u => u.side === 'H' && !u.summon);
+          if (targetU) S.inspectTarget = { kind: 'unit', data: targetU };
+        }
+        render();
+        drawFightCanvas(0);
+      };
+      $('#btnInspectBoard', box).onclick = () => enterAutopsyBoard(null);
+      box.querySelectorAll('[data-autopsy-hero]').forEach(row => {
+        row.onclick = () => enterAutopsyBoard(row.dataset.autopsyHero);
+      });
       $('#btnContinue', box).onclick = proceedAfterAutopsy;
     } else if (m.kind === 'hero') {
       const mTier = m.rec ? m.rec.tier : 1;
       const cls = HEROES[m.id].cls;
       const clsBoons = CLASS_BOONS_BY_CLS[cls] || [];
+      const mRec = m.rec || { uid: 0, id: m.id, tier: mTier, items: [], t2: null, mc: null, train: {} };
+      const mSt = previewStats(mRec);
       box.innerHTML = `
+        <div class="row between" style="margin-bottom:8px;">
+          <span class="sec-label">Hero Full Sheet</span>
+          <button class="btn sm" id="btnToggleDiceMode">${S.showRawDice ? '📊 Show Damage Ranges' : '🎲 Show D&D Dice'}</button>
+        </div>
         <div class="${heroCardClass(mTier)}">${heroCardHTML(m.id, { rec: m.rec })}</div>
         <div class="sec-label mt-12">Tier 2 Specialization Paths</div>
         <div class="choice-grid">
@@ -3842,7 +4156,7 @@
             <div class="item-card">
               <div class="rar-pill rar-${i === 0 ? 'Rare' : 'Epic'}">Path ${i === 0 ? 'A' : 'B'}</div>
               <div class="serif mt-8" style="font-weight:700;">${esc(p.name)}</div>
-              <div class="small muted mt-8">${annotateKw(p.text)}</div>
+              <div class="small muted mt-8">${humanizeDice(p.text, mSt, Math.max(2, mTier))}</div>
             </div>
           `).join('')}
         </div>
@@ -3853,13 +4167,14 @@
               <div class="item-card">
                 <div class="rar-pill rar-Epic">&#10022; Class Boon</div>
                 <div class="serif mt-8" style="font-weight:700;">${esc(b.name)}</div>
-                <div class="small muted mt-8">${annotateKw(b.text)}</div>
+                <div class="small muted mt-8">${humanizeDice(b.text, mSt, Math.max(3, mTier))}</div>
               </div>
             `).join('')}
           </div>
         ` : ''}
         <div class="row mt-12" style="justify-content:flex-end;"><button class="btn vellum-btn" id="btnCloseM">Close</button></div>
       `;
+      $('#btnToggleDiceMode', box).onclick = () => { S.showRawDice = !S.showRawDice; render(); };
       $('#btnCloseM', box).onclick = () => { S.modal = null; render(); };
       bg.onclick = e => { if (e.target === bg) { S.modal = null; render(); } };
     } else if (m.kind === 'rules') {
