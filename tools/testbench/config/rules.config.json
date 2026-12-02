@@ -101,7 +101,8 @@
     "stunImmunityAfter": 1,
     "burnSeconds": 3,
     "bossControlShare": 0.5,
-    "lastStandSeconds": 1.5
+    "lastStandSeconds": 1.5,
+    "burnStacks": true
   },
   "ward": {
     "stacking": "add"

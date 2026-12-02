@@ -17,29 +17,58 @@
       "ancestry": "Human",
       "class": "Fighter",
       "subclass": "Battle Master",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "brawler",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["STR"],
+      "abilityMods": [
+        "STR"
+      ],
       "startCharge": 25,
-      "stats": { "STR": 14, "DEX": 12, "CON": 14, "INT": 10, "WIS": 10, "CHA": 10 },
+      "stats": {
+        "STR": 14,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 12,
       "sr": 11,
-      "evasion": 0.25,
+      "evasion": 0,
       "_kit": "Counter-puncher (Luke, 27 Nov). Action Surge: take an extra weapon attack. Alert: 25% Evasion; when Arthur dodges an attack (Evasion or Alert Strike), he triggers Action Surge, at most once every riposte.cooldown seconds.",
       "range": 1,
-      "attack": { "name": "Longsword", "dice": "1d8", "bonus": "STR", "type": "physical", "interval": 1.5 },
-      "riposte": { "name": "Alert", "cooldown": 6, "noCooldownWhileDodging": false },
+      "attack": {
+        "name": "Longsword",
+        "dice": "1d8",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.5
+      },
+      "riposte": {
+        "name": "Alert",
+        "cooldown": 6,
+        "noCooldownWhileDodging": false
+      },
       "ability": {
         "name": "Alert Strike",
         "castTime": 0,
         "needsFoeWithin": 2,
-        "dodgeSeconds": { "low": 0.75, "mid": 1, "high": 1.25 },
-        "strike": { "dice": "1d8", "perTier": true, "bonus": "STR" },
+        "dodgeSeconds": {
+          "low": 0.75,
+          "mid": 1,
+          "high": 1.25
+        },
+        "strike": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "STR"
+        },
         "extraDiceIfDodged": 0,
         "extraDicePerDodge": 1,
         "maxDodgeDice": 3,
@@ -47,8 +76,45 @@
       },
       "t2": {
         "feature": "Action Surge",
-        "riposteMaster": { "name": "Riposte Master", "riposteCooldown": 3, "maxStoredDice": 3, "riposteCrits": true },
-        "goadingStrike": { "name": "Goading Strike", "when": "start", "reach": 2, "extraSeconds": 1, "evasionBonus": 0.1 }
+        "riposteMaster": {
+          "name": "Riposte Master",
+          "riposteCooldown": 3,
+          "maxStoredDice": 3,
+          "riposteCrits": true
+        },
+        "goadingStrike": {
+          "name": "Goading Strike",
+          "when": "start",
+          "reach": 2,
+          "extraSeconds": 1,
+          "evasionBonus": 0.1
+        }
+      },
+      "cast2": {
+        "alert": {
+          "attackSpeed": 1,
+          "moveSpeed": 0.5,
+          "seconds": 3,
+          "switchSeconds": 2,
+          "onControlled": true
+        },
+        "sweep": {
+          "damage": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "STR"
+          },
+          "wardPerFoe": {
+            "dice": "2d6",
+            "perTier": true
+          }
+        },
+        "t2": {
+          "cleavingSweep": {
+            "reach": 2
+          },
+          "initiative": {}
+        }
       }
     },
     "bram": {
@@ -56,36 +122,104 @@
       "ancestry": "Dwarf",
       "class": "Cleric",
       "subclass": "Life Domain",
-      "role": ["Tank", "Support"],
+      "role": [
+        "Tank",
+        "Support"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["WIS"],
-      "stats": { "STR": 14, "DEX": 10, "CON": 16, "INT": 10, "WIS": 15, "CHA": 10 },
+      "abilityMods": [
+        "WIS"
+      ],
+      "stats": {
+        "STR": 14,
+        "DEX": 10,
+        "CON": 18,
+        "INT": 10,
+        "WIS": 15,
+        "CHA": 10
+      },
       "key": "WIS",
-      "ac": 17,
+      "ac": 20,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Warhammer", "dice": "1d8", "bonus": "STR", "type": "physical", "interval": 1.6 },
+      "attack": {
+        "name": "Warhammer",
+        "dice": "1d8",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.6
+      },
       "channelDivinity": {
         "name": "Preserve Life",
         "_trigger": "Disciple of Life (passive): the first time an ally drops below triggerBelowHp, Bram uses Channel Divinity. One charge per fight, nothing fires at the start.",
         "triggerBelowHp": 0.333,
         "healsAlliesBelowHp": 0.5,
-        "heal": { "dice": "2d8", "perTier": true, "bonus": "WIS" }
+        "heal": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "WIS"
+        }
       },
       "ability": {
         "name": "Cure Wounds",
         "castTime": 0.4,
-        "heal": { "dice": "3d8", "perTier": true, "bonus": "WIS", "high": "+1" },
+        "heal": {
+          "dice": "3d8",
+          "perTier": true,
+          "bonus": "WIS",
+          "high": "+1"
+        },
         "selfHealShare": 0.75
       },
       "t2": {
         "feature": "Channel Divinity",
-        "anchor": { "name": "Unyielding", "selfHealShare": 1.5, "tauntSeconds": 2, "reach": 1 },
-        "guardian": { "name": "Shield of Faith", "wardShare": 1, "tauntSeconds": 0, "targetLowest": true }
+        "anchor": {
+          "name": "Unyielding",
+          "selfHealShare": 1.5,
+          "tauntSeconds": 2,
+          "reach": 1
+        },
+        "guardian": {
+          "name": "Shield of Faith",
+          "wardShare": 1,
+          "tauntSeconds": 0,
+          "targetLowest": true
+        }
+      },
+      "cast2": {
+        "aura": {
+          "every": 3,
+          "burn": 1,
+          "perTier": true,
+          "radius": 1
+        },
+        "hammer": {
+          "damage": {
+            "dice": "3d8",
+            "perTier": true,
+            "bonus": "WIS"
+          },
+          "stagger": {
+            "low": 0.75,
+            "mid": 1,
+            "high": 1.25
+          }
+        },
+        "t2": {
+          "soulOfTheForge": {
+            "burnDr": 0.2
+          },
+          "temperedHammer": {
+            "burn": 3
+          }
+        },
+        "channelDivinity": {
+          "belowHp": 0.5
+        }
       }
     },
     "faelan": {
@@ -93,14 +227,25 @@
       "ancestry": "Elf",
       "class": "Wizard",
       "subclass": "Abjuration",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "she/her",
       "job": "time",
       "chargeToCast": 100,
-      "abilityMods": ["INT"],
-      "stats": { "STR": 8, "DEX": 14, "CON": 12, "INT": 16, "WIS": 12, "CHA": 10 },
+      "abilityMods": [
+        "INT"
+      ],
+      "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 16,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "INT",
       "ac": 12,
       "sr": 15,
@@ -121,12 +266,25 @@
       "ability": {
         "name": "Shield",
         "castTime": 0.3,
-        "ward": { "dice": "3d10", "perTier": true, "bonus": "INT", "low": "2d10", "high": "+1" }
+        "ward": {
+          "dice": "3d10",
+          "perTier": true,
+          "bonus": "INT",
+          "low": "2d10",
+          "high": "+1"
+        }
       },
       "t2": {
         "feature": "Arcane Recovery",
-        "projectedWard": { "name": "Projected Ward", "share": 0.4 },
-        "sharedRecovery2": { "name": "Shared Recovery", "allyCharge": 20, "target": "topDamage" }
+        "projectedWard": {
+          "name": "Projected Ward",
+          "share": 0.4
+        },
+        "sharedRecovery2": {
+          "name": "Shared Recovery",
+          "allyCharge": 20,
+          "target": "topDamage"
+        }
       }
     },
     "wallaby": {
@@ -134,86 +292,202 @@
       "ancestry": "Halfling",
       "class": "Rogue",
       "subclass": "Thief",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "small",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 60,
-      "abilityMods": ["DEX"],
-      "stats": { "STR": 10, "DEX": 16, "CON": 12, "INT": 12, "WIS": 10, "CHA": 12 },
+      "abilityMods": [
+        "DEX"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 12
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 12,
       "range": 2,
-      "attack": { "name": "Thrown Dagger", "dice": "1d4", "bonus": "DEX", "type": "physical", "interval": 1.2 },
+      "attack": {
+        "name": "Thrown Dagger",
+        "dice": "1d4",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.2
+      },
       "sneakAttack": {
         "_trigger": "Opportunist (passive): when an ally is attacking the same foe, Wallaby triggers Sneak Attack. Sneak Attack: a bonus Thrown Dagger with +bonus dice, at most once every cooldown seconds.",
-        "cooldown": 3,
-        "bonus": { "dice": "1d4", "perTier": true }
+        "cooldown": 1.5,
+        "bonus": {
+          "dice": "1d6",
+          "perTier": true
+        }
       },
       "ability": {
         "name": "Dagger Toss",
         "triggersSneakAttack": true,
         "castTime": 0.2,
         "reach": 3,
-        "daggers": { "low": 1, "mid": 2, "high": 3 },
-        "dagger": { "dice": "1d4", "perTier": true, "bonus": "DEX" }
+        "daggers": {
+          "low": 1,
+          "mid": 2,
+          "high": 3
+        },
+        "dagger": {
+          "dice": "1d4",
+          "perTier": true,
+          "bonus": "DEX"
+        }
       },
       "t2": {
         "feature": "Sneak Attack",
-        "cutthroat2": { "name": "Cutthroat", "foeBelowHp": 0.5, "chargeOnKill": 60, "killCooldown": 1, "cooldown": 1.5, "bonus": { "dice": "1d8", "perTier": true } },
-        "pickpocket2": { "name": "Pickpocket", "goldPerSneakKill": 3 }
+        "cutthroat2": {
+          "name": "Cutthroat",
+          "foeBelowHp": 0.5,
+          "chargeOnKill": 60,
+          "killCooldown": 1,
+          "cooldown": 1.5,
+          "bonus": {
+            "dice": "1d8",
+            "perTier": true
+          }
+        },
+        "pickpocket2": {
+          "name": "Pickpocket",
+          "goldPerSneakKill": 3
+        }
       }
     },
     "dane": {
       "name": "Sir Dane",
-      "cast1": { "duelSmites": { "low": 2, "mid": 3, "high": 4 }, "_approved": "Luke, 1 Dec" },
+      "cast1": {
+        "duelSmites": {
+          "low": 2,
+          "mid": 3,
+          "high": 4
+        },
+        "_approved": "Luke, 1 Dec"
+      },
       "ancestry": "Human",
       "class": "Paladin",
       "subclass": "Oath of Devotion",
-      "role": ["Tank"],
+      "role": [
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 16, "DEX": 10, "CON": 15, "INT": 10, "WIS": 10, "CHA": 14 },
+      "abilityMods": [
+        "CHA"
+      ],
+      "stats": {
+        "STR": 16,
+        "DEX": 10,
+        "CON": 15,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "CHA",
       "ac": 18,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Longsword", "dice": "1d6", "bonus": "STR", "type": "physical", "interval": 1.6 },
-      "smite": { "name": "Divine Smite", "dice": "1d8", "perTier": true, "type": "radiant" },
+      "attack": {
+        "name": "Longsword",
+        "dice": "1d6",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.6
+      },
+      "smite": {
+        "name": "Divine Smite",
+        "dice": "1d8",
+        "perTier": true,
+        "type": "radiant"
+      },
       "ability": {
         "name": "Compelled Duel",
         "castTime": 0.2,
         "reach": 3,
-        "tauntSeconds": { "low": 2, "mid": 3, "high": 4 },
-        "ward": { "dice": "3d8", "perTier": true, "bonus": "CHA", "low": "2d8", "high": "4d8" },
+        "tauntSeconds": {
+          "low": 2,
+          "mid": 3,
+          "high": 4
+        },
+        "ward": {
+          "dice": "3d8",
+          "perTier": true,
+          "bonus": "CHA",
+          "low": "2d8",
+          "high": "4d8"
+        },
         "smite": null,
         "nextAttackSmites": true
       },
       "t2": {
         "feature": "Smite",
-        "duelist3": { "name": "Duelist", "_scaling": "Each foe he dueled that dies adds +1d8 to his Smite for the rest of the run (carried on the rec).", "dicePerKill": 1, "maxDice": 5 },
-        "retribution2": { "name": "Retribution", "anyTime": true }
+        "duelist3": {
+          "name": "Duelist",
+          "_scaling": "Each foe he dueled that dies adds +1d8 to his Smite for the rest of the run (carried on the rec).",
+          "dicePerKill": 1,
+          "maxDice": 5
+        },
+        "retribution2": {
+          "name": "Retribution",
+          "anyTime": true
+        }
       }
     },
     "lorcan": {
       "name": "Lorcan",
       "ancestry": "Half-Elf",
-      "kit2": {"favoredFoe": {"dice": "1d4", "perTier": true}, "t2": {"colossusSlayer": {"aboveHp": 0.5, "bonus": {"dice": "1d10", "perTier": true}}, "hordeBreaker": {"jumps": true, "cleaveAll": true}}},
+      "kit2": {
+        "favoredFoe": {
+          "dice": "1d4",
+          "perTier": true
+        },
+        "t2": {
+          "colossusSlayer": {
+            "aboveHp": 0.5,
+            "bonus": {
+              "dice": "1d10",
+              "perTier": true
+            }
+          },
+          "hordeBreaker": {
+            "jumps": true,
+            "cleaveAll": true
+          }
+        },
+        "twinHitsMarked": true
+      },
       "class": "Ranger",
       "subclass": "Hunter",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 10, "DEX": 14, "CON": 12, "INT": 10, "WIS": 14, "CHA": 10 },
+      "stats": {
+        "STR": 10,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 12,
@@ -225,90 +499,299 @@
         "type": "physical",
         "interval": 1.15
       },
-      "ability": { "name": "Twin Shot", "castTime": 0, "seconds": { "low": 2.5, "mid": 3, "high": 3.5 } },
+      "ability": {
+        "name": "Twin Shot",
+        "castTime": 0,
+        "seconds": {
+          "low": 2.5,
+          "mid": 3,
+          "high": 3.5
+        }
+      },
       "t2": {
         "feature": "Favored Foe",
-        "colossusSlayer": { "mark": { "dice": "1d8", "bonus": "WIS" } },
-        "hordeBreaker": { "mark": { "dice": "1d6", "bonus": "WIS" } }
+        "colossusSlayer": {
+          "mark": {
+            "dice": "1d8",
+            "bonus": "WIS"
+          }
+        },
+        "hordeBreaker": {
+          "mark": {
+            "dice": "1d6",
+            "bonus": "WIS"
+          }
+        }
       }
     },
     "juniper": {
       "name": "Juniper",
       "ancestry": "Forest Gnome",
-      "kit2": {"wildShape": {"hp": {"dice": "3d8", "perTier": true, "bonus": "CON"}, "acBonus": 2, "thorns": null}, "t2": {"brambleGuard": {"formHp": {"dice": "4d8", "perTier": true, "bonus": "CON"}, "acBonus": 3, "thorns": {"dice": "1d4"}, "tauntSeconds": 1.5}, "brambleStalker": {"asBonus": 0.4, "atkDice": "1d12", "poisonPerHit": 3, "slow": 0.3, "slowSeconds": 3}}},
+      "kit2": {
+        "wildShape": {
+          "hp": {
+            "dice": "3d8",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "acBonus": 2,
+          "thorns": null
+        },
+        "t2": {
+          "brambleGuard": {
+            "formHp": {
+              "dice": "4d8",
+              "perTier": true,
+              "bonus": "CON"
+            },
+            "acBonus": 3,
+            "thorns": {
+              "dice": "1d4"
+            },
+            "tauntSeconds": 1.5
+          },
+          "brambleStalker": {
+            "asBonus": 0.4,
+            "atkDice": "1d12",
+            "poisonPerHit": 3,
+            "slow": 0.3,
+            "slowSeconds": 3
+          }
+        }
+      },
       "class": "Druid",
       "subclass": "Circle of the Land",
-      "role": ["Tank", "Support"],
+      "role": [
+        "Tank",
+        "Support"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "she/her",
       "job": "hit",
-      "chargeToCast": 100,
-      "stats": { "STR": 12, "DEX": 12, "CON": 15, "INT": 12, "WIS": 15, "CHA": 10 },
+      "chargeToCast": 60,
+      "stats": {
+        "STR": 12,
+        "DEX": 12,
+        "CON": 15,
+        "INT": 12,
+        "WIS": 15,
+        "CHA": 10
+      },
       "key": "WIS",
       "ac": 13,
       "sr": 14,
       "range": 1,
-      "attack": { "name": "Shillelagh", "dice": "1d6", "bonus": "WIS", "type": "physical", "interval": 1.6 },
+      "attack": {
+        "name": "Shillelagh",
+        "dice": "1d6",
+        "bonus": "WIS",
+        "type": "physical",
+        "interval": 1.6
+      },
       "ability": {
         "name": "Entangle",
         "castTime": 0.4,
         "reach": 2,
-        "restrainSeconds": { "low": 1.5, "mid": 2, "high": 2.5 },
-        "damage": { "dice": "1d6", "perTier": true },
+        "restrainSeconds": {
+          "low": 1.5,
+          "mid": 2,
+          "high": 2.5
+        },
+        "damage": {
+          "dice": "1d6",
+          "perTier": true
+        },
         "type": "magic",
-        "wardPerFoe": { "dice": "2d6", "perTier": true, "bonus": "WIS" }
+        "wardPerFoe": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "WIS"
+        }
       },
       "t2": {
         "feature": "Wild Shape",
         "formSeconds": 3,
         "minFoes": 2,
-        "brambleGuard": { "formHpShare": 0.7, "thorns": { "dice": "1d4+1" } },
-        "brambleStalker": { "formHpShare": 0.4, "poisonPerHit": 1, "slow": 0.3 }
+        "brambleGuard": {
+          "formHpShare": 0.7,
+          "thorns": {
+            "dice": "1d4+1"
+          }
+        },
+        "brambleStalker": {
+          "formHpShare": 0.4,
+          "poisonPerHit": 1,
+          "slow": 0.3
+        }
+      },
+      "abilityMods": [
+        "WIS",
+        "CON"
+      ],
+      "cast2": {
+        "berry": {
+          "heal": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "WIS"
+          }
+        },
+        "bear": {
+          "berries": 3,
+          "hp": {
+            "dice": "8d10",
+            "perTier": true,
+            "bonus": "CON",
+            "bonusMult": 3
+          },
+          "atkDice": "2d6",
+          "attackSpeed": 0.3
+        },
+        "t2": {
+          "greatBear": {
+            "hpMult": 1.5
+          },
+          "quickHarvest": {
+            "berries": 2
+          }
+        }
       }
     },
     "rosalind": {
       "name": "Rosalind",
       "ancestry": "Human",
-      "kit2": {"whispers": {"damage": {"dice": "1d6", "perTier": true, "bonus": "CHA"}, "slow": 0.3, "slowSeconds": 2, "highStunSeconds": 1}, "inspiration": {"allies": {"low": 1, "mid": 1, "high": 2}, "die": {"dice": "1d8", "perTier": true}}, "t2": {"cuttingWords": {"targets": 2, "damage": {"dice": "1d8", "perTier": true}, "slow": 0.35, "slowSeconds": 2}, "heroism": {"ward": {"dice": "1d8", "perTier": true, "bonus": "CHA"}, "attackSpeed": 0.2, "seconds": 3}}},
+      "kit2": {
+        "whispers": {
+          "damage": {
+            "dice": "1d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "slow": 0.3,
+          "slowSeconds": 2,
+          "highStunSeconds": 1
+        },
+        "inspiration": {
+          "allies": {
+            "low": 1,
+            "mid": 1,
+            "high": 2
+          },
+          "die": {
+            "dice": "1d8",
+            "perTier": true
+          }
+        },
+        "t2": {
+          "cuttingWords": {
+            "targets": 2,
+            "damage": {
+              "dice": "1d8",
+              "perTier": true
+            },
+            "slow": 0.35,
+            "slowSeconds": 2
+          },
+          "heroism": {
+            "ward": {
+              "dice": "1d8",
+              "perTier": true,
+              "bonus": "CHA"
+            },
+            "attackSpeed": 0.2,
+            "seconds": 3
+          }
+        }
+      },
       "class": "Bard",
       "subclass": "College of Lore",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "she/her",
       "job": "time",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 12, "WIS": 10, "CHA": 16 },
+      "abilityMods": [
+        "CHA"
+      ],
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Vicious Mockery", "dice": "1d6", "bonus": "CHA", "type": "magic", "interval": 1.8 },
+      "attack": {
+        "name": "Vicious Mockery",
+        "dice": "1d6",
+        "bonus": "CHA",
+        "type": "magic",
+        "interval": 1.8
+      },
       "ability": {
         "name": "Inspiring Verse",
         "castTime": 0.3,
         "target": "top damage dealer",
-        "allies": { "low": 1, "mid": 1, "high": 2 },
+        "allies": {
+          "low": 1,
+          "mid": 1,
+          "high": 2
+        },
         "natural20": "whole party",
-        "seconds": { "dice": "1d4+3" },
+        "seconds": {
+          "dice": "1d4+3"
+        },
         "attackSpeed": 0.55,
         "attackSpeedPerTier": 0.05
       },
       "t2": {
         "feature": "Bardic Inspiration",
-        "muse": { "abilityRollDie": 6 },
-        "encore": { "chargeRateBonus": 0.25 }
+        "muse": {
+          "abilityRollDie": 6
+        },
+        "encore": {
+          "chargeRateBonus": 0.25
+        }
       }
     },
     "zark": {
       "name": "Zark",
       "ancestry": "Half-Orc",
-      "kit2": {"rage": {"damagePerStack": 25, "maxStacks": null, "fadeSeconds": 3, "fadeUnconditional": true, "flatRegenPerStack": 1, "regenInterval": 2, "scaleRegenByTier": false}, "t2": {"bearTotem": {"regenMultiplier": 2}, "wolfTotem": {"allyAttackSpeedPerStack": 0, "swingDicePerStack": 1, "swingDie": 4}}},
+      "kit2": {
+        "rage": {
+          "damagePerStack": 25,
+          "maxStacks": null,
+          "fadeSeconds": 3,
+          "fadeUnconditional": true,
+          "flatRegenPerStack": 1,
+          "regenInterval": 2,
+          "scaleRegenByTier": false
+        },
+        "t2": {
+          "bearTotem": {
+            "regenMultiplier": 2
+          },
+          "wolfTotem": {
+            "allyAttackSpeedPerStack": 0,
+            "swingDicePerStack": 1,
+            "swingDie": 4
+          }
+        }
+      },
       "class": "Barbarian",
       "subclass": "Path of the Totem Warrior",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
@@ -316,106 +799,332 @@
       "chargeToCast": 100,
       "lastStand": true,
       "abilityAdvantage": true,
-      "stats": { "STR": 12, "DEX": 12, "CON": 18, "INT": 8, "WIS": 10, "CHA": 10 },
+      "stats": {
+        "STR": 12,
+        "DEX": 12,
+        "CON": 18,
+        "INT": 8,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 14,
       "sr": 11,
       "range": 1,
-      "attack": { "name": "Greataxe", "dice": "1d8", "bonus": "STR", "type": "physical", "interval": 2 },
+      "attack": {
+        "name": "Greataxe",
+        "dice": "1d8",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 2
+      },
       "ability": {
         "name": "Reckless Swing",
         "castTime": 0.3,
-        "damage": { "dice": "2d8", "perTier": true, "low": "-1", "high": "+1" },
-        "selfDamage": { "dice": "1d6", "perTier": true }
+        "damage": {
+          "dice": "2d8",
+          "perTier": true,
+          "low": "-1",
+          "high": "+1"
+        },
+        "selfDamage": {
+          "dice": "1d6",
+          "perTier": true
+        }
       },
       "t2": {
         "feature": "Rage",
         "rageCapBase": 2,
         "regenPerRage": "half CON modifier (min 1)",
-        "bearTotem": { "regenMultiplier": 2 },
-        "wolfTotem": { "allyAttackSpeed": 0.2, "seconds": 4 }
+        "bearTotem": {
+          "regenMultiplier": 2
+        },
+        "wolfTotem": {
+          "allyAttackSpeed": 0.2,
+          "seconds": 4
+        }
+      },
+      "abilityMods": [
+        "STR"
+      ],
+      "cast2": {
+        "rage": {
+          "seconds": {
+            "low": 3,
+            "mid": 3.5,
+            "high": 4
+          },
+          "dr": 0.5
+        },
+        "roar": {
+          "reach": 1,
+          "stagger": {
+            "low": 0.5,
+            "mid": 0.75,
+            "high": 1
+          },
+          "swing": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "STR"
+          }
+        },
+        "t2": {
+          "bearTotem": {
+            "taunt": true,
+            "extraSeconds": 1
+          },
+          "wolfTotem": {
+            "reach": 2
+          }
+        }
       }
     },
     "naill": {
       "name": "Naill",
       "ancestry": "Wood Elf",
-      "kit2": {"ki": {"max": 5, "attackSpeedPerKi": 0.02, "kiPerExtraStrike": 5}, "t2": {"stunningStrike": {"stunSeconds": 1}, "stepOfTheWind": {"leap": true}}},
+      "kit2": {
+        "ki": {
+          "max": 5,
+          "attackSpeedPerKi": 0.04,
+          "kiPerExtraStrike": 5,
+          "stunSeconds": 1
+        },
+        "t2": {
+          "stunningStrike": {
+            "stunSeconds": 1.5,
+            "chargeOnStun": 25
+          },
+          "stepOfTheWind": {
+            "leap": true
+          }
+        }
+      },
       "class": "Monk",
       "subclass": "Way of the Open Hand",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 10, "DEX": 16, "CON": 12, "INT": 10, "WIS": 14, "CHA": 10 },
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "DEX",
       "ac": 15,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Unarmed Strike", "dice": "1d6", "bonus": "DEX", "type": "physical", "interval": 1.15 },
+      "attack": {
+        "name": "Unarmed Strike",
+        "dice": "1d6",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.15
+      },
       "ability": {
         "name": "Flurry of Blows",
         "castTime": 0,
-        "strikes": { "low": 1, "mid": 2, "high": 3 },
-        "strike": { "dice": "1d8", "perTier": true, "bonus": "DEX" }
+        "strikes": {
+          "low": 1,
+          "mid": 2,
+          "high": 3
+        },
+        "strike": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "DEX"
+        }
       },
       "t2": {
         "feature": "Ki",
         "kiMax": 4,
         "kiNeeded": 3,
-        "stunningStrike": { "stunSeconds": 1 },
-        "stepOfTheWind": { "leap": true }
+        "stunningStrike": {
+          "stunSeconds": 1
+        },
+        "stepOfTheWind": {
+          "leap": true
+        }
       }
     },
     "nettle": {
       "name": "Nettle",
-      "abilityMods": ["CHA"],
-      "cast1": { "fuse": { "explosion": { "dice": "2d6", "perTier": true, "bonus": "CHA" }, "burn": 2, "hitBurn": 1, "cascade": { "radius": 2 }, "fiendsFavor": { "attackSpeed": 0.3, "seconds": 4, "charge": 20 } }, "_approved": "Luke, 1 Dec" },
+      "abilityMods": [
+        "CHA"
+      ],
+      "cast1": {
+        "fuse": {
+          "explosion": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "burn": 2,
+          "hitBurn": 1,
+          "cascade": {
+            "radius": 2
+          },
+          "fiendsFavor": {
+            "attackSpeed": 0.3,
+            "seconds": 4,
+            "charge": 20
+          }
+        },
+        "_approved": "Luke, 1 Dec"
+      },
       "ancestry": "Halfling",
-      "kit2": {"hexBonus": {"dice": "1d4"}, "pactWard": {"dice": "2d8", "perTier": true, "bonus": "CHA"}, "t2": {"hellfirePact": {"explosion": {"dice": "2d6", "perTier": true}}, "fiendsFavor": {"wardMultiplier": 2, "attackSpeed": 0.3, "seconds": 4}}},
+      "kit2": {
+        "hexBonus": {
+          "dice": "1d4"
+        },
+        "pactWard": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "t2": {
+          "hellfirePact": {
+            "explosion": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          },
+          "fiendsFavor": {
+            "wardMultiplier": 2,
+            "attackSpeed": 0.3,
+            "seconds": 4
+          }
+        }
+      },
       "class": "Warlock",
       "subclass": "The Fiend",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 8, "DEX": 14, "CON": 12, "INT": 10, "WIS": 10, "CHA": 16 },
+      "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 13,
       "range": 3,
-      "attack": { "name": "Eldritch Blast", "dice": "1d10", "bonus": "CHA", "type": "magic", "interval": 1.6 },
+      "attack": {
+        "name": "Eldritch Blast",
+        "dice": "1d10",
+        "bonus": "CHA",
+        "type": "magic",
+        "interval": 1.6
+      },
       "ability": {
         "name": "Hellfire Curse",
         "castTime": 0.4,
-        "damage": { "dice": "3d6", "perTier": true, "bonus": "CHA" },
+        "damage": {
+          "dice": "3d6",
+          "perTier": true,
+          "bonus": "CHA"
+        },
         "type": "magic",
-        "burnPerTier": { "low": 0, "mid": 2, "high": 2 },
+        "burnPerTier": {
+          "low": 0,
+          "mid": 2,
+          "high": 2
+        },
         "burnHighBonus": 2
       },
       "t2": {
         "feature": "Pact",
         "hexDie": "1d6",
-        "darkOnesBlessing": { "ward": { "dice": "2d8", "perTier": true, "bonus": "CHA" } },
-        "hellfirePact": { "explosion": { "dice": "2d6", "perTier": true } }
+        "darkOnesBlessing": {
+          "ward": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "CHA"
+          }
+        },
+        "hellfirePact": {
+          "explosion": {
+            "dice": "2d6",
+            "perTier": true
+          }
+        }
       }
     },
     "pillar": {
       "name": "Pillar",
       "ancestry": "Goliath",
-      "kit2": {"maul": {"splashDice": {"dice": "1d4", "perTier": true}, "slow": 0.25, "slowSeconds": 1.5}, "rage": {"maxStacks": null, "everyNthHit": 2}, "quake": {"reach": 1, "damage": {"dice": "8d6", "perTier": true}, "stunSeconds": {"low": 1, "mid": 1.5, "high": 2}}, "t2": {"unbreakable": {"wardPerFoe": {"dice": "2d6", "perTier": true}, "wardPerStack": 3, "flatAc": 3}, "avalanche": {"extraReach": 1, "bonusDiePerStack": 4}}},
+      "kit2": {
+        "maul": {
+          "splashDice": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "slow": 0.25,
+          "slowSeconds": 1.5
+        },
+        "rage": {
+          "maxStacks": null,
+          "everyNthHit": 2
+        },
+        "quake": {
+          "reach": 1,
+          "damage": {
+            "dice": "8d6",
+            "perTier": true
+          },
+          "stunSeconds": {
+            "low": 1,
+            "mid": 1.5,
+            "high": 2
+          }
+        },
+        "t2": {
+          "unbreakable": {
+            "flatAc": 3,
+            "extraWardShare": 0.15
+          },
+          "avalanche": {
+            "extraReach": 1,
+            "quakeOnRage": true
+          }
+        }
+      },
       "class": "Barbarian",
       "subclass": "Path of the Zealot",
-      "role": ["Tank", "Damage"],
+      "role": [
+        "Tank",
+        "Damage"
+      ],
       "benchJob": "brawler",
       "size": "big",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 180,
-      "stats": { "STR": 18, "DEX": 8, "CON": 16, "INT": 8, "WIS": 10, "CHA": 10 },
+      "stats": {
+        "STR": 18,
+        "DEX": 8,
+        "CON": 16,
+        "INT": 8,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 15,
       "sr": 11,
@@ -431,130 +1140,398 @@
       "ability": {
         "name": "Toss",
         "castTime": 0.5,
-        "throwSquares": { "low": 2, "mid": 3, "high": 3 },
-        "damage": { "dice": "7d6", "perTier": true, "high": "+1" },
+        "throwSquares": {
+          "low": 2,
+          "mid": 3,
+          "high": 3
+        },
+        "damage": {
+          "dice": "7d6",
+          "perTier": true,
+          "high": "+1"
+        },
         "stunSeconds": 1
       },
       "t2": {
         "feature": "Rage",
         "rageCapBase": 2,
-        "rageBar": { "dicePerRage": "1d10", "perTier": true, "bonus": "CON", "attackSpeed": 0.5 },
-        "unbreakable": { "barMultiplier": 1.5, "drainPerSecond": 0.06 },
-        "avalanche": { "drainPerSecond": 0.1, "splash": { "dice": "1d8", "perTier": true } }
+        "rageBar": {
+          "dicePerRage": "1d10",
+          "perTier": true,
+          "bonus": "CON",
+          "attackSpeed": 0.5
+        },
+        "unbreakable": {
+          "barMultiplier": 1.5,
+          "drainPerSecond": 0.06
+        },
+        "avalanche": {
+          "drainPerSecond": 0.1,
+          "splash": {
+            "dice": "1d8",
+            "perTier": true
+          }
+        }
+      },
+      "cast2": {
+        "rage": {
+          "wardShare": 0.3,
+          "drainPerSecond": 0.2,
+          "attackSpeed": 0.4,
+          "splashRadius": 2,
+          "healRefills": true
+        }
       }
     },
     "laurel": {
       "name": "Mother Laurel",
       "ancestry": "Wood Elf",
-      "kit2": {"smite": {"dice": "1d8", "perTier": true}, "hitHealShare": 0.33, "t2": {"warden": {"everyNthHit": 3, "restrainSeconds": 1.5}, "bruiser": {"selfHealShare": 0.5, "attackSpeed": 0.2}}},
+      "kit2": {
+        "smite": {
+          "dice": "1d8",
+          "perTier": true
+        },
+        "hitHealShare": 0.33,
+        "t2": {
+          "warden": {
+            "everyNthHit": 3,
+            "restrainSeconds": 1.5
+          },
+          "bruiser": {
+            "selfHealShare": 0.5,
+            "attackSpeed": 0.2
+          }
+        }
+      },
       "class": "Paladin",
       "subclass": "Oath of the Ancients",
-      "role": ["Tank"],
+      "role": [
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "she/her",
       "job": "hit",
       "chargeToCast": 100,
-      "stats": { "STR": 15, "DEX": 10, "CON": 15, "INT": 10, "WIS": 12, "CHA": 13 },
+      "stats": {
+        "STR": 15,
+        "DEX": 10,
+        "CON": 15,
+        "INT": 10,
+        "WIS": 12,
+        "CHA": 13
+      },
       "key": "STR",
       "ac": 17,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Verdant Glaive", "dice": "1d6", "bonus": "STR", "type": "physical", "interval": 2.0 },
+      "attack": {
+        "name": "Verdant Glaive",
+        "dice": "1d6",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 2
+      },
       "ability": {
         "name": "Verdant Strike",
         "castTime": 0.3,
-        "damage": { "dice": "1d8", "perTier": true, "bonus": "STR", "low": "-1", "high": "+1" },
+        "damage": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "STR",
+          "low": "-1",
+          "high": "+1"
+        },
         "healShareOfDamage": 1
       },
       "t2": {
         "feature": "Smite",
         "everyNthHit": 3,
-        "smite": { "dice": "1d8", "perTier": true },
-        "ensnaringSmite": { "restrainSeconds": 1.5 },
-        "wardingSmite": { "ward": { "dice": "1d8", "perTier": true, "bonus": "CHA" } }
+        "smite": {
+          "dice": "1d8",
+          "perTier": true
+        },
+        "ensnaringSmite": {
+          "restrainSeconds": 1.5
+        },
+        "wardingSmite": {
+          "ward": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "CHA"
+          }
+        }
+      },
+      "abilityMods": [
+        "CHA"
+      ],
+      "cast2": {
+        "sweep": true,
+        "smite": {
+          "dice": "1d8",
+          "perTier": true,
+          "everyNth": 3,
+          "healShare": 1
+        },
+        "garden": {
+          "radius": 1,
+          "seconds": {
+            "low": 4,
+            "mid": 5,
+            "high": 6
+          },
+          "heal": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "CHA"
+          }
+        },
+        "t2": {
+          "sanctuary": {
+            "dr": 0.2
+          },
+          "martyrsGlaive": {
+            "allyHealShare": 1
+          }
+        }
       }
     },
     "lumen": {
       "name": "Lumen",
       "ancestry": "Aasimar",
-      "kit2": {"pact": {"cooldown": 3, "heal": {"dice": "2d6", "perTier": true}}, "t2": {"searingLight": {"extraDicePerFoeHit": 2, "beamBonus": {"dice": "1d6"}}, "healingLight": {"cooldown": 2, "heal": {"dice": "2d8", "perTier": true}, "allies": 2}}},
+      "kit2": {
+        "pact": {
+          "cooldown": 3,
+          "heal": {
+            "dice": "2d6",
+            "perTier": true
+          }
+        },
+        "t2": {
+          "searingLight": {
+            "extraDicePerFoeHit": 2,
+            "beamBonus": {
+              "dice": "1d6"
+            }
+          },
+          "healingLight": {
+            "cooldown": 2,
+            "heal": {
+              "dice": "2d8",
+              "perTier": true
+            },
+            "allies": 2
+          }
+        }
+      },
       "class": "Warlock",
       "subclass": "The Celestial",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "big",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 180,
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 10, "WIS": 12, "CHA": 16 },
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 12,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Sacred Beam", "dice": "1d6", "type": "radiant", "interval": 1.5 },
+      "attack": {
+        "name": "Sacred Beam",
+        "dice": "1d6",
+        "type": "radiant",
+        "interval": 1.5
+      },
       "ability": {
         "name": "Sunbeam",
         "castTime": 0.4,
-        "damage": { "dice": "9d4", "perTier": true, "low": "-1", "high": "+1" },
+        "damage": {
+          "dice": "9d4",
+          "perTier": true,
+          "low": "-1",
+          "high": "+1"
+        },
         "type": "radiant"
       },
       "t2": {
         "feature": "Pact",
         "hexDie": "1d6",
-        "searingFocus": { "attackSpeedPerHexedKill": 0.1 },
-        "healingLight": { "healShareOfDamage": 0.5 }
+        "searingFocus": {
+          "attackSpeedPerHexedKill": 0.1
+        },
+        "healingLight": {
+          "healShareOfDamage": 0.5
+        }
       }
     },
     "jamison": {
       "name": "Brother Jamison",
       "ancestry": "Human",
-      "kit2": {"bond": {"seconds": 6, "share": 0.5, "allies": {"low": 1, "mid": 2, "high": 2}, "heal": {"dice": "2d6", "perTier": true, "bonus": "CHA"}, "ward": null}, "channelDivinity": {"triggerBelowHp": 0.35, "ward": {"dice": "1d6", "perTier": true}}, "t2": {"balmOfPeace": {"bondShare": 1, "selfHeal": {"dice": "1d8", "perTier": true}}, "protectiveBond": {"minHit": 10, "cooldown": 3, "hitWard": {"dice": "1d6", "perTier": true}, "restoreOnCast": 3}}},
+      "kit2": {
+        "bond": {
+          "seconds": 6,
+          "share": 0.5,
+          "allies": {
+            "low": 1,
+            "mid": 2,
+            "high": 2
+          },
+          "heal": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "ward": null
+        },
+        "channelDivinity": {
+          "triggerBelowHp": 0.35,
+          "ward": {
+            "dice": "1d6",
+            "perTier": true
+          }
+        },
+        "t2": {
+          "balmOfPeace": {
+            "bondShare": 1,
+            "selfHeal": {
+              "dice": "1d8",
+              "perTier": true
+            }
+          },
+          "protectiveBond": {
+            "minHit": 10,
+            "cooldown": 3,
+            "hitWard": {
+              "dice": "1d6",
+              "perTier": true
+            },
+            "restoreOnCast": 3
+          }
+        }
+      },
       "class": "Cleric",
       "subclass": "Peace Domain",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 12, "DEX": 10, "CON": 14, "INT": 10, "WIS": 14, "CHA": 15 },
+      "abilityMods": [
+        "CHA"
+      ],
+      "stats": {
+        "STR": 12,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 15
+      },
       "key": "CHA",
       "ac": 15,
       "sr": 14,
       "range": 1,
-      "attack": { "name": "Mace", "dice": "1d4", "type": "physical", "interval": 1.6 },
+      "attack": {
+        "name": "Mace",
+        "dice": "1d4",
+        "type": "physical",
+        "interval": 1.6
+      },
       "ability": {
         "name": "Emboldening Bond",
         "castTime": 0.3,
         "bondSeconds": 5,
-        "allies": { "low": 2, "mid": 2, "high": 3 },
+        "allies": {
+          "low": 2,
+          "mid": 2,
+          "high": 3
+        },
         "natural20": "whole party",
         "abilityRollDie": 4,
-        "heal": { "dice": "1d8", "perTier": true, "bonus": "CHA" },
-        "ward": { "dice": "2d8", "perTier": true, "bonus": "CHA" },
-        "selfWard": { "dice": "1d8", "perTier": true, "bonus": "CHA" }
+        "heal": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "ward": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "selfWard": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "CHA"
+        }
       },
       "t2": {
         "feature": "Channel Divinity",
-        "balmOfPeace": { "heal": { "dice": "2d6", "perTier": true, "bonus": "CHA" } },
-        "protectiveBond": { "redirectHitsOf": 8 }
+        "balmOfPeace": {
+          "heal": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CHA"
+          }
+        },
+        "protectiveBond": {
+          "redirectHitsOf": 8
+        }
       }
     },
     "zoe": {
       "name": "Zoe",
       "ancestry": "Human",
-      "kit2": {"dicePerAllyItem": 1, "t2": {"runeKnight": {"seconds": 4, "bonus": {"dice": "1d6", "perTier": true}, "ward": {"dice": "2d6", "perTier": true}}, "quartermaster": {"extraSupplies": 1, "allyCharge": 15}}},
+      "kit2": {
+        "dicePerAllyItem": 1,
+        "t2": {
+          "runeKnight": {
+            "seconds": 4,
+            "bonus": {
+              "dice": "1d6",
+              "perTier": true
+            },
+            "ward": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          },
+          "quartermaster": {
+            "extraSupplies": 1,
+            "allyCharge": 15
+          }
+        }
+      },
       "class": "Fighter",
       "subclass": "Rune Knight",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "she/her",
       "job": "time",
       "chargeToCast": 100,
-      "stats": { "STR": 15, "DEX": 10, "CON": 14, "INT": 13, "WIS": 10, "CHA": 10 },
+      "stats": {
+        "STR": 15,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 13,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "INT",
       "ac": 16,
       "sr": 12,
@@ -569,16 +1546,36 @@
       "ability": {
         "name": "Rummage",
         "castTime": 0.75,
-        "allies": { "low": 1, "mid": 1, "high": 2 },
+        "allies": {
+          "low": 1,
+          "mid": 1,
+          "high": 2
+        },
         "potionBelowHp": 0.7,
-        "potion": { "dice": "4d6", "perTier": true, "bonus": "INT" },
-        "spareShield": { "dice": "4d6", "perTier": true, "bonus": "INT" },
-        "whetstone": { "dice": "2d6", "perTier": true, "attacks": 3 }
+        "potion": {
+          "dice": "4d6",
+          "perTier": true,
+          "bonus": "INT"
+        },
+        "spareShield": {
+          "dice": "4d6",
+          "perTier": true,
+          "bonus": "INT"
+        },
+        "whetstone": {
+          "dice": "2d6",
+          "perTier": true,
+          "attacks": 3
+        }
       },
       "t2": {
         "feature": "Action Surge",
-        "runeCarver": { "supplyMultiplier": 2 },
-        "justTheThing": { "allyCharge": 15 }
+        "runeCarver": {
+          "supplyMultiplier": 2
+        },
+        "justTheThing": {
+          "allyCharge": 15
+        }
       }
     },
     "toot": {
@@ -586,23 +1583,74 @@
       "name": "Toot",
       "ancestry": "Plasmoid",
       "kit2": {
-        "inspiration": { "die": { "dice": "1d6", "perTier": true }, "allyWard": { "dice": "3d6", "perTier": true, "bonus": "CHA" }, "coinHeal": { "dice": "1d8", "perTier": true }, "coinAs": 0.25, "coinAsSeconds": 3 },
-        "coin": { "hpShare": 0.3, "acBonus": 2, "atk": { "dice": "1d4", "perTier": true, "interval": 1.6 }, "maxAlive": 3, "count": { "low": 1, "mid": 1, "high": 2 }, "goldPerSurvivor": 1 },
+        "inspiration": {
+          "die": {
+            "dice": "1d6",
+            "perTier": true
+          },
+          "allyWard": {
+            "dice": "3d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "coinHeal": {
+            "dice": "1d8",
+            "perTier": true
+          },
+          "coinAs": 0.25,
+          "coinAsSeconds": 3
+        },
+        "coin": {
+          "hpShare": 0.3,
+          "acBonus": 2,
+          "atk": {
+            "dice": "1d4",
+            "perTier": true,
+            "interval": 1.6
+          },
+          "maxAlive": 3,
+          "count": {
+            "low": 1,
+            "mid": 1,
+            "high": 2
+          },
+          "goldPerSurvivor": 1
+        },
         "t2": {
-          "mintCondition": { "maxAlive": 5, "startCoins": 1, "coinAs": 0.35 },
-          "goldenWall": { "acBonus": 4, "tauntSeconds": 1.5, "explode": { "dice": "2d6", "perTier": true } }
+          "mintCondition": {
+            "maxAlive": 5,
+            "startCoins": 1,
+            "coinAs": 0.35
+          },
+          "goldenWall": {
+            "acBonus": 4,
+            "tauntSeconds": 1.5,
+            "explode": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Bard",
       "subclass": "College of Creation",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 100,
       "neverMoves": false,
-      "stats": { "STR": 10, "DEX": 10, "CON": 14, "INT": 10, "WIS": 10, "CHA": 16 },
+      "stats": {
+        "STR": 10,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 14,
@@ -618,32 +1666,93 @@
       "ability": {
         "name": "Animate Gold",
         "castTime": 0.25,
-        "allies": { "low": 1, "mid": 1, "high": 2 },
+        "allies": {
+          "low": 1,
+          "mid": 1,
+          "high": 2
+        },
         "natural20": "whole party",
-        "mote": { "dice": "2d8", "perTier": true, "bonus": "CHA" }
+        "mote": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "CHA"
+        }
       },
       "t2": {
         "feature": "Bardic Inspiration",
         "moteRollDie": 6,
-        "buskersRhythm": { "attackSpeedPerGold": 0.1 },
-        "streetPerformer": { "goldOnHigh": 1 }
+        "buskersRhythm": {
+          "attackSpeedPerGold": 0.1
+        },
+        "streetPerformer": {
+          "goldOnHigh": 1
+        }
       }
     },
     "gilthrax": {
-      "cast1": { "noTaunt": true, "breath": { "share": 0.5, "length": 2 }, "hoard": { "hpByRarity": { "Uncommon": 6, "Rare": 12, "Epic": 18, "Legendary": 24 }, "refundShare": 0.25 }, "_approved": "Luke, 1 Dec" },
+      "cast1": {
+        "noTaunt": true,
+        "breath": {
+          "share": 0.5,
+          "length": 2
+        },
+        "hoard": {
+          "hpByRarity": {
+            "Uncommon": 6,
+            "Rare": 12,
+            "Epic": 18,
+            "Legendary": 24
+          },
+          "refundShare": 0.25
+        },
+        "_approved": "Luke, 1 Dec"
+      },
       "name": "Gilthrax",
       "ancestry": "Gold Dragonborn",
-      "kit2": {"ward": {"dice": "1d8", "perTier": true, "bonus": "CON", "low": "1d6", "high": "2d8"}, "wardPerItem": 5, "wardPerRareItem": 5, "maxSurgesPerBreak": 3, "surgesBare": 0, "t2": {"dragonsRetort": {"shareOfAbsorbed": 0.3, "sharePerItem": 0.15}, "gildedScales": {"acPerItem": 2, "srPerItem": 1}}},
+      "kit2": {
+        "ward": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "CON",
+          "low": "1d6",
+          "high": "2d8"
+        },
+        "wardPerItem": 5,
+        "wardPerRareItem": 5,
+        "maxSurgesPerBreak": 3,
+        "surgesBare": 0,
+        "t2": {
+          "dragonsRetort": {
+            "shareOfAbsorbed": 0.3,
+            "sharePerItem": 0.15
+          },
+          "gildedScales": {
+            "acPerItem": 2,
+            "srPerItem": 1
+          }
+        }
+      },
       "class": "Fighter",
       "subclass": "Eldritch Knight",
-      "role": ["Tank"],
+      "role": [
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CON"],
-      "stats": { "STR": 16, "DEX": 10, "CON": 16, "INT": 12, "WIS": 10, "CHA": 10 },
+      "abilityMods": [
+        "CON"
+      ],
+      "stats": {
+        "STR": 16,
+        "DEX": 10,
+        "CON": 16,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "CON",
       "ac": 17,
       "sr": 13,
@@ -658,30 +1767,78 @@
       "ability": {
         "name": "Gilded Bulwark",
         "castTime": 0.4,
-        "ward": { "dice": "2d10", "perTier": true, "bonus": "CON", "low": "1d10", "high": "3d10" },
-        "tauntAdjacentSeconds": { "low": 0, "mid": 1.5, "high": 2 }
+        "ward": {
+          "dice": "2d10",
+          "perTier": true,
+          "bonus": "CON",
+          "low": "1d10",
+          "high": "3d10"
+        },
+        "tauntAdjacentSeconds": {
+          "low": 0,
+          "mid": 1.5,
+          "high": 2
+        }
       },
       "t2": {
         "feature": "Action Surge",
-        "dragonsRetort": { "shareOfAbsorbed": 0.5, "burn": { "dice": "1d4", "perTier": true } },
-        "gildedHoard": { "wardPerItem": 3, "extraPerRareItem": 3 },
-        "bodyguardsFee": { "allyChargePerBreath": 20 }
+        "dragonsRetort": {
+          "shareOfAbsorbed": 0.5,
+          "burn": {
+            "dice": "1d4",
+            "perTier": true
+          }
+        },
+        "gildedHoard": {
+          "wardPerItem": 3,
+          "extraPerRareItem": 3
+        },
+        "bodyguardsFee": {
+          "allyChargePerBreath": 20
+        }
       }
     },
     "velith": {
       "name": "Velith",
       "ancestry": "Drow",
-      "kit2": {"sneakAttack": {"cooldown": 5, "bonus": {"dice": "1d4", "perTier": true}, "poison": 1}, "t2": {"assassin": {"executeBelowHp": 0.3}, "poisoner": {"spreadPoison": 4}}, "daggerPoison": 1},
+      "kit2": {
+        "sneakAttack": {
+          "cooldown": 1.5,
+          "bonus": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "poison": 1
+        },
+        "t2": {
+          "assassin": {
+            "executeBelowHp": 0.3
+          },
+          "poisoner": {
+            "spreadPoison": 4
+          }
+        },
+        "daggerPoison": 1
+      },
       "class": "Rogue",
       "subclass": "Assassin",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "big",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 180,
       "startStealthSeconds": 3,
-      "stats": { "STR": 10, "DEX": 16, "CON": 12, "INT": 10, "WIS": 12, "CHA": 12 },
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 12,
+        "CHA": 12
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 13,
@@ -697,93 +1854,247 @@
         "name": "Cloak of Darkness",
         "castTime": 0.2,
         "jumpReach": 4,
-        "strike": { "dice": "9d4", "perTier": true, "bonus": "DEX" },
+        "strike": {
+          "dice": "9d4",
+          "perTier": true,
+          "bonus": "DEX"
+        },
         "poisonBase": 2,
         "poisonPerTier": 1,
         "executeBelowHp": 0.25
       },
       "t2": {
         "feature": "Sneak Attack",
-        "venom": { "dice": "1d6" },
+        "venom": {
+          "dice": "1d6"
+        },
         "venomPoison": 1,
-        "firstBlood": { "firstRollAdvantage": true },
-        "nightshadeVials": { "slow": 0.15 }
+        "firstBlood": {
+          "firstRollAdvantage": true
+        },
+        "nightshadeVials": {
+          "slow": 0.15
+        }
       }
     },
     "cinder": {
       "name": "Cinder",
       "ancestry": "Tiefling",
-      "kit2": {"metamagic": {"maxSp": 4}, "rays": {"low": 2, "mid": 3, "high": 4}, "ray": {"dice": "2d6", "perTier": true}, "t2": {"scorchedEarth": {"splash": {"dice": "1d4", "perTier": true}, "fireDot": {"dice": "1d4"}, "fireSeconds": 2, "fireRadius": 1}, "livingFlame": {"attackDice": "1d6", "attackPerTier": true, "attackStat": "CHA", "attackFlat": 0, "asPerStack": 0.2, "stacksPerExtraBolt": 2, "firstBoltAt1": true, "stacksByRoll": {"low": 1, "mid": 1, "high": 2}}}},
+      "kit2": {
+        "metamagic": {
+          "maxSp": 4
+        },
+        "rays": {
+          "low": 2,
+          "mid": 3,
+          "high": 4
+        },
+        "ray": {
+          "dice": "2d6",
+          "perTier": true
+        },
+        "t2": {
+          "scorchedEarth": {
+            "splash": {
+              "dice": "1d4",
+              "perTier": true
+            },
+            "fireDot": {
+              "dice": "1d4"
+            },
+            "fireSeconds": 2,
+            "fireRadius": 1
+          },
+          "livingFlame": {
+            "attackDice": "1d6",
+            "attackPerTier": true,
+            "attackStat": "CHA",
+            "attackFlat": 0,
+            "asPerStack": 0.2,
+            "stacksPerExtraBolt": 2,
+            "firstBoltAt1": true,
+            "stacksByRoll": {
+              "low": 1,
+              "mid": 1,
+              "high": 2
+            }
+          }
+        },
+        "burnBonus": {
+          "dice": "1d6",
+          "perTier": true
+        }
+      },
       "class": "Sorcerer",
       "subclass": "Draconic Bloodline",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "medium",
       "pronouns": "she/her",
       "job": "time",
       "chargeToCast": 100,
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 10, "WIS": 10, "CHA": 16 },
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 12,
       "sr": 14,
       "range": 4,
-      "attack": { "name": "Fire Bolt", "dice": "1d6+1", "type": "magic", "interval": 1.8 },
+      "attack": {
+        "name": "Fire Bolt",
+        "dice": "1d6+1",
+        "type": "magic",
+        "interval": 1.8
+      },
       "ability": {
         "name": "Scorching Ray",
         "castTime": 0.5,
         "targets": 3,
-        "rays": { "low": 2, "mid": 3, "high": 4 },
-        "ray": { "dice": "2d8", "perTier": true },
+        "rays": {
+          "low": 2,
+          "mid": 3,
+          "high": 4
+        },
+        "ray": {
+          "dice": "2d8",
+          "perTier": true
+        },
         "type": "magic"
       },
-      "t2": { "feature": "Metamagic", "twinnedSpell": { "extraRays": 2 }, "empoweredSpell": { "rerollUpTo": 2 } }
+      "t2": {
+        "feature": "Metamagic",
+        "twinnedSpell": {
+          "extraRays": 2
+        },
+        "empoweredSpell": {
+          "rerollUpTo": 2
+        }
+      }
     },
     "gains": {
       "name": "Gains",
       "ancestry": "Tiefling",
-      "kit2": {"arcaneRecovery": {"charge": 30}, "goldOnBeamHit": 1, "beam": {"dice": "10d8", "perTier": true, "bonus": "INT"}, "t2": {"compoundInterest": {"baseBonusDice": 3, "dicePerStep": 2, "goldPerStep": 10, "maxDice": 8}, "liquidAssets": {"gildedGold": 2, "goldOnBeamHit": 2, "allyCharge": 20}}},
+      "kit2": {
+        "arcaneRecovery": {
+          "charge": 30
+        },
+        "goldOnBeamHit": 1,
+        "beam": {
+          "dice": "10d8",
+          "perTier": true,
+          "bonus": "INT"
+        },
+        "t2": {
+          "compoundInterest": {
+            "baseBonusDice": 3,
+            "dicePerStep": 2,
+            "goldPerStep": 10,
+            "maxDice": 8
+          },
+          "liquidAssets": {
+            "gildedGold": 2,
+            "goldOnBeamHit": 2,
+            "allyCharge": 20
+          }
+        }
+      },
       "class": "Wizard",
       "subclass": "Transmutation",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "big",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 180,
-      "abilityMods": ["INT"],
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 16, "WIS": 10, "CHA": 10 },
+      "abilityMods": [
+        "INT"
+      ],
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 16,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "INT",
       "ac": 12,
       "sr": 14,
       "range": 4,
-      "attack": { "name": "Alchemical Bolt", "dice": "1d6+1", "type": "magic", "interval": 1.7 },
+      "attack": {
+        "name": "Alchemical Bolt",
+        "dice": "1d6+1",
+        "type": "magic",
+        "interval": 1.7
+      },
       "ability": {
         "name": "Gilded Beam",
         "castTime": 0.8,
-        "damage": { "dice": "11d8", "perTier": true, "bonus": "INT" },
+        "damage": {
+          "dice": "11d8",
+          "perTier": true,
+          "bonus": "INT"
+        },
         "type": "magic"
       },
       "t2": {
         "feature": "Arcane Recovery",
         "chargePerGoldDrop": 15,
-        "compoundInterest": { "rollBonusPer10Gold": 1, "max": 5 },
-        "liquidAssets": { "allyCharge": 10 }
+        "compoundInterest": {
+          "rollBonusPer10Gold": 1,
+          "max": 5
+        },
+        "liquidAssets": {
+          "allyCharge": 10
+        }
       }
     },
     "corvin": {
       "name": "Corvin",
       "ancestry": "Human",
-      "kit2": {"favoredFoe": {"slow": 0.2, "slowSeconds": 1}, "t2": {"stalkersFlurry": {"everyNthAttack": 1}, "firstStrike": {"allyCharge": 15, "chargeOnMarkedKill": 25}}},
+      "kit2": {
+        "favoredFoe": {
+          "slow": 0.2,
+          "slowSeconds": 1
+        },
+        "t2": {
+          "stalkersFlurry": {
+            "everyNthAttack": 1
+          },
+          "firstStrike": {
+            "allyCharge": 15,
+            "chargeOnMarkedKill": 25
+          }
+        }
+      },
       "class": "Ranger",
       "subclass": "Gloom Stalker",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
       "startCharge": "full",
-      "stats": { "STR": 12, "DEX": 16, "CON": 12, "INT": 10, "WIS": 12, "CHA": 10 },
+      "stats": {
+        "STR": 12,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 12,
@@ -799,31 +2110,92 @@
       "ability": {
         "name": "Dread Ambush",
         "castTime": 0,
-        "strikes": { "low": 1, "mid": 2, "high": 3 },
-        "strike": { "dice": "1d10", "perTier": true, "bonus": "DEX" },
+        "strikes": {
+          "low": 1,
+          "mid": 2,
+          "high": 3
+        },
+        "strike": {
+          "dice": "1d10",
+          "perTier": true,
+          "bonus": "DEX"
+        },
         "marksTarget": true,
         "_note": "Corvin (25 Nov): Dread Ambush Marks its target; his twin swords strike twice only against that Marked target. He starts every fight fully charged."
       },
       "t2": {
         "feature": "Favored Foe",
-        "mark": { "dice": "1d4" },
-        "stalkersFlurry": { "everyNthAttack": 3 },
-        "firstStrike": { "withinSeconds": 5, "allyCharge": 15 }
+        "mark": {
+          "dice": "1d4"
+        },
+        "stalkersFlurry": {
+          "everyNthAttack": 3
+        },
+        "firstStrike": {
+          "withinSeconds": 5,
+          "allyCharge": 15
+        }
       }
     },
     "saint": {
       "name": "Saint",
       "ancestry": "Half-Elf",
-      "kit2": {"heal": null, "evasion": {"bonus": 0.15, "seconds": 3}, "doubleHpShare": 0.2, "doubleSeconds": {"low": 2, "mid": 2.5, "high": 3}, "tauntSeconds": {"low": 0, "mid": 1, "high": 1.5}, "channelDivinity": {"triggerBelowHp": 0.35, "stealthSeconds": 2, "evasionBonus": 0.25, "evasionSeconds": 3}, "t2": {"invokeDuplicity": {"copiesAbility": true, "doubleHpShare": 0.4, "extraSeconds": 1.5, "cdDoubleSeconds": 3}, "cloakOfShadows": {"evasionBonus": 0.25, "evasionSeconds": 4, "stealthOnExpire": 1.5, "chargeOnAvoid": 15}}},
+      "kit2": {
+        "heal": null,
+        "evasion": {
+          "bonus": 0.15,
+          "seconds": 3
+        },
+        "doubleHpShare": 0.2,
+        "doubleSeconds": {
+          "low": 2,
+          "mid": 2.5,
+          "high": 3
+        },
+        "tauntSeconds": {
+          "low": 0,
+          "mid": 1,
+          "high": 1.5
+        },
+        "channelDivinity": {
+          "triggerBelowHp": 0.35,
+          "stealthSeconds": 2,
+          "evasionBonus": 0.25,
+          "evasionSeconds": 3
+        },
+        "t2": {
+          "invokeDuplicity": {
+            "copiesAbility": true,
+            "doubleHpShare": 0.4,
+            "extraSeconds": 1.5,
+            "cdDoubleSeconds": 3
+          },
+          "cloakOfShadows": {
+            "evasionBonus": 0.25,
+            "evasionSeconds": 4,
+            "stealthOnExpire": 1.5,
+            "chargeOnAvoid": 15
+          }
+        }
+      },
       "class": "Cleric",
       "subclass": "Trickery Domain",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 100,
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 10, "WIS": 16, "CHA": 12 },
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 12
+      },
       "key": "WIS",
       "ac": 13,
       "sr": 14,
@@ -838,733 +2210,2154 @@
       "ability": {
         "name": "Mirror Blessing",
         "castTime": 0.3,
-        "heal": { "dice": "1d8", "perTier": true, "bonus": "WIS" },
-        "doubleSeconds": { "low": 2, "mid": 2, "high": 3 },
+        "heal": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "WIS"
+        },
+        "doubleSeconds": {
+          "low": 2,
+          "mid": 2,
+          "high": 3
+        },
         "doubleHpShare": 0.2,
-        "tauntSeconds": { "low": 0, "mid": 1.5, "high": 1.5 }
+        "tauntSeconds": {
+          "low": 0,
+          "mid": 1.5,
+          "high": 1.5
+        }
       },
       "t2": {
         "feature": "Channel Divinity",
-        "invokeDuplicity": { "copiesAbilityAt": "Low" },
-        "cloakOfShadows": { "stealthSeconds": 3 }
+        "invokeDuplicity": {
+          "copiesAbilityAt": "Low"
+        },
+        "cloakOfShadows": {
+          "stealthSeconds": 3
+        }
       }
     },
     "kaska": {
       "name": "Kaska",
       "ancestry": "Half-Orc",
-      "kit2": {"pounce": {"damage": {"dice": "5d8", "perTier": true, "bonus": "STR"}, "heal": {"dice": "2d6", "perTier": true}}, "wildShape": {"hp": {"dice": "4d10", "perTier": true, "bonus": "CON"}, "asBonus": 0.25, "healOnHit": {"dice": "1d4", "perTier": true}}, "t2": {"panther": {"startInForm": true, "hp": {"dice": "3d10", "perTier": true, "bonus": "CON"}, "asBonus": 0.4, "atkDice": "1d10", "healOnHit": {"dice": "1d6", "perTier": true}}, "direBear": {"startInForm": true, "hp": {"dice": "5d10", "perTier": true, "bonus": "CON"}, "acBonus": 3, "atkDice": "2d6", "cleaveOnHit": {"dice": "1d4", "perTier": true}, "tauntSeconds": 2}}},
+      "kit2": {
+        "pounce": {
+          "damage": {
+            "dice": "5d8",
+            "perTier": true,
+            "bonus": "STR"
+          },
+          "heal": {
+            "dice": "2d6",
+            "perTier": true
+          }
+        },
+        "wildShape": {
+          "hp": {
+            "dice": "4d10",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "asBonus": 0.25,
+          "healOnHit": {
+            "dice": "1d4",
+            "perTier": true
+          }
+        },
+        "t2": {
+          "panther": {
+            "startInForm": true,
+            "hp": {
+              "dice": "3d10",
+              "perTier": true,
+              "bonus": "CON"
+            },
+            "asBonus": 0.4,
+            "atkDice": "1d10",
+            "healOnHit": {
+              "dice": "1d6",
+              "perTier": true
+            }
+          },
+          "direBear": {
+            "startInForm": true,
+            "hp": {
+              "dice": "5d10",
+              "perTier": true,
+              "bonus": "CON"
+            },
+            "acBonus": 3,
+            "atkDice": "2d6",
+            "cleaveOnHit": {
+              "dice": "1d4",
+              "perTier": true
+            },
+            "tauntSeconds": 2
+          }
+        }
+      },
       "class": "Druid",
       "subclass": "Circle of the Moon",
-      "role": ["Damage", "Support"],
+      "role": [
+        "Damage",
+        "Support"
+      ],
       "benchJob": "brawler",
       "size": "big",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 180,
-      "abilityMods": ["STR"],
+      "abilityMods": [
+        "STR",
+        "CON"
+      ],
       "lastStand": true,
-      "stats": { "STR": 15, "DEX": 12, "CON": 14, "INT": 10, "WIS": 13, "CHA": 10 },
+      "stats": {
+        "STR": 15,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 13,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 14,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Moon Sickle", "dice": "1d8", "bonus": "STR", "type": "physical", "interval": 1.25 },
+      "attack": {
+        "name": "Moon Sickle",
+        "dice": "1d8",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.25
+      },
       "ability": {
         "name": "Moonlit Pounce",
         "castTime": 0.35,
-        "damage": { "dice": "7d8", "perTier": true, "bonus": "STR" },
+        "damage": {
+          "dice": "7d8",
+          "perTier": true,
+          "bonus": "STR"
+        },
         "healShareOfDamage": 0.5,
-        "restrainSeconds": { "low": 0, "mid": 0, "high": 1.5 }
+        "restrainSeconds": {
+          "low": 0,
+          "mid": 0,
+          "high": 1.5
+        }
       },
       "t2": {
         "feature": "Wild Shape",
         "formSeconds": 3,
-        "panther": { "formHpShare": 0.3, "attackSpeed": 0.3, "healShareOfHit": 0.5 },
-        "direBear": { "formHpShare": 0.6, "tauntSeconds": 2 }
+        "panther": {
+          "formHpShare": 0.3,
+          "attackSpeed": 0.3,
+          "healShareOfHit": 0.5
+        },
+        "direBear": {
+          "formHpShare": 0.6,
+          "tauntSeconds": 2
+        }
+      },
+      "cast1": {
+        "selfHeal": true,
+        "noRestrain": true,
+        "formHp": {
+          "dice": "4d10",
+          "perTier": true,
+          "bonus": "CON"
+        },
+        "packHowl": {
+          "asBonus": 0.2,
+          "seconds": 4
+        }
       }
     },
     "father_gorr": {
       "name": "Father Gorr",
       "ancestry": "Half-Orc",
       "kit2": {
-        "spiritualWeapon": { "dice": "1d4", "type": "radiant" },
-        "command": {
-          "melee": { "dice": "2d8", "perTier": true, "bonus": "STR" },
-          "backline": { "dice": "2d6", "perTier": true },
-          "selfWard": { "dice": "2d6", "perTier": true, "bonus": "WIS" },
-          "asBonus": 0.25,
-          "asSeconds": { "low": 3, "mid": 4, "high": 5 }
+        "spiritualWeapon": {
+          "dice": "1d4",
+          "type": "radiant"
         },
-        "channelDivinity": { "triggerBelowHp": 0.5 },
+        "command": {
+          "melee": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "STR"
+          },
+          "backline": {
+            "dice": "2d6",
+            "perTier": true
+          },
+          "selfWard": null,
+          "asBonus": 0,
+          "asSeconds": {
+            "low": 3,
+            "mid": 4,
+            "high": 5
+          }
+        },
+        "channelDivinity": {
+          "triggerBelowHp": 0.5
+        },
         "t2": {
-          "crusadersMantle": { "splash": { "dice": "1d6", "perTier": true } },
-          "warGodsBlessing": { "restoreOnce": true, "partyCharge": 15 }
+          "crusadersMantle": {
+            "splash": {
+              "dice": "1d6",
+              "perTier": true
+            }
+          },
+          "warGodsBlessing": {
+            "restoreOnce": true,
+            "partyCharge": 15
+          }
         }
       },
       "class": "Cleric",
       "subclass": "War Domain",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["STR", "WIS"],
+      "abilityMods": [
+        "STR",
+        "WIS"
+      ],
       "lastStand": true,
-      "stats": { "STR": 16, "DEX": 10, "CON": 15, "INT": 8, "WIS": 14, "CHA": 10 },
+      "stats": {
+        "STR": 16,
+        "DEX": 10,
+        "CON": 15,
+        "INT": 8,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 16,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Warhammer", "dice": "1d6", "bonus": "STR", "halfBonus": true, "type": "physical", "interval": 1.6 },
-      "ability": { "name": "War Priest's Command", "castTime": 0.25 }
+      "attack": {
+        "name": "Warhammer",
+        "dice": "1d6",
+        "bonus": "STR",
+        "halfBonus": true,
+        "type": "physical",
+        "interval": 1.6
+      },
+      "ability": {
+        "name": "War Priest's Command",
+        "castTime": 0.25
+      }
     },
     "morel": {
       "name": "Morel",
       "ancestry": "Human",
       "kit2": {
-        "pod": { "maxPods": 3, "interval": 3.2, "radius": 1, "poison": 1, "symbioticPoison": 2, "symbioticRate": 1.25 },
-        "wildShape": { "hp": { "dice": "2d6", "perTier": true, "bonus": "CON" } },
-        "bloom": { "pods": { "low": 1, "mid": 1, "high": 2 }, "damage": { "dice": "1d6", "perTier": true } },
+        "pod": {
+          "maxPods": 3,
+          "interval": 3.2,
+          "radius": 1,
+          "poison": 1,
+          "symbioticPoison": 2,
+          "symbioticRate": 1.25
+        },
+        "wildShape": {
+          "hp": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CON"
+          }
+        },
+        "bloom": {
+          "pods": {
+            "low": 1,
+            "mid": 1,
+            "high": 2
+          },
+          "damage": {
+            "dice": "1d6",
+            "perTier": true
+          }
+        },
         "t2": {
-          "sporeDetonation": { "damage": { "dice": "1d6", "perTier": true }, "poison": 1, "radius": 1 },
-          "mycelialNetwork": { "heal": { "dice": "2d6", "perTier": true }, "radius": 2 }
+          "sporeDetonation": {
+            "damage": {
+              "dice": "1d6",
+              "perTier": true
+            },
+            "poison": 1,
+            "radius": 1
+          },
+          "mycelialNetwork": {
+            "heal": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "radius": 2
+          }
         }
       },
       "class": "Druid",
       "subclass": "Circle of Spores",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "medium",
       "pronouns": "they/them",
       "job": "time",
       "chargeToCast": 100,
-      "stats": { "STR": 10, "DEX": 10, "CON": 13, "INT": 10, "WIS": 16, "CHA": 10 },
+      "stats": {
+        "STR": 10,
+        "DEX": 10,
+        "CON": 13,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 10
+      },
       "key": "WIS",
       "ac": 12,
       "sr": 14,
       "range": 2,
-      "attack": { "name": "Spore Bolt", "dice": "1d4", "bonus": "WIS", "halfBonus": true, "type": "magic", "interval": 1.7 },
-      "ability": { "name": "Symbiotic Bloom", "castTime": 0.3 }
+      "attack": {
+        "name": "Spore Bolt",
+        "dice": "1d4",
+        "bonus": "WIS",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.7
+      },
+      "ability": {
+        "name": "Symbiotic Bloom",
+        "castTime": 0.3
+      }
     },
     "tova": {
       "name": "Tova",
       "ancestry": "Goliath",
       "kit2": {
-        "falcon": { "hpShare": 0.45, "ac": 15, "evasion": 0.2, "atk": { "dice": "1d6", "interval": 1.4 } },
-        "favoredFoe": { "everyNth": 3, "dive": { "dice": "3d6", "perTier": true, "bonus": "WIS" } },
-        "call": { "healShare": { "low": 0.6, "mid": 0.8, "high": 1.0 } },
+        "falcon": {
+          "hpShare": 0.45,
+          "ac": 15,
+          "evasion": 0.2,
+          "atk": {
+            "dice": "1d6",
+            "interval": 1.4
+          }
+        },
+        "favoredFoe": {
+          "everyNth": 3,
+          "dive": {
+            "dice": "3d6",
+            "perTier": true,
+            "bonus": "WIS"
+          }
+        },
+        "call": {
+          "healShare": {
+            "low": 0.6,
+            "mid": 0.8,
+            "high": 1
+          }
+        },
         "t2": {
-          "twinHunt": { "hpMult": 1.4, "extraEvasion": 0.25, "everyNth": 2, "diveBonus": { "dice": "1d6", "perTier": true } },
-          "goldenTalons": { "everyStrikes": 3, "maxGold": 3, "asBonus": 0.3, "asSeconds": 4, "falconAs": 0.3 }
+          "twinHunt": {
+            "hpMult": 1.4,
+            "extraEvasion": 0.25,
+            "everyNth": 2,
+            "diveBonus": {
+              "dice": "1d6",
+              "perTier": true
+            }
+          },
+          "goldenTalons": {
+            "everyStrikes": 3,
+            "maxGold": 3,
+            "asBonus": 0.3,
+            "asSeconds": 4,
+            "falconAs": 0.3
+          }
         }
       },
       "class": "Ranger",
       "subclass": "Beast Master",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 15, "DEX": 10, "CON": 12, "INT": 10, "WIS": 14, "CHA": 10 },
+      "stats": {
+        "STR": 15,
+        "DEX": 10,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 14,
       "sr": 12,
       "range": 2,
-      "attack": { "name": "Climbing Spear", "dice": "1d6", "bonus": "STR", "type": "physical", "interval": 1.7 },
-      "ability": { "name": "Falconer's Call", "castTime": 0.25 }
+      "attack": {
+        "name": "Climbing Spear",
+        "dice": "1d6",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.7
+      },
+      "ability": {
+        "name": "Falconer's Call",
+        "castTime": 0.25
+      }
     },
     "bellin": {
       "name": "Bellin",
       "ancestry": "Elf",
       "kit2": {
-        "homunculus": { "hpShare": 0.45, "ac": 14, "atk": { "dice": "1d8", "bonus": "INT", "halfBonus": true, "interval": 1.6 }, "graftHpPct": 0.25, "graftHealPct": 0.35, "graftDmg": { "dice": "1d6", "perTier": true } },
-        "arcaneRecovery": { "charge": 35 },
-        "deathKnell": { "base": { "dice": "3d6", "perTier": true }, "damaged": { "dice": "4d6", "perTier": true, "high": "+1" }, "reverbSeconds": 8, "reviveShare": 0.5 },
+        "homunculus": {
+          "hpShare": 0.45,
+          "ac": 14,
+          "atk": {
+            "dice": "1d8",
+            "bonus": "INT",
+            "halfBonus": true,
+            "interval": 1.6
+          },
+          "graftHpPct": 0.25,
+          "graftHealPct": 0.35,
+          "graftDmg": {
+            "dice": "1d6",
+            "perTier": true
+          }
+        },
+        "arcaneRecovery": {
+          "charge": 35
+        },
+        "deathKnell": {
+          "base": {
+            "dice": "3d6",
+            "perTier": true
+          },
+          "damaged": {
+            "dice": "4d6",
+            "perTier": true,
+            "high": "+1"
+          },
+          "reverbSeconds": 8,
+          "reviveShare": 0.5
+        },
         "t2": {
-          "ossuaryAbomination": { "startGrafts": 1, "chunkPct": 0.2, "cleaveAtGrafts": 2 },
-          "soulEcho": { "necrosisSeconds": 6, "explode": { "dice": "3d6", "perTier": true }, "bonusDmg": { "dice": "2d6", "perTier": true }, "reverbAll": true }
+          "ossuaryAbomination": {
+            "startGrafts": 1,
+            "chunkPct": 0.2,
+            "cleaveAtGrafts": 2
+          },
+          "soulEcho": {
+            "necrosisSeconds": 6,
+            "explode": {
+              "dice": "3d6",
+              "perTier": true
+            },
+            "bonusDmg": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "reverbAll": true
+          }
         }
       },
       "class": "Wizard",
       "subclass": "Necromancy",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "big",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 180,
-      "stats": { "STR": 8, "DEX": 10, "CON": 14, "INT": 16, "WIS": 12, "CHA": 10 },
+      "stats": {
+        "STR": 8,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 16,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "INT",
       "ac": 12,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Necrotic Bolt", "dice": "1d4", "bonus": "INT", "halfBonus": true, "type": "magic", "interval": 1.7 },
-      "ability": { "name": "Death Knell", "castTime": 0.4 }
+      "attack": {
+        "name": "Necrotic Bolt",
+        "dice": "1d4",
+        "bonus": "INT",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.7
+      },
+      "ability": {
+        "name": "Death Knell",
+        "castTime": 0.4
+      }
     },
     "thia": {
       "name": "Thia",
       "ancestry": "Wood Elf",
       "kit2": {
-        "acorn": { "splash": { "dice": "1d4" }, "burn": 1 },
-        "wildShape": { "hp": { "dice": "2d8", "perTier": true, "bonus": "WIS" }, "asBonus": 0.35, "refreshHp": { "dice": "1d8", "perTier": true } },
-        "barrage": { "cones": { "low": 1, "mid": 2, "high": 2 }, "damage": { "dice": "2d4", "perTier": true }, "burn": 2 },
+        "acorn": {
+          "splash": {
+            "dice": "1d4"
+          },
+          "burn": 1
+        },
+        "wildShape": {
+          "hp": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "WIS"
+          },
+          "asBonus": 0.35,
+          "refreshHp": {
+            "dice": "1d8",
+            "perTier": true
+          }
+        },
+        "barrage": {
+          "cones": {
+            "low": 1,
+            "mid": 2,
+            "high": 2
+          },
+          "damage": {
+            "dice": "2d4",
+            "perTier": true
+          },
+          "burn": 2
+        },
         "t2": {
-          "nuttyBarrage": { "startShifted": true, "everyNth": 3, "damage": { "dice": "2d6", "perTier": true }, "burn": 3 },
-          "cauterizingFlame": { "heal": { "dice": "2d6", "perTier": true }, "formHeal": { "dice": "1d8", "perTier": true } }
+          "nuttyBarrage": {
+            "startShifted": true,
+            "everyNth": 3,
+            "damage": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "burn": 3
+          },
+          "cauterizingFlame": {
+            "heal": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "formHeal": {
+              "dice": "1d8",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Druid",
       "subclass": "Circle of Wildfire",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 8, "DEX": 14, "CON": 12, "INT": 10, "WIS": 16, "CHA": 10 },
+      "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 10
+      },
       "key": "WIS",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Flaming Acorn", "dice": "1d4", "bonus": "WIS", "type": "magic", "interval": 1.8 },
-      "ability": { "name": "Pinecone Barrage", "castTime": 0.25 }
+      "attack": {
+        "name": "Flaming Acorn",
+        "dice": "1d4",
+        "bonus": "WIS",
+        "type": "magic",
+        "interval": 1.8
+      },
+      "ability": {
+        "name": "Pinecone Barrage",
+        "castTime": 0.25
+      }
     },
     "orlo": {
       "name": "Orlo",
       "ancestry": "High Elf",
       "kit2": {
-        "missile": { "base": { "low": 2, "mid": 2, "high": 3 }, "add": { "low": 1, "mid": 1, "high": 1 }, "damage": { "dice": "1d4", "perTier": true }, "arPerMissile": 3, "arCap": 15 },
+        "missile": {
+          "base": {
+            "low": 2,
+            "mid": 2,
+            "high": 3
+          },
+          "add": {
+            "low": 1,
+            "mid": 1,
+            "high": 1
+          },
+          "damage": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "arPerMissile": 3,
+          "arCap": 15
+        },
         "t2": {
-          "seekingBarrage": { "startMissiles": 1, "srShred": 2, "srMax": 8, "srSeconds": 4, "evaBonusAr": 10 },
-          "arcaneWarhead": { "chargesNeeded": 3, "nuke": { "dice": "10d8", "perTier": true }, "radius": 1 }
+          "seekingBarrage": {
+            "startMissiles": 1,
+            "srShred": 2,
+            "srMax": 8,
+            "srSeconds": 4,
+            "evaBonusAr": 10
+          },
+          "arcaneWarhead": {
+            "chargesNeeded": 3,
+            "nuke": {
+              "dice": "10d8",
+              "perTier": true
+            },
+            "radius": 1
+          }
         }
       },
       "class": "Wizard",
       "subclass": "Evocation",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "small",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 60,
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 16, "WIS": 12, "CHA": 10 },
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 16,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "INT",
       "ac": 12,
       "sr": 14,
       "range": 4,
-      "attack": { "name": "Arcane Spark", "dice": "1d4", "bonus": "INT", "halfBonus": true, "type": "magic", "interval": 1.6, "ignoreEvasion": true },
-      "ability": { "name": "Magic Missile", "castTime": 0.25 }
+      "attack": {
+        "name": "Arcane Spark",
+        "dice": "1d4",
+        "bonus": "INT",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.6,
+        "ignoreEvasion": true
+      },
+      "ability": {
+        "name": "Magic Missile",
+        "castTime": 0.25
+      }
     },
     "leagues": {
       "name": "Leagues",
-      "cast1": { "tentacles": { "summon": { "low": 1, "mid": 2, "high": 3 }, "max": 4, "slam": { "dice": "1d4", "perTier": true, "bonus": "CHA", "bonusMult": 2 }, "riptide": { "shove": 1 }, "grasping": { "startTentacles": 1, "slow": 0.3, "slowSeconds": 1 } }, "_approved": "Luke, 1 Dec" },
+      "cast1": {
+        "tentacles": {
+          "summon": {
+            "low": 1,
+            "mid": 2,
+            "high": 3
+          },
+          "max": 4,
+          "slam": {
+            "dice": "1d4",
+            "perTier": true,
+            "bonus": "CHA",
+            "bonusMult": 2
+          },
+          "riptide": {
+            "shove": 1
+          },
+          "grasping": {
+            "startTentacles": 1,
+            "slow": 0.3,
+            "slowSeconds": 1
+          }
+        },
+        "_approved": "Luke, 1 Dec"
+      },
       "ancestry": "Sea Elf",
       "kit2": {
-        "pact": { "cooldown": 2.5, "damage": { "dice": "1d8", "perTier": true, "bonus": "CHA" }, "slow": 0.3, "slowSeconds": 2 },
-        "surge": { "damage": { "dice": "3d6", "perTier": true, "bonus": "CHA" }, "push": 1 },
+        "pact": {
+          "cooldown": 2.5,
+          "damage": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "slow": 0.3,
+          "slowSeconds": 2
+        },
+        "surge": {
+          "damage": {
+            "dice": "3d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "push": 1
+        },
         "t2": {
-          "riptideTorrent": { "pierceDamage": { "dice": "1d8", "perTier": true, "bonus": "CHA" }, "pushHexed": 1 },
-          "graspingTentacles": { "startHex": true, "cooldown": 1.25, "rootEveryNth": 2, "rootSeconds": 1.5 }
+          "riptideTorrent": {
+            "pierceDamage": {
+              "dice": "1d8",
+              "perTier": true,
+              "bonus": "CHA"
+            },
+            "pushHexed": 1
+          },
+          "graspingTentacles": {
+            "startHex": true,
+            "cooldown": 1.25,
+            "rootEveryNth": 2,
+            "rootSeconds": 1.5
+          }
         }
       },
       "class": "Warlock",
       "subclass": "The Fathomless",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "they/them",
       "job": "attack",
       "chargeToCast": 100,
       "abilityMods": [],
-      "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 12, "WIS": 10, "CHA": 16 },
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 12,
       "sr": 14,
       "range": 4,
-      "attack": { "name": "Eldritch Torrent", "dice": "1d8", "bonus": "CHA", "type": "magic", "interval": 1.65 },
-      "ability": { "name": "Abyssal Surge", "castTime": 0.25 }
+      "attack": {
+        "name": "Eldritch Torrent",
+        "dice": "1d8",
+        "bonus": "CHA",
+        "type": "magic",
+        "interval": 1.65
+      },
+      "ability": {
+        "name": "Abyssal Surge",
+        "castTime": 0.25
+      }
     },
     "ylowyn": {
       "name": "Ylowyn",
       "ancestry": "Gnome",
       "kit2": {
-        "metamagic": { "maxSp": 4, "spCd": 1.0, "startSp": 2 },
-        "spores": { "evasion": 0.2, "evaSeconds": { "low": 3, "mid": 4, "high": 5 }, "ward": { "dice": "3d6", "perTier": true, "bonus": "CHA" }, "heal": { "dice": "1d8", "perTier": true, "bonus": "CHA" }, "disadvSeconds": 2.5 },
+        "metamagic": {
+          "maxSp": 4,
+          "spCd": 1,
+          "startSp": 2
+        },
+        "spores": {
+          "evasion": 0.2,
+          "evaSeconds": {
+            "low": 3,
+            "mid": 4,
+            "high": 5
+          },
+          "ward": {
+            "dice": "3d6",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "heal": null,
+          "disadvSeconds": 0
+        },
         "t2": {
-          "telepathicBond": { "startSp": 4, "refundSp": 1, "chargeOnTwin": 40, "twinWard": { "dice": "2d6", "perTier": true } },
-          "protectiveSpores": { "partyEva": 0.15, "partyEvaSeconds": 3, "disadvTargets": 2, "missHeal": { "dice": "2d6", "perTier": true }, "missHealCd": 0.8 }
+          "telepathicBond": {
+            "startSp": 4,
+            "refundSp": 1,
+            "chargeOnTwin": 40,
+            "twinWard": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          },
+          "protectiveSpores": {
+            "partyEva": 0.15,
+            "partyEvaSeconds": 3,
+            "disadvTargets": 2,
+            "missHeal": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "missHealCd": 0.8,
+            "disadvSeconds": 2.5
+          }
         }
       },
       "class": "Sorcerer",
       "subclass": "Empathic",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "she/her",
       "job": "time",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 8, "DEX": 12, "CON": 14, "INT": 12, "WIS": 12, "CHA": 16 },
+      "abilityMods": [
+        "CHA"
+      ],
+      "stats": {
+        "STR": 8,
+        "DEX": 12,
+        "CON": 14,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Telepathic Spark", "dice": "1d4", "bonus": "CHA", "halfBonus": true, "type": "magic", "interval": 1.6 },
-      "ability": { "name": "Flumphry's Spores", "castTime": 0.25 }
+      "attack": {
+        "name": "Telepathic Spark",
+        "dice": "1d4",
+        "bonus": "CHA",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.6
+      },
+      "ability": {
+        "name": "Flumphry's Spores",
+        "castTime": 0.25
+      }
     },
     "chuk": {
       "name": "Chuk",
       "ancestry": "Half-Orc",
       "kit2": {
-        "metamagic": { "maxSp": 4, "startSp": 1 },
-        "surge": { "damage": { "dice": "5d8", "perTier": true, "bonus": "CHA" }, "lowWeaken": 0.3, "lowSeconds": 3, "lowSplash": { "dice": "2d6", "perTier": true }, "midSplash": { "dice": "3d6", "perTier": true }, "highExtra": { "dice": "3d6", "perTier": true }, "highTargets": 2, "highCharge": 25 },
+        "metamagic": {
+          "maxSp": 4,
+          "startSp": 1
+        },
+        "surge": {
+          "damage": {
+            "dice": "5d8",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "lowWeaken": 0.3,
+          "lowSeconds": 3,
+          "lowSplash": {
+            "dice": "2d6",
+            "perTier": true
+          },
+          "midSplash": {
+            "dice": "3d6",
+            "perTier": true
+          },
+          "highExtra": {
+            "dice": "3d6",
+            "perTier": true
+          },
+          "highTargets": 2,
+          "highCharge": 25
+        },
         "t2": {
-          "controlledChaos": { "startSp": 3, "partyAdv": true },
-          "spellBombardment": { "bounce": { "dice": "3d8", "perTier": true }, "onHigh": true, "refundSp": 2 }
+          "controlledChaos": {
+            "startSp": 3,
+            "partyAdv": true
+          },
+          "spellBombardment": {
+            "bounce": {
+              "dice": "3d8",
+              "perTier": true
+            },
+            "onHigh": true,
+            "refundSp": 2
+          }
         }
       },
       "class": "Sorcerer",
       "subclass": "Wild Magic",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "caster",
       "size": "big",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 180,
-      "abilityMods": ["CHA"],
+      "abilityMods": [
+        "CHA"
+      ],
       "lastStand": true,
-      "stats": { "STR": 12, "DEX": 10, "CON": 14, "INT": 12, "WIS": 10, "CHA": 16 },
+      "stats": {
+        "STR": 12,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 12,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 12,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Chaos Bolt", "dice": "1d6+1", "type": "magic", "interval": 1.8 },
-      "ability": { "name": "Wild Surge", "castTime": 0.35 }
+      "attack": {
+        "name": "Chaos Bolt",
+        "dice": "1d6+1",
+        "type": "magic",
+        "interval": 1.8
+      },
+      "ability": {
+        "name": "Wild Surge",
+        "castTime": 0.35
+      }
     },
     "durn": {
       "name": "Durn",
       "ancestry": "Dwarf",
       "kit2": {
-        "thorns": { "acDiv": 8, "cd": 0.75 },
-        "rage": { "cd": 1.0, "bleedInterval": 3 },
-        "hug": { "damage": { "dice": "1d8", "perTier": true }, "acShare": 0.5, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" }, "rootSeconds": { "low": 1, "mid": 1.5, "high": 2 }, "bleed": { "low": 2, "mid": 3, "high": 4 } },
+        "thorns": {
+          "acDiv": 8,
+          "cd": 0.75
+        },
+        "rage": {
+          "cd": 1,
+          "bleedInterval": 3
+        },
+        "hug": {
+          "damage": {
+            "dice": "1d8",
+            "perTier": true
+          },
+          "acShare": 0.5,
+          "ward": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "rootSeconds": {
+            "low": 1,
+            "mid": 1.5,
+            "high": 2
+          },
+          "bleed": {
+            "low": 2,
+            "mid": 3,
+            "high": 4
+          }
+        },
         "t2": {
-          "ironhideSpikes": { "acDiv": 4, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" } },
-          "bloodiedChicken": { "halfRage": 3, "bleedHitHeal": { "dice": "2d6", "perTier": true } }
+          "ironhideSpikes": {
+            "acDiv": 4,
+            "extraSeconds": 2
+          },
+          "bloodiedChicken": {
+            "rageAtHalf": true,
+            "thornsHeal": {
+              "dice": "1d8",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Barbarian",
       "subclass": "Path of the Battlerager",
-      "role": ["Tank"],
+      "role": [
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CON"],
-      "stats": { "STR": 14, "DEX": 10, "CON": 16, "INT": 8, "WIS": 10, "CHA": 10 },
+      "abilityMods": [
+        "CON"
+      ],
+      "stats": {
+        "STR": 14,
+        "DEX": 10,
+        "CON": 16,
+        "INT": 8,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "CON",
       "ac": 16,
       "sr": 11,
       "range": 1,
-      "attack": { "name": "Spiked Gauntlets", "dice": "1d4", "bonus": "STR", "type": "physical", "interval": 1.6 },
-      "ability": { "name": "Spiked Hug", "castTime": 0.25 }
+      "attack": {
+        "name": "Spiked Gauntlets",
+        "dice": "1d4",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.6
+      },
+      "ability": {
+        "name": "Spiked Hug",
+        "castTime": 0.25
+      },
+      "cast2": {
+        "rage": {
+          "seconds": 4,
+          "thornsMult": 2
+        }
+      }
     },
     "corporal_tobbin": {
       "name": "Corporal Tobbin",
       "ancestry": "Halfling",
       "kit2": {
-        "horn": { "acBonus": { "low": 3, "mid": 4, "high": 5 }, "seconds": 4, "ward": { "dice": "2d8", "perTier": true, "bonus": "CHA" }, "bash": { "dice": "1d6", "perTier": true, "bonus": "STR" }, "inspireCount": { "low": 1, "mid": 1, "high": 2 } },
-        "inspiration": { "die": { "dice": "1d8", "perTier": true } },
+        "horn": {
+          "acBonus": null,
+          "seconds": 4,
+          "ward": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "bash": null,
+          "inspireCount": {
+            "low": 1,
+            "mid": 1,
+            "high": 2
+          }
+        },
+        "inspiration": {
+          "die": {
+            "dice": "1d8",
+            "perTier": true
+          }
+        },
         "t2": {
-          "holdTheLine": { "srBonus": 3, "spendHeal": { "dice": "1d6", "perTier": true } },
-          "overTheTop": { "asBonus": 0.35, "asSeconds": 4, "allyCharge": 15 }
+          "holdTheLine": {
+            "srBonus": 3,
+            "spendHeal": {
+              "dice": "1d6",
+              "perTier": true
+            },
+            "acBonus": 3
+          },
+          "overTheTop": {
+            "asBonus": 0.35,
+            "asSeconds": 4,
+            "allyCharge": 15
+          }
         }
       },
       "class": "Bard",
       "subclass": "College of Valor",
-      "role": ["Tank", "Support"],
+      "role": [
+        "Tank",
+        "Support"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "he/him",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CHA", "STR"],
-      "stats": { "STR": 14, "DEX": 12, "CON": 16, "INT": 10, "WIS": 10, "CHA": 14 },
+      "abilityMods": [
+        "CHA",
+        "STR"
+      ],
+      "stats": {
+        "STR": 14,
+        "DEX": 12,
+        "CON": 16,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "CON",
       "ac": 17,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Shortsword & Buckler", "dice": "1d6", "bonus": "STR", "type": "physical", "interval": 1.5 },
-      "ability": { "name": "Rallying Horn", "castTime": 0.25 }
+      "attack": {
+        "name": "Shortsword & Buckler",
+        "dice": "1d6",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.5
+      },
+      "ability": {
+        "name": "Rallying Horn",
+        "castTime": 0.25
+      }
     },
     "vela": {
       "name": "Vela",
       "ancestry": "Half-Elf",
       "kit2": {
-        "ki": { "max": 5, "die": "1d4" },
-        "harm": { "damage": { "dice": "1d8", "perTier": true, "bonus": "WIS" }, "baseHeal": { "dice": "1d6", "perTier": true, "bonus": "CON" }, "necrosisSeconds": 4, "healShare": 1.0 },
+        "ki": {
+          "max": 5,
+          "die": "1d4"
+        },
+        "harm": {
+          "damage": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "WIS"
+          },
+          "baseHeal": {
+            "dice": "1d6",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "necrosisSeconds": 4,
+          "healShare": 1
+        },
         "t2": {
-          "plagueMask": { "attackPoison": 1, "splashAtKi": 5 },
-          "handOfMercy": { "ward": { "dice": "2d6", "perTier": true } }
+          "plagueMask": {
+            "attackPoison": 1,
+            "splashAtKi": 5
+          },
+          "handOfMercy": {
+            "ward": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Monk",
       "subclass": "Way of Mercy",
-      "role": ["Tank", "Support"],
+      "role": [
+        "Tank",
+        "Support"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "they/them",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CON", "WIS"],
-      "stats": { "STR": 10, "DEX": 12, "CON": 16, "INT": 10, "WIS": 14, "CHA": 10 },
+      "abilityMods": [
+        "WIS"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 12,
+        "CON": 16,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "CON",
       "ac": 16,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Draining Palm", "dice": "1d6", "bonus": "WIS", "halfBonus": true, "type": "physical", "interval": 1.5 },
-      "ability": { "name": "Hand of Harm", "castTime": 0.25 }
+      "attack": {
+        "name": "Draining Palm",
+        "dice": "1d6",
+        "bonus": "WIS",
+        "halfBonus": true,
+        "type": "physical",
+        "interval": 1.5
+      },
+      "ability": {
+        "name": "Hand of Harm",
+        "castTime": 0.25
+      },
+      "cast2": {
+        "ki": {
+          "max": 5,
+          "regenPerKi": 2,
+          "perTier": true,
+          "cooldown": 0.5
+        },
+        "harm": {
+          "damage": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "WIS"
+          },
+          "stagger": {
+            "low": 0.5,
+            "mid": 0.75,
+            "high": 1
+          },
+          "drains": 3,
+          "drainEvery": 0.5,
+          "drain": {
+            "dice": "1d6",
+            "perTier": true
+          },
+          "necrosisSeconds": 4
+        },
+        "t2": {
+          "plagueMask": {
+            "necrosisSeconds": 2
+          },
+          "graveTouch": {
+            "weaken": 0.2
+          }
+        }
+      }
     },
     "lady_malice": {
       "name": "Lady Maim",
-      "cast1": { "spin": { "seconds": { "low": 1, "mid": 1.5, "high": 2 }, "radius": 2, "healShare": 0.5 }, "_approved": "Luke, 1 Dec" },
+      "cast1": {
+        "spin": {
+          "seconds": {
+            "low": 1,
+            "mid": 1.5,
+            "high": 2
+          },
+          "radius": 2,
+          "healShare": 0.5
+        },
+        "_approved": "Luke, 1 Dec"
+      },
       "ancestry": "Tiefling",
       "kit2": {
-        "aura": { "radius": 2, "hpPerKill": 6, "capPerTier": 60 },
-        "smite": { "damage": { "dice": "1d4", "perTier": true, "bonus": "CON" }, "hpDiv": 15 },
-        "presence": { "tauntSeconds": { "low": 1.5, "mid": 2, "high": 3 }, "pulse": { "dice": "1d4", "perTier": true }, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" } },
+        "aura": {
+          "radius": 2,
+          "hpPerKill": 6,
+          "capPerTier": 60
+        },
+        "smite": {
+          "damage": {
+            "dice": "1d4",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "hpDiv": 15
+        },
+        "presence": {
+          "tauntSeconds": {
+            "low": 1.5,
+            "mid": 2,
+            "high": 3
+          },
+          "pulse": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "ward": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CON"
+          }
+        },
         "t2": {
-          "auraOfDominion": { "slow": 0.25, "weaken": 0.15, "cap": 120 },
-          "bloodTithe": { "healPct": 0.15, "charge": 25 }
+          "auraOfDominion": {
+            "slow": 0.25,
+            "weaken": 0.15,
+            "cap": 120
+          },
+          "bloodTithe": {
+            "healPct": 0.15,
+            "charge": 25
+          }
         }
       },
       "class": "Paladin",
       "subclass": "Oath of Conquest",
-      "role": ["Tank"],
+      "role": [
+        "Tank"
+      ],
       "benchJob": "frontline",
       "size": "medium",
       "pronouns": "she/her",
       "job": "hit",
       "chargeToCast": 100,
       "abilityMods": [],
-      "stats": { "STR": 14, "DEX": 10, "CON": 16, "INT": 10, "WIS": 10, "CHA": 14 },
+      "stats": {
+        "STR": 14,
+        "DEX": 10,
+        "CON": 16,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "CON",
       "ac": 17,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Iron Flail", "dice": "1d6", "bonus": "STR", "type": "physical", "interval": 1.65 },
-      "ability": { "name": "Conquering Presence", "castTime": 0.25 }
+      "attack": {
+        "name": "Iron Flail",
+        "dice": "1d6",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.65
+      },
+      "ability": {
+        "name": "Conquering Presence",
+        "castTime": 0.25
+      }
     },
     "malthrax": {
       "name": "Malthrax",
       "ancestry": "White Dragonborn",
       "kit2": {
-        "pact": { "cooldown": 2.0, "bonus": { "dice": "1d6", "perTier": true }, "healShare": 0.35 },
-        "curse": { "damage": { "dice": "2d8", "perTier": true, "bonus": "CHA" }, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" }, "highEvasion": 0.2, "highEvaSeconds": 3 },
+        "pact": {
+          "cooldown": 2,
+          "bonus": {
+            "dice": "1d6",
+            "perTier": true
+          },
+          "healShare": 0.5
+        },
+        "curse": {
+          "damage": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "CHA"
+          },
+          "ward": null,
+          "highEvasion": 0,
+          "highEvaSeconds": 3
+        },
         "t2": {
-          "crimsonHunger": { "lowHpPct": 0.6, "lowCd": 1.0 },
-          "frostAndBlood": { "slow": 0.3, "slowSeconds": 2.5, "bonusPerFoe": { "dice": "1d6", "perTier": true } }
+          "crimsonHunger": {
+            "lowHpPct": 0.6,
+            "lowCd": 1
+          },
+          "frostAndBlood": {
+            "slow": 0.3,
+            "slowSeconds": 2.5,
+            "bonusPerFoe": {
+              "dice": "1d6",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Warlock",
       "subclass": "The Hexblade",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["CHA", "CON"],
-      "stats": { "STR": 12, "DEX": 10, "CON": 14, "INT": 10, "WIS": 10, "CHA": 16 },
+      "abilityMods": [
+        "CHA",
+        "CON"
+      ],
+      "stats": {
+        "STR": 12,
+        "DEX": 10,
+        "CON": 16,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 15,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Blood Greatsword", "dice": "1d10", "bonus": "CHA", "type": "physical", "interval": 1.75 },
-      "ability": { "name": "Hexblade's Curse", "castTime": 0.25 }
+      "attack": {
+        "name": "Blood Greatsword",
+        "dice": "1d10",
+        "bonus": "CHA",
+        "type": "physical",
+        "interval": 1.75
+      },
+      "ability": {
+        "name": "Hexblade's Curse",
+        "castTime": 0.25
+      }
     },
     "falcorn": {
       "name": "Falcorn",
       "ancestry": "Aarakocra",
       "kit2": {
-        "rage": { "atkPerStack": 1, "divePerStack": 2, "killStacks": 2 },
-        "dive": { "airSeconds": 0.8, "damage": { "dice": "3d8", "perTier": true, "bonus": "STR" }, "highStunSeconds": 1.0 },
+        "rage": {
+          "atkPerStack": 1,
+          "divePerStack": 2,
+          "killStacks": 2
+        },
+        "dive": {
+          "airSeconds": 0.8,
+          "damage": {
+            "dice": "4d10",
+            "perTier": true,
+            "bonus": "STR"
+          },
+          "highStunSeconds": 1
+        },
         "t2": {
-          "apexPredator": { "killCharge": 60, "diveCd": 3.0 },
-          "galeWings": { "stunSeconds": 1.2, "ward": { "dice": "2d6", "perTier": true, "bonus": "STR" }, "evasion": 0.3, "evaSeconds": 3.0 }
+          "apexPredator": {
+            "killCharge": 60,
+            "diveCd": 3
+          },
+          "galeWings": {
+            "stunSeconds": 1.5,
+            "splashShare": 0.5
+          }
         }
       },
       "class": "Barbarian",
       "subclass": "Path of the Wildheart",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["STR"],
-      "stats": { "STR": 16, "DEX": 14, "CON": 11, "INT": 8, "WIS": 12, "CHA": 10 },
+      "abilityMods": [
+        "STR"
+      ],
+      "stats": {
+        "STR": 16,
+        "DEX": 14,
+        "CON": 11,
+        "INT": 8,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "STR",
       "ac": 13,
       "sr": 11,
       "range": 1,
-      "attack": { "name": "Talon Greataxe", "dice": "1d8", "bonus": "STR", "type": "physical", "interval": 1.5 },
-      "ability": { "name": "Falcon Dive", "castTime": 0.1 }
+      "attack": {
+        "name": "Talon Greataxe",
+        "dice": "1d8",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.5
+      },
+      "ability": {
+        "name": "Falcon Dive",
+        "castTime": 0.1
+      },
+      "cast2": {
+        "rage": {
+          "seconds": 5,
+          "damage": 0.4,
+          "chargeRate": 1
+        },
+        "diveLowest": true
+      }
     },
     "moxie": {
       "name": "Moxie",
       "ancestry": "Tiefling",
       "kit2": {
-        "juggle": { "max": 3, "blade": { "dice": "1d4" } },
-        "inspiration": { "die": { "dice": "1d6", "perTier": true } },
-        "cloud": { "seconds": { "low": 3, "mid": 4, "high": 5 }, "tickDamage": { "dice": "1d8", "perTier": true }, "radius": 1 },
+        "juggle": {
+          "max": 3,
+          "blade": {
+            "dice": "1d4"
+          }
+        },
+        "inspiration": {
+          "die": {
+            "dice": "1d6",
+            "perTier": true
+          }
+        },
+        "cloud": {
+          "seconds": {
+            "low": 3,
+            "mid": 4,
+            "high": 5
+          },
+          "tickDamage": {
+            "dice": "1d8",
+            "perTier": true
+          },
+          "radius": 1
+        },
         "t2": {
-          "grandFinale": { "startJuggle": 2, "max": 5, "highFanTargets": 3 },
-          "razorEncore": { "pulse": { "dice": "3d6", "perTier": true }, "moxieCharge": 25 }
+          "grandFinale": {
+            "startJuggle": 2,
+            "max": 5,
+            "highFanTargets": 3
+          },
+          "razorEncore": {
+            "pulse": {
+              "dice": "3d6",
+              "perTier": true
+            },
+            "moxieCharge": 25
+          }
         }
       },
       "class": "Bard",
       "subclass": "College of Swords",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "they/them",
       "job": "attack",
       "chargeToCast": 100,
-      "stats": { "STR": 8, "DEX": 16, "CON": 12, "INT": 10, "WIS": 10, "CHA": 14 },
+      "stats": {
+        "STR": 8,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 13,
       "range": 3,
-      "attack": { "name": "Juggled Dagger", "dice": "1d4", "bonus": "DEX", "type": "physical", "interval": 1.3 },
-      "ability": { "name": "Cloud of Daggers", "castTime": 0.25 }
+      "attack": {
+        "name": "Juggled Dagger",
+        "dice": "1d4",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.3
+      },
+      "ability": {
+        "name": "Cloud of Daggers",
+        "castTime": 0.25
+      }
     },
     "maxim": {
       "name": "Maxim",
       "ancestry": "Human",
       "kit2": {
-        "surge": { "everyNth": 5 },
-        "shot": { "damage": { "dice": "4d6", "perTier": true, "bonus": "DEX", "low": "3d6", "high": "5d6" }, "highAcShred": -4, "highAcSeconds": 4 },
+        "surge": {
+          "acShred": -2,
+          "acSeconds": 4,
+          "acCap": -6
+        },
+        "shot": {
+          "damage": {
+            "dice": "4d6",
+            "perTier": true,
+            "bonus": "DEX",
+            "low": "3d6",
+            "high": "5d6"
+          },
+          "highAcShred": -4,
+          "highAcSeconds": 4
+        },
         "t2": {
-          "crossbowMaster": { "everyNth": 4, "extraBolts": 2, "ignoreEvasion": true },
-          "burstingArrow": { "splash": { "dice": "3d6", "perTier": true }, "acShred": -3, "acSeconds": 3, "pierceBonus": 0.2, "pierceSeconds": 4 }
+          "crossbowMaster": {
+            "everyNth": 4,
+            "extraBolts": 2,
+            "ignoreEvasion": true
+          },
+          "burstingArrow": {
+            "splash": {
+              "dice": "3d6",
+              "perTier": true
+            },
+            "acShred": -3,
+            "acSeconds": 3,
+            "pierceBonus": 0.2,
+            "pierceSeconds": 4
+          }
         }
       },
       "class": "Fighter",
       "subclass": "Arcane Archer",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["DEX"],
-      "stats": { "STR": 10, "DEX": 16, "CON": 12, "INT": 14, "WIS": 10, "CHA": 10 },
+      "abilityMods": [
+        "DEX"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 14,
+        "WIS": 10,
+        "CHA": 10
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 12,
       "range": 3,
-      "attack": { "name": "Dual Hand Crossbows", "dice": "1d4", "bonus": "DEX", "type": "physical", "interval": 1.12 },
-      "ability": { "name": "Sharpshooter Shot", "castTime": 0.2 }
+      "attack": {
+        "name": "Dual Hand Crossbows",
+        "dice": "1d4",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.12
+      },
+      "ability": {
+        "name": "Sharpshooter Shot",
+        "castTime": 0.2
+      }
     },
     "suna": {
       "name": "Suna",
       "ancestry": "Human",
       "kit2": {
-        "ki": { "max": 3, "bonusPerKi": "1d4" },
-        "shot": { "damage": { "dice": "3d8", "perTier": true, "bonus": "DEX" } },
+        "ki": {
+          "max": 3,
+          "bonusPerKi": "1d4"
+        },
+        "shot": {
+          "damage": {
+            "dice": "3d8",
+            "perTier": true,
+            "bonus": "DEX"
+          },
+          "debuffBonus": {
+            "dice": "2d6",
+            "perTier": true
+          }
+        },
         "t2": {
-          "oneWithTheBow": { "startKi": 1, "pierceAtKi": 2, "pierceRadius": 2, "pierceDamage": { "dice": "3d6", "perTier": true } },
-          "patientAim": { "startKi": 2, "acShred": -4, "acSeconds": 4, "slow": 0.3, "slowSeconds": 2 }
+          "oneWithTheBow": {
+            "startKi": 1,
+            "pierceAtKi": 2,
+            "pierceRadius": 2,
+            "pierceDamage": {
+              "dice": "3d6",
+              "perTier": true
+            }
+          },
+          "patientAim": {
+            "startKi": 2,
+            "acShred": -4,
+            "acSeconds": 4,
+            "slow": 0.3,
+            "slowSeconds": 2
+          }
         }
       },
       "class": "Monk",
       "subclass": "Way of the Kensei",
-      "role": ["Damage"],
+      "role": [
+        "Damage"
+      ],
       "benchJob": "attacker",
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["DEX"],
-      "stats": { "STR": 10, "DEX": 16, "CON": 12, "INT": 10, "WIS": 14, "CHA": 10 },
+      "abilityMods": [
+        "DEX"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 12,
+        "INT": 10,
+        "WIS": 14,
+        "CHA": 10
+      },
       "key": "DEX",
       "ac": 14,
       "sr": 13,
       "range": 4,
-      "attack": { "name": "Yumi Longbow", "dice": "2d8", "bonus": "DEX", "type": "physical", "interval": 2.7 },
-      "ability": { "name": "Deft Shot", "castTime": 0.3 }
+      "attack": {
+        "name": "Yumi Longbow",
+        "dice": "2d8",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 2.7
+      },
+      "ability": {
+        "name": "Deft Shot",
+        "castTime": 0.3
+      }
     },
     "petra": {
       "name": "Petra",
       "ancestry": "Silverbrow Human",
       "kit2": {
-        "chaser": { "asBonus": 0.25, "crBonus": 0.25 },
-        "charge": { "lance": { "dice": "2d10", "perTier": true, "bonus": "STR" }, "smite": { "dice": "2d8", "perTier": true }, "selfWard": { "dice": "2d6", "perTier": true, "bonus": "CHA" }, "push": 1 },
+        "chaser": {
+          "asBonus": 0.25,
+          "crBonus": 0.25
+        },
+        "charge": {
+          "lance": {
+            "dice": "2d10",
+            "perTier": true,
+            "bonus": "STR"
+          },
+          "smite": {
+            "dice": "2d8",
+            "perTier": true
+          },
+          "selfWard": null,
+          "push": 0,
+          "killRefund": 50
+        },
         "t2": {
-          "platinumRival": { "followUp": true, "killRefund": 90 },
-          "bahamutsBanner": { "acBonus": 3, "srBonus": 3, "ward": { "dice": "1d6", "perTier": true } }
+          "platinumRival": {
+            "followUp": true,
+            "killRefund": 90
+          },
+          "bahamutsBanner": {
+            "acBonus": 3,
+            "srBonus": 3,
+            "ward": {
+              "dice": "1d6",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Paladin",
       "subclass": "Oath of Bahamut",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
       "size": "big",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 180,
-      "abilityMods": ["CHA", "STR"],
-      "stats": { "STR": 16, "DEX": 10, "CON": 14, "INT": 10, "WIS": 10, "CHA": 14 },
+      "abilityMods": [
+        "CHA",
+        "STR"
+      ],
+      "stats": {
+        "STR": 16,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "STR",
       "ac": 16,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Dragonnel Lance", "dice": "1d10", "bonus": "STR", "type": "physical", "interval": 1.6 },
-      "ability": { "name": "Dragonnel Charge", "castTime": 0.3 }
+      "attack": {
+        "name": "Dragonnel Lance",
+        "dice": "1d10",
+        "bonus": "STR",
+        "type": "physical",
+        "interval": 1.6
+      },
+      "ability": {
+        "name": "Dragonnel Charge",
+        "castTime": 0.3
+      }
     },
     "burbrax": {
       "name": "Burbrax",
       "ancestry": "Brass Dragonborn",
       "kit2": {
-        "ki": { "max": 5, "evaPerKi": 0.05 },
-        "breath": { "damage": { "dice": "2d6", "perTier": true, "bonus": "CON" }, "selfWard": { "dice": "1d8", "perTier": true, "bonus": "CON" }, "burn": { "low": 3, "mid": 4, "high": 5 }, "disadvSeconds": 3, "allyEva": 0.15, "allyEvaSeconds": 3 },
+        "ki": {
+          "max": 5,
+          "asPerKi": 0.05,
+          "burnOnHit": 1
+        },
+        "breath": {
+          "damage": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "CON"
+          },
+          "selfWard": null,
+          "burn": {
+            "low": 3,
+            "mid": 4,
+            "high": 5
+          },
+          "disadvSeconds": 0,
+          "allyEva": 0,
+          "allyEvaSeconds": 3
+        },
         "t2": {
-          "topShelfProof": { "cd": 2.0, "burn": 2, "damage": { "dice": "1d6", "perTier": true } },
-          "drunkenSway": { "startKi": 2, "avoidCharge": 15 }
+          "topShelfProof": {
+            "detonatePerBurn": {
+              "dice": "1d6",
+              "perTier": true
+            },
+            "maxStacks": 6
+          },
+          "drunkenSway": {
+            "startKi": 2,
+            "burnDr": 0.2
+          }
         }
       },
       "class": "Monk",
       "subclass": "Way of the Drunken Master",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
       "size": "medium",
       "pronouns": "he/him",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["CON"],
-      "stats": { "STR": 12, "DEX": 16, "CON": 15, "INT": 8, "WIS": 12, "CHA": 10 },
+      "abilityMods": [
+        "CON"
+      ],
+      "stats": {
+        "STR": 12,
+        "DEX": 16,
+        "CON": 17,
+        "INT": 8,
+        "WIS": 12,
+        "CHA": 10
+      },
       "key": "DEX",
-      "ac": 14,
+      "ac": 16,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Staggering Fist", "dice": "1d6", "bonus": "DEX", "type": "physical", "interval": 1.5 },
-      "ability": { "name": "Firewater Breath", "castTime": 0.25 }
+      "attack": {
+        "name": "Staggering Fist",
+        "dice": "1d6",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.5
+      },
+      "ability": {
+        "name": "Firewater Breath",
+        "castTime": 0.25
+      }
     },
     "colony": {
       "name": "Colony",
       "ancestry": "Tiefling",
       "kit2": {
-        "swarm": { "interval": 2, "damage": { "dice": "1d4", "perTier": true }, "markSlow": 0.3, "markSeconds": 2 },
-        "surge": { "radius": 2, "damage": { "dice": "1d8", "perTier": true, "bonus": "WIS" }, "selfWard": { "dice": "2d6", "perTier": true, "bonus": "CON" }, "slow": 0.35, "slowSeconds": { "low": 2, "mid": 3, "high": 4 } },
+        "swarm": {
+          "interval": 2,
+          "damage": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "markSlow": 0.3,
+          "markSeconds": 2
+        },
+        "surge": {
+          "radius": 2,
+          "damage": {
+            "dice": "1d8",
+            "perTier": true,
+            "bonus": "WIS"
+          },
+          "selfWard": null,
+          "slow": 0.35,
+          "slowSeconds": {
+            "low": 2,
+            "mid": 3,
+            "high": 4
+          }
+        },
         "t2": {
-          "killerBees": { "poison": 1, "jumpMark": true },
-          "blindingSwarm": { "radius": 2, "evasion": 0.15, "evaSeconds": 2.2 }
+          "killerBees": {
+            "poison": 1,
+            "jumpMark": true
+          },
+          "blindingSwarm": {
+            "disadvSeconds": 2.5
+          }
         }
       },
       "class": "Ranger",
       "subclass": "Swarmkeeper",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
       "size": "medium",
       "pronouns": "she/her",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["CON", "WIS"],
-      "stats": { "STR": 10, "DEX": 14, "CON": 14, "INT": 10, "WIS": 16, "CHA": 10 },
+      "abilityMods": [
+        "CON",
+        "WIS"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 14,
+        "CON": 14,
+        "INT": 10,
+        "WIS": 16,
+        "CHA": 10
+      },
       "key": "WIS",
       "ac": 14,
       "sr": 13,
       "range": 1,
-      "attack": { "name": "Smoker Flail", "dice": "1d8", "bonus": "DEX", "type": "physical", "interval": 1.5 },
-      "ability": { "name": "Hive Surge", "castTime": 0.25 }
+      "attack": {
+        "name": "Smoker Flail",
+        "dice": "1d8",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.5
+      },
+      "ability": {
+        "name": "Hive Surge",
+        "castTime": 0.25
+      }
     },
     "nix": {
       "name": "Nix",
       "ancestry": "Gnome",
       "kit2": {
-        "sneak": { "cooldown": 4.0, "damage": { "dice": "1d4", "perTier": true }, "steal": 20, "minAllyCharge": 12 },
-        "sabotage": { "damage": { "dice": "1d4", "perTier": true }, "disadvSeconds": { "low": 3, "mid": 4, "high": 5 }, "allyWard": { "dice": "2d6", "perTier": true, "bonus": "INT" } },
+        "sneak": {
+          "cooldown": 4,
+          "damage": {
+            "dice": "1d4",
+            "perTier": true
+          },
+          "steal": 20,
+          "minAllyCharge": 12
+        },
+        "sabotage": {
+          "damage": null,
+          "disadvSeconds": {
+            "low": 3,
+            "mid": 4,
+            "high": 5
+          },
+          "allyWard": {
+            "dice": "2d6",
+            "perTier": true,
+            "bonus": "INT"
+          }
+        },
         "t2": {
-          "versatileTrickster": { "evasion": 0.15, "evaSeconds": 3, "stripWard": { "dice": "2d6", "perTier": true } },
-          "spellThief": { "steal": 35, "minAllyCharge": 25, "damage": { "dice": "2d6", "perTier": true } }
+          "versatileTrickster": {
+            "evasion": 0,
+            "evaSeconds": 3,
+            "stripWard": {
+              "dice": "2d6",
+              "perTier": true
+            },
+            "allyCharge": 15
+          },
+          "spellThief": {
+            "steal": 35,
+            "minAllyCharge": 25,
+            "damage": {
+              "dice": "2d6",
+              "perTier": true
+            }
+          }
         }
       },
       "class": "Rogue",
       "subclass": "Arcane Trickster",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "small",
       "pronouns": "they/them",
       "job": "time",
       "chargeToCast": 60,
-      "abilityMods": ["INT"],
-      "stats": { "STR": 8, "DEX": 14, "CON": 12, "INT": 16, "WIS": 10, "CHA": 12 },
+      "abilityMods": [
+        "INT"
+      ],
+      "stats": {
+        "STR": 8,
+        "DEX": 14,
+        "CON": 12,
+        "INT": 16,
+        "WIS": 10,
+        "CHA": 12
+      },
       "key": "INT",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Arcane Sling", "dice": "1d4", "bonus": "INT", "halfBonus": true, "type": "magic", "interval": 1.6 },
-      "ability": { "name": "Mage Hand Sabotage", "castTime": 0.2 }
+      "attack": {
+        "name": "Arcane Sling",
+        "dice": "1d4",
+        "bonus": "INT",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.6
+      },
+      "ability": {
+        "name": "Mage Hand Sabotage",
+        "castTime": 0.2
+      }
     },
     "rico": {
       "name": "Rico",
       "ancestry": "Half-Elf",
       "kit2": {
-        "sneak": { "cooldown": 2.5, "damage": { "dice": "2d6", "perTier": true, "bonus": "DEX" } },
-        "footwork": { "ward": { "dice": "3d6", "perTier": true, "bonus": "CHA" }, "tauntSeconds": { "low": 1.5, "mid": 2.5, "high": 3.5 }, "eva": 0.2, "evaSeconds": 2.5 },
+        "sneak": {
+          "cooldown": 2,
+          "damage": {
+            "dice": "2d8",
+            "perTier": true,
+            "bonus": "DEX"
+          },
+          "onControl": true
+        },
+        "footwork": {
+          "ward": null,
+          "tauntSeconds": {
+            "low": 1.5,
+            "mid": 2.5,
+            "high": 3.5
+          },
+          "eva": 0,
+          "evaSeconds": 2.5
+        },
         "t2": {
-          "masterDuelist": { "isoCrit": true, "resetOnKill": true },
-          "panache": { "stealAc": 3, "stealSeconds": 4, "avoidCharge": 15 }
+          "masterDuelist": {
+            "isoCrit": true,
+            "resetOnKill": true
+          },
+          "panache": {
+            "stealAc": 3,
+            "stealSeconds": 4,
+            "avoidCharge": 15
+          }
         }
       },
       "class": "Rogue",
       "subclass": "Swashbuckler",
-      "role": ["Damage", "Tank"],
+      "role": [
+        "Damage",
+        "Tank"
+      ],
       "benchJob": "brawler",
-      "size": "medium",
+      "size": "small",
       "pronouns": "he/him",
       "job": "attack",
-      "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 10, "DEX": 16, "CON": 14, "INT": 10, "WIS": 10, "CHA": 14 },
+      "chargeToCast": 60,
+      "abilityMods": [],
+      "stats": {
+        "STR": 10,
+        "DEX": 16,
+        "CON": 16,
+        "INT": 10,
+        "WIS": 10,
+        "CHA": 14
+      },
       "key": "DEX",
-      "ac": 15,
+      "ac": 16,
       "sr": 12,
       "range": 1,
-      "attack": { "name": "Cutlass", "dice": "1d8", "bonus": "DEX", "type": "physical", "interval": 1.45 },
-      "ability": { "name": "Fancy Footwork", "castTime": 0.2 }
+      "attack": {
+        "name": "Cutlass",
+        "dice": "1d8",
+        "bonus": "DEX",
+        "type": "physical",
+        "interval": 1.45
+      },
+      "ability": {
+        "name": "Fancy Footwork",
+        "castTime": 0.2
+      },
+      "cast1": {
+        "isolate": {
+          "shove": 1,
+          "panacheKillCharge": 40
+        }
+      }
     },
     "hewitt": {
       "name": "Hewitt",
       "ancestry": "Dwarf",
       "kit2": {
-        "metamagic": { "maxSp": 4, "spCd": 1.5, "atksForSp": 2, "startSp": 1 },
-        "overclock": { "statAmt": { "low": 4, "mid": 6, "high": 8 }, "asBonus": 0.35, "seconds": 5, "allyCharge": 20, "ward": { "dice": "3d6", "perTier": true, "bonus": "CHA" } },
+        "metamagic": {
+          "maxSp": 4,
+          "spCd": 1.5,
+          "atksForSp": 2,
+          "startSp": 1
+        },
+        "overclock": {
+          "statAmt": {
+            "low": 6,
+            "mid": 8,
+            "high": 10
+          },
+          "asBonus": 0.45,
+          "seconds": 5,
+          "allyCharge": 0,
+          "ward": null
+        },
         "t2": {
-          "tranceOfOrder": { "allyCharge": 15, "noFizzleSeconds": 5 },
-          "clockworkCavalcade": { "startSp": 2, "partyWard": { "dice": "3d8", "perTier": true }, "partyEva": 0.1, "partyEvaSeconds": 3 }
+          "tranceOfOrder": {
+            "allyCharge": 15,
+            "noFizzleSeconds": 5
+          },
+          "clockworkCavalcade": {
+            "startSp": 2,
+            "partyWard": {
+              "dice": "3d8",
+              "perTier": true
+            },
+            "partyEva": 0,
+            "partyEvaSeconds": 3
+          }
         }
       },
       "class": "Sorcerer",
       "subclass": "Clockwork Soul",
-      "role": ["Support"],
+      "role": [
+        "Support"
+      ],
       "benchJob": "support",
       "size": "medium",
       "pronouns": "he/him",
       "job": "time",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
-      "stats": { "STR": 10, "DEX": 10, "CON": 14, "INT": 12, "WIS": 12, "CHA": 16 },
+      "abilityMods": [
+        "CHA"
+      ],
+      "stats": {
+        "STR": 10,
+        "DEX": 10,
+        "CON": 14,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 16
+      },
       "key": "CHA",
       "ac": 13,
       "sr": 14,
       "range": 3,
-      "attack": { "name": "Orderly Bolt", "dice": "1d4", "bonus": "CHA", "halfBonus": true, "type": "magic", "interval": 1.7 },
-      "ability": { "name": "Overclock", "castTime": 0.25 }
+      "attack": {
+        "name": "Orderly Bolt",
+        "dice": "1d4",
+        "bonus": "CHA",
+        "halfBonus": true,
+        "type": "magic",
+        "interval": 1.7
+      },
+      "ability": {
+        "name": "Overclock",
+        "castTime": 0.25
+      }
     }
   }
 }

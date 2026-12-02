@@ -4,11 +4,11 @@
   "homebrewPrices": { "Uncommon": 10, "Rare": 18, "Epic": 28 },
   "legendaryPrice": 34,
   "legendaryItems": [
-    { "id": "holy_avenger", "name": "Holy Avenger", "rar": "Legendary", "dieUp": 1, "sr": 3, "onHit": { "n": 2, "x": 6, "type": "radiant" }, "text": "Weapon die one size bigger, +3 SR. On hit: +2d6 Radiant." },
+    { "id": "holy_avenger", "name": "Holy Avenger", "rar": "Legendary", "sr": 4, "hp": 25, "onHit": { "n": 2, "x": 6, "type": "radiant" }, "text": "+4 SR, +25 HP. On hit: +2d6 Radiant." },
     { "id": "belt_storm", "name": "Belt of Storm Giant Strength", "rar": "Legendary", "stats": { "STR": 5, "CON": 3 }, "flat": 4, "text": "+5 STR, +3 CON, +4 attack damage." },
-    { "id": "robe_archmagi", "name": "Robe of the Archmagi", "rar": "Legendary", "ac": 3, "sr": 4, "cr": 0.3, "castDie": 10, "text": "+3 AC, +4 SR, +30% cast rate, +1d10 to casted abilities." },
-    { "id": "cloak_invisibility", "name": "Cloak of Invisibility", "rar": "Legendary", "eva": 0.25, "ac": 2, "stealthStart": 3, "displace": 2, "text": "+25% Evasion, +2 AC. Start in Stealth (3s); first 2 attacks miss." },
-    { "id": "vorpal_blade", "name": "Vorpal Blade", "rar": "Legendary", "as": 0.35, "pierce": 0.3, "onHit": { "n": 1, "x": 8, "type": "phys" }, "text": "+35% Attack Speed, +30% Pierce. On hit: +1d8 physical." },
+    { "id": "robe_archmagi", "name": "Robe of the Archmagi", "rar": "Legendary", "ac": 3, "sr": 4, "cr": 0.35, "stats": { "INT": 3, "WIS": 3, "CHA": 3 }, "text": "+3 AC, +4 SR, +35% Charge Rate, +3 INT/WIS/CHA." },
+    { "id": "cloak_invisibility", "name": "Mantle of Spell Resistance", "rar": "Legendary", "ac": 4, "sr": 5, "cr": 0.3, "hp": 35, "text": "+4 AC, +5 SR, +30% Charge Rate, +35 HP." },
+    { "id": "vorpal_blade", "name": "Vorpal Blade", "rar": "Legendary", "as": 0.35, "flat": 4, "onHit": { "n": 1, "x": 8, "type": "phys" }, "text": "+35% Attack Speed, +4 attack damage. On hit: +1d8 physical." },
     { "id": "ring_regeneration", "name": "Ring of Regeneration", "rar": "Legendary", "hp": 45, "regen": 3, "ac": 2, "sr": 2, "potion": [8, 6, 10], "text": "+45 HP, +2 AC, +2 SR, 3 HP/s regen. Once at half HP: heal 8d6+10." }
   ],
   "epicBoons": [

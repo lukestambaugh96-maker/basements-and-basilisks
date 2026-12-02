@@ -257,6 +257,8 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   if (o.self) amt = raw;
   if (src && src.st && src.st.rageT > 0 && src.st.rageDmgUp && !o.self && !o.dot) amt = Math.round(amt * (1 + src.st.rageDmgUp)); // Rage damage boost (Falcorn)
   if (t.st.rageT > 0 && t.st.rageDr && !o.self && type !== 'psychic') amt = Math.max(1, Math.round(amt * (1 - t.st.rageDr))); // Rage (Zark, cast pass 2): half damage while raging
+  if (t.st.drT > 0 && t.st.dr > 0 && !o.self) amt = Math.max(1, Math.round(amt * (1 - t.st.dr))); // Sanctuary / aura DR
+  if (t.def && t.def.incomingDr && !o.self) { const dr = t.def.incomingDr(F, t, src, type); if (dr > 0) amt = Math.max(1, Math.round(amt * (1 - dr))); }
   if (t.formHp > 0) { const a = Math.min(t.formHp, amt); t.formHp -= a; amt -= a; if (t.formHp <= 0) endForm(F, t); }
   if (!o.dot) hitCharge(t);
   if (t.side === 'H' || t.def.rageOnHit) onHitTaken(F, t, src, raw);
@@ -516,7 +518,7 @@ function hitRiders(F, u, t, crit, melee) {
   return extra;
 }
 function itemOnHit(F, u, t, crit) {
-  for (const oh of u.onHitItems) { if (!t.alive) break; dealDamage(F, u, t, rollDice(oh.n, oh.x, crit) + (oh.flat || 0), oh.type, { onhit: true }); if (oh.slow) applyControl(F, u, t, 'slow', 1, oh.slow); if (oh.burn && t.alive && (RULES.statuses.burnStacks || !(t.st.burnT > 0 && t.st.burn > oh.burn))) addBurn(F, u, t, oh.burn); if (oh.heal) heal(F, u, u, oh.heal); }
+  for (const oh of u.onHitItems) { if (!t.alive) break; dealDamage(F, u, t, rollDice(oh.n, oh.x, crit) + (oh.flat || 0), oh.type, { onhit: true }); if (oh.slow && t.alive) applyControl(F, u, t, 'slow', 1, oh.slow); if (oh.burn && t.alive && (RULES.statuses.burnStacks || !(t.st.burnT > 0 && t.st.burn > oh.burn))) addBurn(F, u, t, oh.burn); if (oh.poison && t.alive) addPoison(F, u, t, oh.poison); if (oh.necrosis && t.alive) applyControl(F, u, t, 'necrosis', oh.necrosis); if (oh.heal) heal(F, u, u, oh.heal); }
 }
 
 // ---------------- movement (BFS) ----------------
@@ -600,7 +602,7 @@ function end(F, res) {
 
 function tickUnit(F, u) {
   const S = u.st;
-  for (const k of ['root', 'stun', 'stunImm', 'taunt', 'stealth', 'invuln', 'dodge', 'dark', 'inspired', 'bond', 'hasteT', 'evaT', 'necrosis', 'disadv', 'airborne', 'reverb', 'statBuffT', 'acModT', 'srModT', 'weakenT', 'noFizzle', 'petraAura', 'rageT', 'sprintT', 'stagger']) if (S[k] > 0) S[k] -= DT;
+  for (const k of ['root', 'stun', 'stunImm', 'taunt', 'stealth', 'invuln', 'dodge', 'dark', 'inspired', 'bond', 'hasteT', 'evaT', 'necrosis', 'disadv', 'airborne', 'reverb', 'statBuffT', 'acModT', 'srModT', 'weakenT', 'noFizzle', 'petraAura', 'rageT', 'sprintT', 'stagger', 'drT']) if (S[k] > 0) S[k] -= DT;
   if (S.slowT > 0) S.slowT -= DT;
   if (S.burnT > 0) S.burnT -= DT;
   if (u.life !== undefined) { u.life -= DT; if (u.life <= 0) { u.alive = false; if (u.onGone) u.onGone(F, u, false); return; } }
@@ -658,6 +660,7 @@ function resolveCast(F, u) {
   if (RULES.charge.castResetsAttack) u.atkT = atkIv(u);
   ev(F, { k: 'd20', u, nat: r.nat, band: r.band, fizzle: !!r.fizzle, crit: !!r.crit, target: u.target || null });
   if (u.def.onSelfRoll) u.def.onSelfRoll(F, u, r);
+  if (u.side === 'H' && !u.summon) for (const h of F.units) if (h.alive && h.side === 'H' && !h.summon && h !== u && h.def.onAllyRoll) h.def.onAllyRoll(F, h, u, r);
   if (u.side === 'E') for (const h of F.units) if (h.alive && h.side === 'H' && !h.summon && h.def.onEnemyRoll) h.def.onEnemyRoll(F, h, u, r);
   if (r.fizzle) { const share = (u.side === 'H' && F.homebrews.length && F.homebrews.some(h => h.id === 'hb_loaded_dice')) ? 0.75 : RULES.charge.refundShare; u.charge = u.maxCharge * share; u.fizzles = (u.fizzles || 0) + 1; return; }
   u.casts = (u.casts || 0) + 1;

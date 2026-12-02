@@ -244,12 +244,17 @@
       body = `<polygon points="16,3 23,7 27,28 16,26 5,28 9,7" fill="#3a1c64" stroke="#140f0a" stroke-width="1.4"/>
               <polygon points="16,5 20,10 16,26 12,10" fill="#f2be42" opacity="0.88"/>
               <polygon points="16,10 19,14 16,18 13,14" fill="#fff4d6"/>`;
-    } else if (/weapon1|frost_brand|vicious|flame_tongue|holy_weapon|holy_avenger|vorpal_blade/.test(id)) {
-      const blade = id === 'holy_avenger' ? '#fff098' : id === 'vorpal_blade' ? '#e8f4ff' : id === 'frost_brand' ? '#7ce4ff' : id === 'flame_tongue' ? '#ff7a28' : id === 'holy_weapon' ? '#ffe066' : id === 'vicious' ? '#d94444' : '#cbd4de';
-      const glow = id === 'holy_avenger' ? `<polygon points="27,3 29,5 15,22 10,17" fill="#ffe066" opacity="0.45"/>` : id === 'vorpal_blade' ? `<polygon points="26,3 29,6 15,21 11,17" fill="#a864ff" opacity="0.4"/>` : '';
+    } else if (/weapon1|frost_brand|vicious|flame_tongue|holy_weapon|holy_avenger|vorpal_blade|graveblade/.test(id)) {
+      const blade = id === 'holy_avenger' ? '#fff098' : id === 'vorpal_blade' ? '#e8f4ff' : id === 'frost_brand' ? '#7ce4ff' : id === 'flame_tongue' ? '#ff7a28' : id === 'holy_weapon' ? '#ffe066' : id === 'graveblade' ? '#7fe88a' : id === 'vicious' ? '#d94444' : '#cbd4de';
+      const glow = id === 'holy_avenger' ? `<polygon points="27,3 29,5 15,22 10,17" fill="#ffe066" opacity="0.45"/>` : id === 'vorpal_blade' ? `<polygon points="26,3 29,6 15,21 11,17" fill="#a864ff" opacity="0.4"/>` : id === 'graveblade' ? `<polygon points="26,3 29,6 15,21 11,17" fill="#4cd964" opacity="0.35"/>` : '';
       body = `${glow}<polygon points="26,4 28,6 15,21 11,17" fill="${blade}" stroke="#140f0a" stroke-width="1.3"/>
               <polygon points="9,15 17,23 15,25 7,17" fill="${col}" stroke="#140f0a" stroke-width="1.2"/>
               <polygon points="10,20 12,22 7,27 5,25" fill="#7a4c28" stroke="#140f0a" stroke-width="1.2"/>`;
+    } else if (id === 'hourglass_charm') {
+      body = `<rect x="8" y="4" width="16" height="3" rx="1" fill="#d9a441" stroke="#140f0a" stroke-width="1.2"/>
+              <rect x="8" y="25" width="16" height="3" rx="1" fill="#d9a441" stroke="#140f0a" stroke-width="1.2"/>
+              <polygon points="10,7 22,7 16,16" fill="#9be0ff" opacity="0.7" stroke="#140f0a" stroke-width="1.2"/>
+              <polygon points="16,16 22,25 10,25" fill="#f5d17a" stroke="#140f0a" stroke-width="1.2"/>`;
     } else if (/gloves|bracers/.test(id)) {
       body = `<polygon points="8,11 22,7 26,18 20,27 9,25" fill="${col}" stroke="#140f0a" stroke-width="1.4"/>
               <polygon points="12,13 20,11 22,18 14,20" fill="${hi}" opacity="0.55"/>
