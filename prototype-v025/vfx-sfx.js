@@ -2380,7 +2380,7 @@
     ctx.restore();
   }
 
-  /* ==================== VERTICAL-LAYERING BGM ENGINE ==================== */
+  /* ==================== VERTICAL-LAYERING BGM ENGINE (STREAMING) ==================== */
   const BGM = {
     // Act 3 currently uses Act 1 BGM until dedicated Act 3 stems are added.
     TRACKS: {
@@ -2389,16 +2389,17 @@
       3: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
     },
     enabled: true,
-    volume: 0.42,
+    volume: 0.45,
     unlocked: false,
     wantAct: 1,
     wantMode: 'calm', // 'calm' | 'combat'
-    playingKey: null, // e.g. 'act1'
-    cache: Object.create(null), // url -> Promise<AudioBuffer>
+    playingKey: null,
     master: null,
-    active: null, // { key, calmSrc, combatSrc, calmGain, combatGain }
-    _loadToken: 0,
-    _extOrder: null,
+    pairs: Object.create(null), // key -> { calmEl, combatEl, calmGain, combatGain, useWebAudio, started }
+    active: null,
+    _syncTimer: 0,
+    _fadeTimer: 0,
+    _ext: null,
 
     init() {
       try {
@@ -2407,18 +2408,19 @@
       } catch {}
     },
 
-    getExtOrder() {
-      if (this._extOrder) return this._extOrder;
+    getExt() {
+      if (this._ext) return this._ext;
       let oggOk = false;
       try {
         const a = typeof Audio !== 'undefined' ? new Audio() : null;
         if (a && a.canPlayType) {
-          const res = a.canPlayType('audio/ogg; codecs="vorbis"');
-          oggOk = res === 'probably' || res === 'maybe';
+          const r = a.canPlayType('audio/ogg; codecs="vorbis"');
+          oggOk = r === 'probably' || r === 'maybe';
         }
       } catch {}
-      this._extOrder = oggOk ? ['.ogg', '.m4a'] : ['.m4a', '.ogg'];
-      return this._extOrder;
+      // Desktop Chrome/Firefox/Android use seamless .ogg; iOS Safari uses .m4a
+      this._ext = oggOk ? '.ogg' : '.m4a';
+      return this._ext;
     },
 
     ensureMaster() {
@@ -2432,9 +2434,59 @@
       return true;
     },
 
+    _trackKeyFor(act) {
+      return act === 2 ? 'act2' : 'act1'; // Act 3 shares Act 1 pair seamlessly
+    },
+
+    _getOrCreatePair(act) {
+      const key = this._trackKeyFor(act);
+      if (this.pairs[key]) return this.pairs[key];
+      if (typeof Audio === 'undefined') return null;
+      const spec = this.TRACKS[act] || this.TRACKS[1];
+      const ext = this.getExt();
+      const mkEl = (base) => {
+        const el = new Audio();
+        el.crossOrigin = 'anonymous';
+        el.preload = 'auto';
+        el.loop = true;
+        el.playsInline = true;
+        el.src = base + ext;
+        return el;
+      };
+      const calmEl = mkEl(spec.calm);
+      const combatEl = mkEl(spec.combat);
+      let calmGain = null, combatGain = null, useWebAudio = false;
+      if (this.ensureMaster() && SFX.ctx && typeof SFX.ctx.createMediaElementSource === 'function') {
+        try {
+          const ctx = SFX.ctx;
+          const cSrc = ctx.createMediaElementSource(calmEl);
+          const bSrc = ctx.createMediaElementSource(combatEl);
+          calmGain = ctx.createGain();
+          combatGain = ctx.createGain();
+          calmGain.gain.value = 1;
+          combatGain.gain.value = 0;
+          cSrc.connect(calmGain);
+          bSrc.connect(combatGain);
+          calmGain.connect(this.master);
+          combatGain.connect(this.master);
+          useWebAudio = true;
+        } catch {}
+      }
+      const pair = { key, calmEl, combatEl, calmGain, combatGain, useWebAudio, calmVol: 1, combatVol: 0 };
+      this.pairs[key] = pair;
+      return pair;
+    },
+
+    isPlaying() {
+      return !!(this.active && !this.active.calmEl.paused && (!SFX.ctx || SFX.ctx.state === 'running'));
+    },
+
     unlock() {
       this.unlocked = true;
-      if (!this.ensureMaster()) return;
+      this.ensureMaster();
+      if (SFX.ctx && SFX.ctx.state === 'suspended') {
+        try { SFX.ctx.resume(); } catch {}
+      }
       if (this.enabled) this._sync();
     },
 
@@ -2447,7 +2499,11 @@
         this.master.gain.setValueAtTime(this.master.gain.value, now);
         this.master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.25);
       }
-      if (this.enabled && this.unlocked) this._sync();
+      if (!this.enabled && this.active) {
+        try { this.active.calmEl.pause(); this.active.combatEl.pause(); } catch {}
+      } else if (this.enabled && this.unlocked) {
+        this._sync();
+      }
     },
 
     setState(act, mode) {
@@ -2457,120 +2513,101 @@
       this.wantAct = a;
       this.wantMode = m;
       if (!this.unlocked || !this.enabled) return;
-      if (changed || !this.active) this._sync();
-    },
-
-    _trackKeyFor(act) {
-      return act === 2 ? 'act2' : 'act1'; // Act 3 shares Act 1 pair seamlessly
-    },
-
-    async _loadBuffer(basePath) {
-      if (this.cache[basePath]) return this.cache[basePath];
-      const ctx = SFX.ctx;
-      if (!ctx || typeof fetch !== 'function') return null;
-      const exts = this.getExtOrder();
-      const prom = (async () => {
-        for (const ext of exts) {
-          try {
-            const resp = await fetch(basePath + ext);
-            if (!resp.ok) continue;
-            const arr = await resp.arrayBuffer();
-            const buf = await ctx.decodeAudioData(arr.slice(0));
-            if (buf) return buf;
-          } catch {}
-        }
-        return null;
-      })();
-      this.cache[basePath] = prom;
-      return prom;
+      if (changed || !this.isPlaying()) this._sync();
     },
 
     _applyCrossfade(fadeSec) {
-      if (!this.active || !SFX.ctx) return;
-      const ctx = SFX.ctx;
-      const now = ctx.currentTime;
+      const p = this.active;
+      if (!p) return;
       const dur = fadeSec != null ? fadeSec : (this.wantMode === 'combat' ? 1.15 : 1.35);
       const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
       const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
-      const { calmGain, combatGain } = this.active;
-      calmGain.gain.cancelScheduledValues(now);
-      combatGain.gain.cancelScheduledValues(now);
-      calmGain.gain.setValueAtTime(calmGain.gain.value, now);
-      combatGain.gain.setValueAtTime(combatGain.gain.value, now);
-      calmGain.gain.linearRampToValueAtTime(calmTarget, now + dur);
-      combatGain.gain.linearRampToValueAtTime(combatTarget, now + dur);
+      if (p.useWebAudio && SFX.ctx) {
+        const now = SFX.ctx.currentTime;
+        p.calmGain.gain.cancelScheduledValues(now);
+        p.combatGain.gain.cancelScheduledValues(now);
+        p.calmGain.gain.setValueAtTime(p.calmGain.gain.value, now);
+        p.combatGain.gain.setValueAtTime(p.combatGain.gain.value, now);
+        p.calmGain.gain.linearRampToValueAtTime(calmTarget, now + dur);
+        p.combatGain.gain.linearRampToValueAtTime(combatTarget, now + dur);
+      } else {
+        if (this._fadeTimer) clearInterval(this._fadeTimer);
+        const steps = Math.max(1, Math.round(dur * 25));
+        const c0 = p.calmVol, b0 = p.combatVol;
+        let step = 0;
+        this._fadeTimer = setInterval(() => {
+          step++;
+          const k = Math.min(1, step / steps);
+          p.calmVol = c0 + (calmTarget - c0) * k;
+          p.combatVol = b0 + (combatTarget - b0) * k;
+          const m = this.enabled ? this.volume : 0;
+          try { p.calmEl.volume = p.calmVol * m; p.combatEl.volume = p.combatVol * m; } catch {}
+          if (k >= 1) { clearInterval(this._fadeTimer); this._fadeTimer = 0; }
+        }, 40);
+      }
     },
 
-    _stopActive(fadeSec = 0.65) {
-      const prev = this.active;
-      this.active = null;
-      this.playingKey = null;
-      if (!prev || !SFX.ctx) return;
-      const ctx = SFX.ctx;
-      const now = ctx.currentTime;
-      try {
-        prev.calmGain.gain.cancelScheduledValues(now);
-        prev.combatGain.gain.cancelScheduledValues(now);
-        prev.calmGain.gain.setValueAtTime(prev.calmGain.gain.value, now);
-        prev.combatGain.gain.setValueAtTime(prev.combatGain.gain.value, now);
-        prev.calmGain.gain.linearRampToValueAtTime(0, now + fadeSec);
-        prev.combatGain.gain.linearRampToValueAtTime(0, now + fadeSec);
-        const stopAt = now + fadeSec + 0.06;
-        prev.calmSrc.stop(stopAt);
-        prev.combatSrc.stop(stopAt);
-      } catch {}
+    _ensureDriftGuard() {
+      if (this._syncTimer || typeof setInterval !== 'function') return;
+      this._syncTimer = setInterval(() => {
+        const p = this.active;
+        if (!p || !this.enabled || p.calmEl.paused || p.combatEl.paused) return;
+        const diff = Math.abs(p.combatEl.currentTime - p.calmEl.currentTime);
+        if (diff > 0.08 && isFinite(p.calmEl.currentTime)) {
+          try { p.combatEl.currentTime = p.calmEl.currentTime; } catch {}
+        }
+      }, 1500);
     },
 
-    async _sync() {
-      if (!this.ensureMaster() || !SFX.ctx) return;
+    _sync() {
+      if (!this.enabled) return;
       const key = this._trackKeyFor(this.wantAct);
       if (this.active && this.playingKey === key) {
+        if (SFX.ctx && SFX.ctx.state === 'suspended') {
+          try { SFX.ctx.resume(); } catch {}
+        }
+        if (this.active.calmEl.paused) {
+          try {
+            this.active.combatEl.currentTime = this.active.calmEl.currentTime || 0;
+            this.active.calmEl.play().catch(() => {});
+            this.active.combatEl.play().catch(() => {});
+          } catch {}
+        }
         this._applyCrossfade();
         return;
       }
-      const token = ++this._loadToken;
-      const spec = this.TRACKS[this.wantAct] || this.TRACKS[1];
-      const [calmBuf, combatBuf] = await Promise.all([
-        this._loadBuffer(spec.calm),
-        this._loadBuffer(spec.combat),
-      ]);
-      if (token !== this._loadToken || !calmBuf || !combatBuf || !SFX.ctx) return;
-      if (this.active && this.playingKey === key) {
-        this._applyCrossfade();
-        return;
+
+      // Switching Acts: pause previous pair cleanly
+      if (this.active) {
+        try { this.active.calmEl.pause(); this.active.combatEl.pause(); } catch {}
       }
-      this._stopActive(0.65);
 
-      const ctx = SFX.ctx;
-      const t0 = ctx.currentTime + 0.06;
-      const calmSrc = ctx.createBufferSource();
-      const combatSrc = ctx.createBufferSource();
-      calmSrc.buffer = calmBuf;
-      combatSrc.buffer = combatBuf;
-      calmSrc.loop = true;
-      combatSrc.loop = true;
-
-      const calmGain = ctx.createGain();
-      const combatGain = ctx.createGain();
-      calmGain.gain.setValueAtTime(0, t0);
-      combatGain.gain.setValueAtTime(0, t0);
-
-      calmSrc.connect(calmGain);
-      combatSrc.connect(combatGain);
-      calmGain.connect(this.master);
-      combatGain.connect(this.master);
-
-      // Start both stems at the exact same AudioContext timestamp for sample-accurate sync!
-      calmSrc.start(t0);
-      combatSrc.start(t0);
-
-      this.active = { key, calmSrc, combatSrc, calmGain, combatGain };
+      const pair = this._getOrCreatePair(this.wantAct);
+      if (!pair) return;
+      this.active = pair;
       this.playingKey = key;
 
       const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
       const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
-      calmGain.gain.linearRampToValueAtTime(calmTarget, t0 + 0.9);
-      combatGain.gain.linearRampToValueAtTime(combatTarget, t0 + 0.9);
+      if (pair.useWebAudio && SFX.ctx) {
+        const now = SFX.ctx.currentTime;
+        pair.calmGain.gain.cancelScheduledValues(now);
+        pair.combatGain.gain.cancelScheduledValues(now);
+        pair.calmGain.gain.setValueAtTime(calmTarget, now);
+        pair.combatGain.gain.setValueAtTime(combatTarget, now);
+      } else {
+        pair.calmVol = calmTarget;
+        pair.combatVol = combatTarget;
+        try { pair.calmEl.volume = calmTarget * this.volume; pair.combatEl.volume = combatTarget * this.volume; } catch {}
+      }
+
+      try {
+        pair.calmEl.currentTime = 0;
+        pair.combatEl.currentTime = 0;
+        pair.calmEl.play().catch(() => {});
+        pair.combatEl.play().catch(() => {});
+      } catch {}
+      this._ensureDriftGuard();
     },
   };
   BGM.init();
