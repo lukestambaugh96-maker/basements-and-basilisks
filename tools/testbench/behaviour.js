@@ -2720,12 +2720,13 @@ const KITS3 = {
       cast(F, u, r) { const WT = u.t2 === 1 && K.t2.wolfTotem; const reach = (WT && WT.reach) ? WT.reach : K.roar.reach;
         const sw = spec(u, K.roar.swing); for (const o of foesOf(F, u).filter(o => dist(o, u) <= reach)) { abHit(F, u, o, sw.n, sw.x, sw.flat, 'phys', r, { area: true }); if (o.alive) stagger(F, u, o, byRoll(K.roar.stagger, r)); } // one big 360 swing, then the Stagger
         const BT = u.t2 === 0 && K.t2.bearTotem; u.st.rageT = byRoll(K.rage.seconds, r) + (BT && BT.extraSeconds ? BT.extraSeconds : 0); u.st.rageDr = K.rage.dr; ev(F, { k: 'rage', t: u });
+        if (typeof onFeatureEvent === 'function' && F.homebrews.length) onFeatureEvent(F, u, 'Rage', {});
         if (BT && BT.healPct) heal(F, u, u, Math.round(u.maxHp * BT.healPct));
         if (BT && BT.taunt) for (const o of foesOf(F, u).filter(o => dist(o, u) <= 1)) applyControl(F, u, o, 'taunt', u.st.rageT);
         if (WT && WT.allyAttackSpeed) for (const a of alliesOf(F, u).filter(a => a !== u)) { a.st.haste = Math.max(a.st.hasteT > 0 ? a.st.haste : 0, WT.allyAttackSpeed); a.st.hasteT = Math.max(a.st.hasteT || 0, u.st.rageT); } } },
   }; },
   arthur: c => { const K = c.cast2;
-    const burst = (F, u, sec) => { u.st.haste = Math.max(u.st.hasteT > 0 ? u.st.haste : 0, K.alert.attackSpeed); u.st.hasteT = Math.max(u.st.hasteT || 0, sec); u.st.sprint = K.alert.moveSpeed; u.st.sprintT = Math.max(u.st.sprintT || 0, sec); };
+    const burst = (F, u, sec) => { u.st.haste = Math.max(u.st.hasteT > 0 ? u.st.haste : 0, K.alert.attackSpeed); u.st.hasteT = Math.max(u.st.hasteT || 0, sec); u.st.sprint = K.alert.moveSpeed; u.st.sprintT = Math.max(u.st.sprintT || 0, sec); u.st.surgeT = Math.max(u.st.surgeT || 0, sec); if (typeof onFeatureEvent === 'function' && (F.homebrews.length || u.t3)) onFeatureEvent(F, u, 'Action Surge', {}); };
     return { dmgAb: true,
     // Action Surge (Alert): a burst of attack and move speed at start of fight, on target switch, and on hitting a Staggered/Stunned foe.
     onStart(F, u) { burst(F, u, K.alert.seconds); if (u.t2 === 1 && K.t2.initiative) u.charge = u.maxCharge; },

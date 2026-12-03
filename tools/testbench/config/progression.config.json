@@ -90,7 +90,7 @@
     { "id": "hb_crusade_banner", "name": "Crusade Banner", "cat": "Feature", "rar": "Epic", "kw": "Smite", "text": "Whenever an ally triggers Smite, all allies gain 1d6 Ward and +10% Attack Speed for 3s." },
     { "id": "hb_shared_leylines", "name": "Shared Leylines", "cat": "Feature", "rar": "Rare", "kw": "Arcane Recovery", "text": "Whenever an ally triggers Arcane Recovery or casts as a Wizard, other allies gain +10 Charge." },
     { "id": "hb_pack_hunt", "name": "Pack Hunt", "cat": "Feature", "rar": "Uncommon", "kw": "Favored Foe", "text": "All allies deal +1d8 bonus damage and attack 15% faster against Hunter's Marked or Hexed foes." },
-    { "id": "hb_blood_thunder", "name": "Blood & Thunder", "cat": "Feature", "rar": "Epic", "kw": "Rage", "text": "Every 3 Rage stacks gained by your party gives all allies +1d8 on basic attacks this fight (max 3 stacks)." },
+    { "id": "hb_blood_thunder", "name": "Blood & Thunder", "cat": "Feature", "rar": "Epic", "kw": "Rage", "text": "Each time an ally triggers Rage, all allies gain +1d8 on basic attacks this fight (max 3 stacks)." },
     { "id": "hb_miracle_hour", "name": "Miracle Hour", "cat": "Feature", "rar": "Epic", "kw": "Channel Divinity", "text": "Triggering Channel Divinity (or a Cleric's first cast) grants all allies Advantage, 3d8 Ward, and +20 Charge." },
     { "id": "hb_primal_pack", "name": "Primal Pack", "cat": "Feature", "rar": "Rare", "kw": "Wild Shape", "text": "While any ally is in Wild Shape, all allies regenerate 2 HP/s and gain +2 AC." },
 

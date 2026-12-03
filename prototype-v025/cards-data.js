@@ -170,7 +170,7 @@ const HERO_CARDS = {
     abilityName: 'Gilded Bulwark',
     ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare/Epic item).',
     paths: [
-      { name: 'Delicious Hoard', text: 'In the shop, Gilthrax can eat an item he holds. It\u2019s destroyed; he keeps its ability scores for the run and gains max HP (Uncommon +6, Rare +12, Epic +18), and you get 25% of its price back.' },
+      { name: 'Delicious Hoard', text: 'Once per shop visit, Gilthrax can eat 1 equipped item. It\u2019s destroyed; he permanently keeps its ability scores plus bonus Max HP (Uncommon +6, Rare +12, Epic +18, Legendary +24), and refunds 25% gold.' },
       { name: 'Gilded Scales', text: 'Gain +2 AC and +1 SR for every item Gilthrax holds.' },
     ],
   },
