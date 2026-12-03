@@ -1307,7 +1307,34 @@
   }
 
   // ---------------- Render Screens ----------------
+  function syncBGM() {
+    if (!window.BB_BGM) return;
+    const act = S.run ? curAct(S.run) : 1;
+    const mode = (S.screen === 'fight' && S.fight && !S.fight.over) ? 'combat' : 'calm';
+    window.BB_BGM.setState(act, mode);
+  }
+  function musicBtnLabel() {
+    return (window.BB_BGM && !window.BB_BGM.enabled) ? '🔇🎵' : '🎵';
+  }
+  function toggleMusic() {
+    if (!window.BB_BGM) return;
+    window.BB_BGM.unlock();
+    window.BB_BGM.setEnabled(!window.BB_BGM.enabled);
+    syncBGM();
+    render();
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    const _unlockAudioOnce = () => {
+      if (window.BB_BGM) { window.BB_BGM.unlock(); syncBGM(); }
+      document.removeEventListener('pointerdown', _unlockAudioOnce);
+      document.removeEventListener('keydown', _unlockAudioOnce);
+    };
+    document.addEventListener('pointerdown', _unlockAudioOnce, { passive: true });
+    document.addEventListener('keydown', _unlockAudioOnce, { passive: true });
+  }
+
   function render() {
+    syncBGM();
     if (tipEl) tipEl.hidden = true;
     const app = $('#app');
     app.innerHTML = '';
@@ -1381,11 +1408,13 @@
         ${(run.homebrews && run.homebrews.length) ? `<span class="pill" ${tipAttr('Active Homebrew Rules', run.homebrews.map(h => HOMEBREWS[h.id] ? `${HOMEBREWS[h.id].name}: ${HOMEBREWS[h.id].text}` : h.id).join(' | '))}>✦ Rules ${run.homebrews.length}/${HOMEBREW_MAX}</span>` : ''}
         <span class="${piggyCls}" ${piggyTip}>${piggyTxt}</span>
         ${run.bargainElite ? '<span class="pill elite">+1 Elite (2x Gold)</span>' : ''}
+        <button class="btn sm" id="btnTopMusic" title="Toggle Background Music">${musicBtnLabel()}</button>
         <button class="btn sm" id="btnTopRules">Rules</button>
         <button class="btn sm" id="btnTopRestart">New Run</button>
       </div>
     `;
     $('#btnTopParty', bar).onclick = () => { S.modal = { kind: 'party' }; render(); };
+    $('#btnTopMusic', bar).onclick = toggleMusic;
     $('#btnTopRules', bar).onclick = () => { S.modal = { kind: 'rules' }; render(); };
     $('#btnTopRestart', bar).onclick = () => { cancelFightLoop(); S.screen = 'title'; S.modal = null; render(); };
     return bar;
@@ -1629,6 +1658,7 @@
         ${run.bargainElite ? '<span class="pill elite">+1 Elite (2x Gold)</span>' : ''}
       </div>
       <div class="shop-top-pill-group">
+        <button class="btn sm" id="btnShopMusic" title="Toggle Background Music">${musicBtnLabel()}</button>
         <button class="btn sm" id="btnShopTheme" title="Cycle Innkeeper / Shopkeeper theme backdrop">🎨 Theme</button>
         <button class="btn sm" id="btnShopRules">Rules</button>
         <button class="btn sm" id="btnShopRestart">New Run</button>
@@ -1636,6 +1666,7 @@
       </div>
     `;
     $('#btnShopParty', topHud).onclick = () => { S.modal = { kind: 'party' }; render(); };
+    $('#btnShopMusic', topHud).onclick = toggleMusic;
     $('#btnShopTheme', topHud).onclick = () => { S.shopThemeOffset = ((S.shopThemeOffset || 0) + 1) % Math.max(1, allKeepers.length); render(); };
     $('#btnShopRules', topHud).onclick = () => { S.modal = { kind: 'rules' }; render(); };
     $('#btnShopRestart', topHud).onclick = () => { cancelFightLoop(); S.screen = 'title'; S.modal = null; render(); };
@@ -1841,21 +1872,25 @@
     if (!isFight) {
       hudTR.innerHTML = `
         <button class="btn sm" id="btnBackShop">&larr; Shop</button>
+        <button class="btn sm" id="btnMusic" title="Toggle Background Music">${musicBtnLabel()}</button>
         <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
         <button class="btn primary" id="btnStartFight">⚔ Start Fight!</button>
       `;
       $('#btnBackShop', hudTR).onclick = () => { S.screen = 'shop'; render(); };
+      $('#btnMusic', hudTR).onclick = toggleMusic;
       $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
       $('#btnStartFight', hudTR).onclick = launchFight;
     } else if (S.autopsyInspect && S.lastRes) {
       const won = S.lastRes.result === 'win';
       hudTR.innerHTML = `
         <span class="pill" style="background:${won ? '#1e5c36' : '#7c1d18'};color:#fff;font-weight:800;">${won ? 'Victory' : 'Defeat'} · Autopsy</span>
+        <button class="btn sm" id="btnMusic" title="Toggle Background Music">${musicBtnLabel()}</button>
         <button class="btn sm ${S.showLog ? 'primary' : ''}" id="btnToggleLog">Log</button>
         <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
         <button class="btn sm" id="btnShowSummary">📊 Summary</button>
         <button class="btn primary sm" id="btnContinuePost">Continue &rarr;</button>
       `;
+      $('#btnMusic', hudTR).onclick = toggleMusic;
       $('#btnToggleLog', hudTR).onclick = () => { S.showLog = !S.showLog; render(); };
       $('#btnToggleInsp', hudTR).onclick = () => { S.showInspector = !S.showInspector; render(); };
       $('#btnShowSummary', hudTR).onclick = () => { S.autopsyInspect = false; S.modal = { kind: 'autopsy', res: S.lastRes }; render(); };
@@ -1868,6 +1903,7 @@
           <button class="btn sm ${!S.paused && S.speed === 2 ? 'active' : ''}" data-spd="2">2&times;</button>
           <button class="btn sm ${!S.paused && S.speed === 4 ? 'active' : ''}" data-spd="4">4&times;</button>
         </div>
+        <button class="btn sm" id="btnMusic" title="Toggle Background Music">${musicBtnLabel()}</button>
         <button class="btn sm" id="btnSound" title="Toggle SFX">${window.BB_SFX && !window.BB_SFX.enabled ? '🔇' : '🔊'}</button>
         <button class="btn sm ${S.showLog ? 'primary' : ''}" id="btnToggleLog">Log</button>
         <button class="btn sm ${S.showInspector ? 'primary' : ''}" id="btnToggleInsp">Inspect</button>
@@ -1877,6 +1913,7 @@
       hudTR.querySelectorAll('[data-spd]').forEach(b => {
         b.onclick = () => { S.paused = false; S.speed = Number(b.dataset.spd); render(); };
       });
+      $('#btnMusic', hudTR).onclick = toggleMusic;
       $('#btnSound', hudTR).onclick = () => {
         if (!window.BB_SFX) return;
         window.BB_SFX.setEnabled(!window.BB_SFX.enabled);
