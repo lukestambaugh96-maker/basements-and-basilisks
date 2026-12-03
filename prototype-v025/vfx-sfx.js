@@ -12,7 +12,7 @@
     master: null,
     noiseBuf: null,
     enabled: true,
-    volume: 0.55,
+    volume: 0.78,
     buckets: Object.create(null),
 
     init() {
@@ -306,6 +306,40 @@
         case 'summonPop':
           this.tone(360 * j, 0.14, 'triangle', 0.1 * v, 0, 1.75);
           this.tone(720 * j, 0.16, 'sine', 0.08 * v, 0.05, 1.2);
+          break;
+        case 'shopBuy':
+          // Crisp coin clink + warm register thump
+          this.tone(1180 * j, 0.09, 'sine', 0.16 * v, 0, 1.18);
+          this.tone(1760 * j, 0.14, 'sine', 0.14 * v, 0.055, 1.05);
+          this.tone(240, 0.08, 'triangle', 0.10 * v, 0, 0.6);
+          break;
+        case 'goldCount': {
+          const pitch = (opts && opts.pitch) ? opts.pitch : 1;
+          this.tone(920 * pitch * j, 0.055, 'sine', 0.11 * v, 0, 1.12);
+          this.tone(1380 * pitch, 0.06, 'triangle', 0.07 * v, 0.015, 1.04);
+          break;
+        }
+        case 'goldChime':
+          this.tone(1046, 0.14, 'sine', 0.14 * v, 0, 1.02);
+          this.tone(1318, 0.18, 'sine', 0.14 * v, 0.06, 1.02);
+          this.tone(1568, 0.24, 'triangle', 0.15 * v, 0.12, 1.04);
+          break;
+        case 'popupOpen':
+          this.noise(0.08, 0.07 * v, 'bandpass', 1400, 2600, 1.2, 0);
+          this.tone(523, 0.11, 'triangle', 0.10 * v, 0.01, 1.25);
+          this.tone(784, 0.14, 'sine', 0.09 * v, 0.05, 1.04);
+          break;
+        case 'popupClose':
+          this.tone(420, 0.09, 'triangle', 0.09 * v, 0, 0.65);
+          this.noise(0.06, 0.05 * v, 'lowpass', 900, 400, 1.0, 0);
+          break;
+        case 'tierUp':
+          // Triumphant 3-note ascending fanfare + shimmer
+          this.tone(523.25, 0.16, 'triangle', 0.16 * v, 0, 1.02);
+          this.tone(659.25, 0.18, 'triangle', 0.16 * v, 0.09, 1.02);
+          this.tone(783.99, 0.22, 'triangle', 0.17 * v, 0.18, 1.02);
+          this.tone(1046.5, 0.36, 'sine', 0.18 * v, 0.27, 1.04);
+          this.tone(1568, 0.30, 'sine', 0.09 * v, 0.30, 1.06);
           break;
         default:
           this.tone(440 * j, 0.09, 'triangle', 0.08 * v, 0, 0.8);
@@ -2389,13 +2423,14 @@
       3: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
     },
     enabled: true,
-    volume: 0.45,
+    volume: 0.28,
     unlocked: false,
     wantAct: 1,
     wantMode: 'calm', // 'calm' | 'combat'
     playingKey: null,
+    ctx: null,
     master: null,
-    pairs: Object.create(null), // key -> { calmEl, combatEl, calmGain, combatGain, useWebAudio, started }
+    pairs: Object.create(null), // key -> { calmEl, combatEl, calmGain, combatGain, useWebAudio }
     active: null,
     _syncTimer: 0,
     _fadeTimer: 0,
@@ -2424,14 +2459,22 @@
     },
 
     ensureMaster() {
-      if (!SFX.unlock() || !SFX.ctx) return false;
-      const ctx = SFX.ctx;
-      if (!this.master) {
-        this.master = ctx.createGain();
-        this.master.gain.value = this.enabled ? this.volume : 0;
-        this.master.connect(ctx.destination);
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.master) {
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.enabled ? this.volume : 0;
+          this.master.connect(this.ctx.destination);
+        }
+        return true;
+      } catch {
+        return false;
       }
-      return true;
     },
 
     _trackKeyFor(act) {
@@ -2456,9 +2499,9 @@
       const calmEl = mkEl(spec.calm);
       const combatEl = mkEl(spec.combat);
       let calmGain = null, combatGain = null, useWebAudio = false;
-      if (this.ensureMaster() && SFX.ctx && typeof SFX.ctx.createMediaElementSource === 'function') {
+      if (this.ensureMaster() && this.ctx && typeof this.ctx.createMediaElementSource === 'function') {
         try {
-          const ctx = SFX.ctx;
+          const ctx = this.ctx;
           const cSrc = ctx.createMediaElementSource(calmEl);
           const bSrc = ctx.createMediaElementSource(combatEl);
           calmGain = ctx.createGain();
@@ -2478,14 +2521,15 @@
     },
 
     isPlaying() {
-      return !!(this.active && !this.active.calmEl.paused && (!SFX.ctx || SFX.ctx.state === 'running'));
+      return !!(this.active && !this.active.calmEl.paused && (!this.ctx || this.ctx.state === 'running'));
     },
 
     unlock() {
       this.unlocked = true;
+      SFX.unlock();
       this.ensureMaster();
-      if (SFX.ctx && SFX.ctx.state === 'suspended') {
-        try { SFX.ctx.resume(); } catch {}
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch {}
       }
       if (this.enabled) this._sync();
     },
@@ -2493,8 +2537,8 @@
     setEnabled(on) {
       this.enabled = !!on;
       try { localStorage.setItem('bb_v025_music', this.enabled ? '1' : '0'); } catch {}
-      if (this.master && SFX.ctx) {
-        const now = SFX.ctx.currentTime;
+      if (this.master && this.ctx) {
+        const now = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(now);
         this.master.gain.setValueAtTime(this.master.gain.value, now);
         this.master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.25);
@@ -2522,8 +2566,8 @@
       const dur = fadeSec != null ? fadeSec : (this.wantMode === 'combat' ? 1.15 : 1.35);
       const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
       const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
-      if (p.useWebAudio && SFX.ctx) {
-        const now = SFX.ctx.currentTime;
+      if (p.useWebAudio && this.ctx) {
+        const now = this.ctx.currentTime;
         p.calmGain.gain.cancelScheduledValues(now);
         p.combatGain.gain.cancelScheduledValues(now);
         p.calmGain.gain.setValueAtTime(p.calmGain.gain.value, now);
@@ -2563,8 +2607,8 @@
       if (!this.enabled) return;
       const key = this._trackKeyFor(this.wantAct);
       if (this.active && this.playingKey === key) {
-        if (SFX.ctx && SFX.ctx.state === 'suspended') {
-          try { SFX.ctx.resume(); } catch {}
+        if (this.ctx && this.ctx.state === 'suspended') {
+          try { this.ctx.resume(); } catch {}
         }
         if (this.active.calmEl.paused) {
           try {
@@ -2589,8 +2633,8 @@
 
       const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
       const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
-      if (pair.useWebAudio && SFX.ctx) {
-        const now = SFX.ctx.currentTime;
+      if (pair.useWebAudio && this.ctx) {
+        const now = this.ctx.currentTime;
         pair.calmGain.gain.cancelScheduledValues(now);
         pair.combatGain.gain.cancelScheduledValues(now);
         pair.calmGain.gain.setValueAtTime(calmTarget, now);
