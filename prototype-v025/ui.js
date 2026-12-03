@@ -509,6 +509,7 @@
     run.rerollCost = 1;
     run.rerolled = false;
     run.shopRerolls = 0;
+    run.gilthraxAteShop = false;
     if (a === 3) rollAct3Shop(run);
     else if (a === 2) rollAct2Shop(run);
     else rollShop(run);
@@ -685,6 +686,7 @@
     run.campWard = false;
     run.bargainElite = false;
     run.extraCard = false;
+    run.gilthraxAteShop = false;
     run.homebrews = run.homebrews || [];
     run.boardMax = run.boardMax || ECON.boardMax;
     if (nextAct === 2) {
@@ -712,21 +714,38 @@
     S.selectedStashIdx = -1;
     render();
   }
-  // Delicious Hoard (Gilthrax path, cast pass 1): devour an equipped item for permanent scores and max HP, plus a small refund.
+  // Delicious Hoard (Gilthrax path, cast pass 1): devour 1 equipped item per shop visit for permanent scores and max HP, plus a small refund.
   function hoardOf(rec) { const c = HEROES[rec.id] && HEROES[rec.id].cfg && HEROES[rec.id].cfg.cast1; return rec.tier >= 2 && rec.t2 === 0 && c && c.hoard ? c.hoard : null; }
+  function devourPreview(rec, ir) {
+    const H = hoardOf(rec);
+    if (!H || !ir) return null;
+    const it = ITEMS[ir.id];
+    if (!it) return null;
+    const statParts = Object.entries(it.stats || {}).filter(([, v]) => v).map(([k, v]) => `+${v} ${k}`);
+    const hp = (H.hpByRarity && H.hpByRarity[it.rar]) || 0;
+    const refund = Math.floor((ir.paid || it.price || 0) * (H.refundShare || 0));
+    const permParts = statParts.concat(hp ? [`+${hp} HP`] : []);
+    const shortLabel = permParts.concat(refund ? [`+${refund}g`] : []).join(', ');
+    return { it, statParts, hp, refund, permParts, shortLabel };
+  }
   function devourItem(rec, idx) {
-    const H = hoardOf(rec); if (!H) return; const [ir] = rec.items.splice(idx, 1); if (!ir) return; const it = ITEMS[ir.id];
+    const H = hoardOf(rec); if (!H) return;
+    if (S.run && S.run.gilthraxAteShop) { toast('Gilthrax can only devour 1 item per shop visit!'); return; }
+    const ir = rec.items[idx]; if (!ir) return;
+    const prev = devourPreview(rec, ir);
+    rec.items.splice(idx, 1);
     rec.hoard = rec.hoard || { stats: {}, hp: 0, eaten: 0 };
-    for (const k in (it.stats || {})) rec.hoard.stats[k] = (rec.hoard.stats[k] || 0) + it.stats[k];
-    const hp = H.hpByRarity[it.rar] || 0; rec.hoard.hp += hp; rec.hoard.eaten++;
-    const refund = Math.floor((ir.paid || it.price) * H.refundShare); S.run.gold += refund;
-    const gain = Object.entries(it.stats || {}).map(([k, v]) => `+${v} ${k}`).concat(hp ? [`+${hp} max HP`] : []).join(', ');
-    toast(`Gilthrax devoured ${it.name}: ${gain} for the run${refund ? `, +${refund}g` : ''}`); render();
+    for (const k in (prev.it.stats || {})) rec.hoard.stats[k] = (rec.hoard.stats[k] || 0) + prev.it.stats[k];
+    rec.hoard.hp += prev.hp;
+    rec.hoard.eaten++;
+    if (S.run) { S.run.gold += prev.refund; S.run.gilthraxAteShop = true; }
+    toast(`Gilthrax devoured ${prev.it.name}: ${prev.permParts.join(', ')} permanently${prev.refund ? ` (+${prev.refund}g)` : ''}! (1/shop used)`);
+    render();
   }
   function hoardHTML(rec) {
     if (!rec.hoard || !rec.hoard.eaten) return '';
-    const parts = Object.entries(rec.hoard.stats).filter(([, v]) => v).map(([k, v]) => `+${v} ${k}`).concat(rec.hoard.hp ? [`+${rec.hoard.hp} HP`] : []);
-    return `<div class="small" style="color:#9a6b12;" ${tipAttr('Delicious Hoard', `${rec.hoard.eaten} item${rec.hoard.eaten > 1 ? 's' : ''} devoured. These bonuses last the whole run.`)}>Hoard: ${parts.join(', ')}</div>`;
+    const parts = Object.entries(rec.hoard.stats || {}).filter(([, v]) => v).map(([k, v]) => `+${v} ${k}`).concat(rec.hoard.hp ? [`+${rec.hoard.hp} HP`] : []);
+    return `<span class="scale-track-pill" ${tipAttr('Run Scaling · Delicious Hoard', `${rec.hoard.eaten} item${rec.hoard.eaten > 1 ? 's' : ''} devoured this run (1 per shop visit). Permanent stats kept for the entire campaign.`)}>🐉 Hoard (${rec.hoard.eaten}): ${parts.join(', ')}</span>`;
   }
   function sellStashItem(idx) {
     const [ir] = S.run.stash.splice(idx, 1);
@@ -1004,7 +1023,7 @@
     const pills = [];
     if (rec.id === 'dane' && rec.tier >= 2 && rec.t2 === 0) {
       const st = (rec.carry && rec.carry.duelStacks) || 0;
-      pills.push(`<span class="scale-track-pill" ${tipAttr('Run Scaling · Duelist', 'Permanent Smite bonus earned from Duel kills across the run.')}>⚔ Duelist: ${st} kills (+${st}d4 Radiant)</span>`);
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Run Scaling · Duelist', `Permanent Smite bonus earned from Duel kills across the run (${st}d4 Radiant ≈ +${Math.round(st * 2.5)} avg).`)}>⚔ Duelist: ${st} kills (+${st}d4 / ~${Math.round(st * 2.5)})</span>`);
     }
     if (rec.id === 'lady_malice') {
       const hp = (rec.carry && rec.carry.conquestHp) || 0;
@@ -1014,7 +1033,31 @@
     if (rec.id === 'gains' && rec.tier >= 2 && rec.t2 === 0) {
       const g = (run && run.gold) || 0;
       const bonus = 3 + Math.min(8, 2 * Math.floor(g / 10));
-      pills.push(`<span class="scale-track-pill" ${tipAttr('Live Scaling · Compound Interest', 'Bonus Gilded Beam dice from your current gold hoard.')}>💰 Hoard Bonus: +${bonus}d8 (${g}g)</span>`);
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Live Scaling · Compound Interest', `Bonus Gilded Beam dice from your current gold hoard (+${bonus}d8 ≈ +${Math.round(bonus * 4.5)} avg).`)}>💰 Hoard: +${bonus}d8 (${g}g)</span>`);
+    }
+    if (rec.id === 'tova' && rec.tier >= 2 && rec.t2 === 1) {
+      const g = (run && run.gold) || 0;
+      const bonus = Math.min(12, Math.floor(g / 10) * 2);
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Live Scaling · Golden Talons', 'Bonus Falcon damage from your current gold hoard (+2 per 10g, max +12).')}>🦅 Talons: +${bonus} dmg (${g}g)</span>`);
+    }
+    if (rec.id === 'toot' && rec.tier >= 2 && rec.t2 === 0) {
+      const g = (run && run.gold) || 0;
+      const bonus = Math.min(60, Math.floor(g / 5) * 3);
+      pills.push(`<span class="scale-track-pill" ${tipAttr('Live Scaling · Mint Condition', 'Bonus Coin Soldier HP from your current gold hoard (+3 HP per 5g, max +60).')}>🪙 Mint: +${bonus} HP (${g}g)</span>`);
+    }
+    if (rec.hoard && rec.hoard.eaten) {
+      pills.push(hoardHTML(rec));
+    }
+    if (rec.items && rec.items.length) {
+      for (const ir of rec.items) {
+        const it = ITEMS[ir.id];
+        if (it && it.scale) {
+          const w = ir.wins || 0;
+          const v = Math.min(it.scale.cap, it.scale.per * w);
+          const lbl = it.scale.f === 'as' ? `+${Math.round(v * 100)}% AS` : `+${v} dmg`;
+          pills.push(`<span class="scale-track-pill" ${tipAttr(`Item Scaling · ${it.name}`, `${w} win${w === 1 ? '' : 's'} equipped (${lbl} / cap ${it.scale.f === 'as' ? Math.round(it.scale.cap * 100) + '%' : it.scale.cap}).`)}>📈 ${esc(it.name)}: ${lbl} (${w}w)</span>`);
+        }
+      }
     }
     if (rec.train) {
       const tr = Object.entries(rec.train).filter(([, v]) => v > 0).map(([k, v]) => `+${v} ${k}`).join(', ');
@@ -1488,6 +1531,26 @@
     return c;
   }
 
+  function hbStackLabel(h, run) {
+    if (!h) return '';
+    const st = h.stacks || 0;
+    if (h.id === 'hb_surge_training') return `${st}w · +${4 + st * 4} dmg`;
+    if (h.id === 'hb_iron_con') return `${st}w · +${st * 4} HP/hero`;
+    if (h.id === 'hb_bounty_board') {
+      const g = (run && run.gold) || 0;
+      return `+${2 + Math.min(8, Math.floor(g / 20) * 2)} dmg (${g}g)`;
+    }
+    if (h.id === 'hb_quartermaster' && run) {
+      let n = 0;
+      for (const r of onBoard(run)) for (const ir of (r.items || [])) {
+        const it = ITEMS[ir.id];
+        if (it && (it.rar === 'Rare' || it.rar === 'Epic' || it.rar === 'Legendary')) n++;
+      }
+      return `${n} Rare+ (+${n * 18} HP)`;
+    }
+    return st > 0 ? `${st}x` : '';
+  }
+
   function renderActiveHomebrewStrip(run, mountEl) {
     const hbs = run.homebrews || [];
     const rate = curSellRate(run);
@@ -1500,13 +1563,11 @@
       const def = HOMEBREWS[h.id];
       if (!def) return;
       const refund = Math.max(1, Math.floor((h.paid || def.price || 15) * rate));
-      const stackTxt = h.stacks > 0
-        ? (h.id === 'hb_surge_training' ? `+${h.stacks * 4} dmg` : h.id === 'hb_iron_con' ? `+${h.stacks * 10} HP` : `${h.stacks}x`)
-        : '';
+      const stackTxt = hbStackLabel(h, run);
       const chip = el('span', 'hb-active-chip',
         `<span class="item-ico-inline">${homebrewIconSVG(def.cat, def.rar, 16)}</span> ${esc(def.name)}${stackTxt ? ` <span class="hb-stack-badge">${esc(stackTxt)}</span>` : ''} <button class="btn sm" style="padding:0 5px;font-size:11px;" data-sell-hb="${idx}">&times;</button>`);
       chip.setAttribute('data-tip-title', `${def.name} (${def.rar} · ${def.cat})`);
-      chip.setAttribute('data-tip-body', `${def.text}${stackTxt ? ` Current stacks: ${stackTxt}.` : ''} Click × to sell for +${refund}g (${sellPct}% refund).`);
+      chip.setAttribute('data-tip-body', `${def.text}${stackTxt ? ` Live bonus: ${stackTxt}.` : ''} Click × to sell for +${refund}g (${sellPct}% refund).`);
       $('[data-sell-hb]', chip).onclick = e => { e.stopPropagation(); sellHomebrewAt(idx); };
       mountEl.appendChild(chip);
     });
@@ -1579,7 +1640,6 @@
               ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(44,98,156,0.14);color:#1d4e85;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
             </div>
             ${runScalingHTML(rec, run)}
-            ${hoardHTML(rec)}
           </div>
         </div>
         <div class="item-slots" id="slots_${rec.uid}"></div>
@@ -1602,10 +1662,19 @@
           sc.setAttribute('data-tip-body', `${it.text} Click to unequip back to stash.`);
           sc.onclick = e => { e.stopPropagation(); unequipItem(rec, i); };
           slotsEl.appendChild(sc);
-          const HD = hoardOf(rec);
-          if (HD) { const gain = Object.entries(it.stats || {}).map(([k, v]) => `+${v} ${k}`).concat([`+${HD.hpByRarity[it.rar] || 0} max HP`]).join(', ');
-            const eb = el('button', 'btn sm', 'Eat'); eb.setAttribute('data-tip-title', `Devour ${it.name}`); eb.setAttribute('data-tip-body', `Destroy it. Gilthrax keeps ${gain} for the run, and you get ${Math.floor((ir.paid || it.price) * HD.refundShare)}g back.`);
-            eb.onclick = e => { e.stopPropagation(); devourItem(rec, i); }; slotsEl.appendChild(eb); }
+          const prev = devourPreview(rec, ir);
+          if (prev) {
+            const ate = !!run.gilthraxAteShop;
+            const eb = el('button', `btn sm${ate ? '' : ' emerald'}`, ate ? '🐉 Fed (1/shop)' : `🐉 Eat (${prev.shortLabel})`);
+            eb.disabled = ate;
+            eb.setAttribute('data-tip-title', ate ? 'Delicious Hoard (Used This Shop)' : `Devour ${it.name} (1 per Shop Visit)`);
+            const statLine = prev.statParts.length ? prev.statParts.join(', ') : 'None (this item has no ability scores)';
+            eb.setAttribute('data-tip-body', ate
+              ? 'Gilthrax already devoured an item this shop visit. Resets after your next fight.'
+              : `Destroys ${it.name} permanently. Gains: Ability Scores [${statLine}], Max HP [+${prev.hp} HP for ${it.rar}], Gold Refund [+${prev.refund}g]. Limit: 1 item per shop visit.`);
+            eb.onclick = e => { e.stopPropagation(); devourItem(rec, i); };
+            slotsEl.appendChild(eb);
+          }
         } else {
           slotsEl.appendChild(el('span', 'slot-chip empty', 'Empty slot'));
         }
@@ -4425,7 +4494,7 @@
         ${hbs.length ? `
           <div class="party-modal-strip mt-8">
             <span class="small" style="font-weight:800;color:#6e4a14;">✦ Active Homebrew Rules:</span>
-            ${hbs.map(h => { const d = HOMEBREWS[h.id]; return d ? `<span class="lcu-item-chip" ${tipAttr(d.name, d.text)}>${homebrewIconSVG(d.cat, d.rar, 14)} ${esc(d.name)}</span>` : ''; }).join('')}
+            ${hbs.map(h => { const d = HOMEBREWS[h.id]; const st = hbStackLabel(h, run); return d ? `<span class="lcu-item-chip" ${tipAttr(d.name, `${d.text}${st ? ` Live bonus: ${st}.` : ''}`)}>${homebrewIconSVG(d.cat, d.rar, 14)} ${esc(d.name)}${st ? ` <span class="hb-stack-badge">${esc(st)}</span>` : ''}</span>` : ''; }).join('')}
           </div>
         ` : ''}
         ${stash.length ? `
