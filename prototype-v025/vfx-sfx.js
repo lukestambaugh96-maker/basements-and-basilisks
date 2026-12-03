@@ -2380,7 +2380,203 @@
     ctx.restore();
   }
 
+  /* ==================== VERTICAL-LAYERING BGM ENGINE ==================== */
+  const BGM = {
+    // Act 3 currently uses Act 1 BGM until dedicated Act 3 stems are added.
+    TRACKS: {
+      1: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
+      2: { calm: 'assets/audio/act2_calm', combat: 'assets/audio/act2_combat' },
+      3: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
+    },
+    enabled: true,
+    volume: 0.42,
+    unlocked: false,
+    wantAct: 1,
+    wantMode: 'calm', // 'calm' | 'combat'
+    playingKey: null, // e.g. 'act1'
+    cache: Object.create(null), // url -> Promise<AudioBuffer>
+    master: null,
+    active: null, // { key, calmSrc, combatSrc, calmGain, combatGain }
+    _loadToken: 0,
+    _extOrder: null,
+
+    init() {
+      try {
+        const stored = localStorage.getItem('bb_v025_music');
+        if (stored === '0') this.enabled = false;
+      } catch {}
+    },
+
+    getExtOrder() {
+      if (this._extOrder) return this._extOrder;
+      let oggOk = false;
+      try {
+        const a = typeof Audio !== 'undefined' ? new Audio() : null;
+        if (a && a.canPlayType) {
+          const res = a.canPlayType('audio/ogg; codecs="vorbis"');
+          oggOk = res === 'probably' || res === 'maybe';
+        }
+      } catch {}
+      this._extOrder = oggOk ? ['.ogg', '.m4a'] : ['.m4a', '.ogg'];
+      return this._extOrder;
+    },
+
+    ensureMaster() {
+      if (!SFX.unlock() || !SFX.ctx) return false;
+      const ctx = SFX.ctx;
+      if (!this.master) {
+        this.master = ctx.createGain();
+        this.master.gain.value = this.enabled ? this.volume : 0;
+        this.master.connect(ctx.destination);
+      }
+      return true;
+    },
+
+    unlock() {
+      this.unlocked = true;
+      if (!this.ensureMaster()) return;
+      if (this.enabled) this._sync();
+    },
+
+    setEnabled(on) {
+      this.enabled = !!on;
+      try { localStorage.setItem('bb_v025_music', this.enabled ? '1' : '0'); } catch {}
+      if (this.master && SFX.ctx) {
+        const now = SFX.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(this.master.gain.value, now);
+        this.master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.25);
+      }
+      if (this.enabled && this.unlocked) this._sync();
+    },
+
+    setState(act, mode) {
+      const a = (act === 2 || act === 3) ? act : 1;
+      const m = mode === 'combat' ? 'combat' : 'calm';
+      const changed = (a !== this.wantAct) || (m !== this.wantMode);
+      this.wantAct = a;
+      this.wantMode = m;
+      if (!this.unlocked || !this.enabled) return;
+      if (changed || !this.active) this._sync();
+    },
+
+    _trackKeyFor(act) {
+      return act === 2 ? 'act2' : 'act1'; // Act 3 shares Act 1 pair seamlessly
+    },
+
+    async _loadBuffer(basePath) {
+      if (this.cache[basePath]) return this.cache[basePath];
+      const ctx = SFX.ctx;
+      if (!ctx || typeof fetch !== 'function') return null;
+      const exts = this.getExtOrder();
+      const prom = (async () => {
+        for (const ext of exts) {
+          try {
+            const resp = await fetch(basePath + ext);
+            if (!resp.ok) continue;
+            const arr = await resp.arrayBuffer();
+            const buf = await ctx.decodeAudioData(arr.slice(0));
+            if (buf) return buf;
+          } catch {}
+        }
+        return null;
+      })();
+      this.cache[basePath] = prom;
+      return prom;
+    },
+
+    _applyCrossfade(fadeSec) {
+      if (!this.active || !SFX.ctx) return;
+      const ctx = SFX.ctx;
+      const now = ctx.currentTime;
+      const dur = fadeSec != null ? fadeSec : (this.wantMode === 'combat' ? 1.15 : 1.35);
+      const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
+      const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
+      const { calmGain, combatGain } = this.active;
+      calmGain.gain.cancelScheduledValues(now);
+      combatGain.gain.cancelScheduledValues(now);
+      calmGain.gain.setValueAtTime(calmGain.gain.value, now);
+      combatGain.gain.setValueAtTime(combatGain.gain.value, now);
+      calmGain.gain.linearRampToValueAtTime(calmTarget, now + dur);
+      combatGain.gain.linearRampToValueAtTime(combatTarget, now + dur);
+    },
+
+    _stopActive(fadeSec = 0.65) {
+      const prev = this.active;
+      this.active = null;
+      this.playingKey = null;
+      if (!prev || !SFX.ctx) return;
+      const ctx = SFX.ctx;
+      const now = ctx.currentTime;
+      try {
+        prev.calmGain.gain.cancelScheduledValues(now);
+        prev.combatGain.gain.cancelScheduledValues(now);
+        prev.calmGain.gain.setValueAtTime(prev.calmGain.gain.value, now);
+        prev.combatGain.gain.setValueAtTime(prev.combatGain.gain.value, now);
+        prev.calmGain.gain.linearRampToValueAtTime(0, now + fadeSec);
+        prev.combatGain.gain.linearRampToValueAtTime(0, now + fadeSec);
+        const stopAt = now + fadeSec + 0.06;
+        prev.calmSrc.stop(stopAt);
+        prev.combatSrc.stop(stopAt);
+      } catch {}
+    },
+
+    async _sync() {
+      if (!this.ensureMaster() || !SFX.ctx) return;
+      const key = this._trackKeyFor(this.wantAct);
+      if (this.active && this.playingKey === key) {
+        this._applyCrossfade();
+        return;
+      }
+      const token = ++this._loadToken;
+      const spec = this.TRACKS[this.wantAct] || this.TRACKS[1];
+      const [calmBuf, combatBuf] = await Promise.all([
+        this._loadBuffer(spec.calm),
+        this._loadBuffer(spec.combat),
+      ]);
+      if (token !== this._loadToken || !calmBuf || !combatBuf || !SFX.ctx) return;
+      if (this.active && this.playingKey === key) {
+        this._applyCrossfade();
+        return;
+      }
+      this._stopActive(0.65);
+
+      const ctx = SFX.ctx;
+      const t0 = ctx.currentTime + 0.06;
+      const calmSrc = ctx.createBufferSource();
+      const combatSrc = ctx.createBufferSource();
+      calmSrc.buffer = calmBuf;
+      combatSrc.buffer = combatBuf;
+      calmSrc.loop = true;
+      combatSrc.loop = true;
+
+      const calmGain = ctx.createGain();
+      const combatGain = ctx.createGain();
+      calmGain.gain.setValueAtTime(0, t0);
+      combatGain.gain.setValueAtTime(0, t0);
+
+      calmSrc.connect(calmGain);
+      combatSrc.connect(combatGain);
+      calmGain.connect(this.master);
+      combatGain.connect(this.master);
+
+      // Start both stems at the exact same AudioContext timestamp for sample-accurate sync!
+      calmSrc.start(t0);
+      combatSrc.start(t0);
+
+      this.active = { key, calmSrc, combatSrc, calmGain, combatGain };
+      this.playingKey = key;
+
+      const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
+      const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
+      calmGain.gain.linearRampToValueAtTime(calmTarget, t0 + 0.9);
+      combatGain.gain.linearRampToValueAtTime(combatTarget, t0 + 0.9);
+    },
+  };
+  BGM.init();
+
   root.BB_SFX = SFX;
+  root.BB_BGM = BGM;
   root.BB_HERO_FX = HERO_FX;
   root.BB_CombatFX = CombatFXManager;
   root.BB_resolveHeroFx = resolveHeroFx;
