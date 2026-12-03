@@ -173,8 +173,10 @@
     selectedStashIdx: -1,
     selectedDeployUid: null,
     draggingUid: null,
+    dragPos: null,
     inspectTarget: null, // { kind: 'hero'|'enemy'|'unit', data }
     modal: null, // { kind, ... }
+    _lastModalKind: null,
     choices: [],
     choiceSub: null,
     fight: null,
@@ -407,6 +409,7 @@
       <button class="btn primary" style="min-width:140px;" data-ep-ok>${esc(o.cta || 'Continue')}</button>
     `;
     const close = () => {
+      playSfx('popupClose');
       document.removeEventListener('keydown', onKey);
       bg.remove();
       S.popupOpen = false;
@@ -422,6 +425,7 @@
     bg.onclick = e => { if (e.target === bg) close(); };
     bg.appendChild(card);
     document.body.appendChild(bg);
+    playSfx('popupOpen');
   }
 
   // ---------------- 3-Act Metadata & Locked Testbench Engine Bridge ----------------
@@ -559,6 +563,7 @@
       run.boardMax = o.kind === 'slot5' ? 5 : 4;
       const b = onBench(run)[0];
       if (b) curAutoPlace(run, b, false);
+      playSfx('shopBuy');
       return { ok: true, slotExpanded: run.boardMax };
     }
     if (o.kind === 'homebrew') {
@@ -567,11 +572,13 @@
       if (run.homebrews.length >= HOMEBREW_MAX) return { ok: false, why: `Homebrew slots full (${HOMEBREW_MAX}/${HOMEBREW_MAX}). Sell one first to pivot!` };
       run.gold -= p; o.sold = true;
       addHomebrew(run, o.id, p);
+      playSfx('shopBuy');
       return { ok: true, homebrewId: o.id };
     }
     if (o.kind === 'item') {
       run.gold -= p; o.sold = true;
       run.stash.push({ id: o.id, wins: 0, paid: p });
+      playSfx('shopBuy');
       return { ok: true, itemId: o.id };
     }
     if (o.kind === 'hero') {
@@ -586,6 +593,7 @@
         owned.tier++;
         owned.copies = owned.tier === 2 ? 2 : owned.tier === 3 ? 4 : 8;
         owned.spent = (owned.spent || 0) + p;
+        playSfx('shopBuy');
         if (owned.tier === 2) { run.rankUps = (run.rankUps || 0) + 1; return { ok: true, rankUp: owned, needPath: owned }; }
         if (owned.tier === 3) { run.t3RankUps = (run.t3RankUps || 0) + 1; return { ok: true, rankUp: owned, needClassBoon: owned }; }
         if (owned.tier === 4) { run.t4RankUps = (run.t4RankUps || 0) + 1; return { ok: true, rankUp: owned, needEpicBoon: owned }; }
@@ -599,6 +607,7 @@
       };
       run.roster.push(rec);
       curAutoPlace(run, rec, false);
+      playSfx('shopBuy');
       return {
         ok: true,
         recruited: rec,
@@ -1350,6 +1359,11 @@
   }
 
   // ---------------- Render Screens ----------------
+  function playSfx(kind, opts) {
+    if (!window.BB_SFX) return;
+    window.BB_SFX.unlock();
+    window.BB_SFX.play(kind, Object.assign({ ui: true }, opts));
+  }
   function syncBGM() {
     if (!window.BB_BGM) return;
     const act = S.run ? curAct(S.run) : 1;
@@ -1368,6 +1382,7 @@
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
     const _unlockAudio = () => {
+      if (window.BB_SFX) window.BB_SFX.unlock();
       if (!window.BB_BGM) return;
       if (!window.BB_BGM.enabled) return;
       if (!window.BB_BGM.isPlaying()) {
@@ -1382,6 +1397,19 @@
 
   function render() {
     syncBGM();
+    const curModalKind = S.modal ? S.modal.kind : null;
+    if (curModalKind !== S._lastModalKind) {
+      if (curModalKind) {
+        if (curModalKind === 'path' || curModalKind === 'classBoon' || curModalKind === 'epicBoon') {
+          playSfx('tierUp');
+        } else {
+          playSfx('popupOpen');
+        }
+      } else {
+        playSfx('popupClose');
+      }
+      S._lastModalKind = curModalKind;
+    }
     if (tipEl) tipEl.hidden = true;
     const app = $('#app');
     app.innerHTML = '';
@@ -2239,10 +2267,15 @@
     const m = cellMetrics(canvas);
     return { cx: m.ox + (gx + 0.5) * m.cw, cy: m.oy + (gy + 0.5) * m.ch };
   }
-  function pointerToCell(canvas, e) {
+  function pointerToCanvasPx(canvas, e) {
     const rect = canvas.getBoundingClientRect();
-    const px = (e.clientX - rect.left) * (canvas.width / rect.width);
-    const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height),
+    };
+  }
+  function pointerToCell(canvas, e) {
+    const { x: px, y: py } = pointerToCanvasPx(canvas, e);
     const m = cellMetrics(canvas);
     const gx = Math.floor((px - m.ox) / m.cw);
     const gy = Math.floor((py - m.oy) / m.ch);
@@ -2269,6 +2302,9 @@
         if (heroAt) {
           S.selectedDeployUid = heroAt.uid;
           S.draggingUid = heroAt.uid;
+          const px = pointerToCanvasPx(canvas, e);
+          S.dragPos = { x: px.x, y: px.y, gx: cell.x, gy: cell.y };
+          if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
           S.inspectTarget = { kind: 'rec', data: heroAt };
           revealInspector();
           drawDeployCanvas();
@@ -2295,12 +2331,31 @@
       }
     };
 
+    canvas.onpointermove = e => {
+      if (S.screen !== 'deploy' || !S.draggingUid) return;
+      const px = pointerToCanvasPx(canvas, e);
+      const cell = pointerToCell(canvas, e);
+      S.dragPos = { x: px.x, y: px.y, gx: cell ? cell.x : -1, gy: cell ? cell.y : -1 };
+      drawDeployCanvas();
+    };
+
+    canvas.onpointercancel = () => {
+      if (!S.draggingUid) return;
+      S.draggingUid = null;
+      S.dragPos = null;
+      drawDeployCanvas();
+    };
+
     canvas.onpointerup = e => {
       if (S.screen !== 'deploy' || !S.draggingUid) return;
       const cell = pointerToCell(canvas, e);
       const rec = onBoard(S.run).find(r => r.uid === S.draggingUid);
       S.draggingUid = null;
-      if (!cell || !rec || !cellOpenForRun(S.run, cell.x, cell.y)) return;
+      S.dragPos = null;
+      if (!cell || !rec || !cellOpenForRun(S.run, cell.x, cell.y)) {
+        drawDeployCanvas();
+        return;
+      }
       const other = onBoard(S.run).find(r => r.uid !== rec.uid && r.pos && r.pos.x === cell.x && r.pos.y === cell.y);
       if (other) {
         const old = rec.pos;
@@ -2638,7 +2693,7 @@
   }
 
   function drawUnitToken(ctx, opts) {
-    const { cx, cy: rawCy, r, side, id, name, tier, hp, maxHp, dispHp, ward, formHp, charge, maxCharge, selected, unit, flash, castGlow, cellSize } = opts;
+    const { cx, cy: rawCy, r, side, id, name, tier, hp, maxHp, dispHp, ward, formHp, charge, maxCharge, selected, unit, flash, castGlow, cellSize, targetAngle } = opts;
     const cs = cellSize || (r / 0.345);
     const isAir = !!(unit && unit.st && unit.st.airborne > 0);
     // Scoot the portrait icon lower in its cell so a larger healthbar + name fit cleanly inside the top of the cell
@@ -2944,6 +2999,30 @@
         ctx.fillText(txt, px + 3, py + 3.8);
       });
     }
+
+    // Target-facing directional chevron pointing toward the unit's current target
+    if (typeof targetAngle === 'number' && !isNaN(targetAngle)) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(targetAngle);
+      const tipX = r + 13;
+      const baseX = r + 1.5;
+      const notchX = r + 5.2;
+      const wingY = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(tipX, 0);
+      ctx.lineTo(baseX, -wingY);
+      ctx.lineTo(notchX, 0);
+      ctx.lineTo(baseX, wingY);
+      ctx.closePath();
+      ctx.fillStyle = side === 'H' ? '#ffe066' : '#ff644e';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -2957,6 +3036,7 @@
     const m = cellMetrics(canvas);
     const cellSize = Math.min(m.cw, m.ch);
     const r = cellSize * 0.425;
+    const dragRec = (S.draggingUid && S.dragPos) ? onBoard(S.run).find(x => x.uid === S.draggingUid) : null;
 
     // Range preview for selected hero
     const sel = onBoard(S.run).find(x => x.uid === S.selectedDeployUid);
@@ -2975,15 +3055,34 @@
       ctx.restore();
     }
 
+    // Destination / swap tile highlight while dragging a hero
+    if (dragRec && S.dragPos.gx >= 0 && S.dragPos.gy >= 0) {
+      const gx = S.dragPos.gx, gy = S.dragPos.gy;
+      const valid = cellOpenForRun(S.run, gx, gy);
+      const occupied = valid && onBoard(S.run).some(x => x.uid !== dragRec.uid && x.pos && x.pos.x === gx && x.pos.y === gy);
+      ctx.save();
+      ctx.fillStyle = valid ? (occupied ? 'rgba(110, 200, 255, 0.24)' : 'rgba(245, 203, 105, 0.28)') : 'rgba(220, 64, 64, 0.22)';
+      ctx.fillRect(m.ox + gx * m.cw + 2, m.oy + gy * m.ch + 2, m.cw - 4, m.ch - 4);
+      ctx.strokeStyle = valid ? (occupied ? '#6ec8ff' : '#f5cb69') : 'rgba(220, 64, 64, 0.8)';
+      ctx.lineWidth = 3;
+      if (occupied) ctx.setLineDash([7, 5]);
+      ctx.strokeRect(m.ox + gx * m.cw + 3, m.oy + gy * m.ch + 3, m.cw - 6, m.ch - 6);
+      ctx.restore();
+    }
+
     for (const rec of onBoard(S.run)) {
       if (!rec.pos) continue;
       const st = previewStats(rec);
       const { cx, cy } = cellCenter(canvas, rec.pos.x, rec.pos.y);
+      const isDragged = !!(dragRec && rec.uid === dragRec.uid);
+      ctx.save();
+      if (isDragged) ctx.globalAlpha = 0.30;
       drawUnitToken(ctx, {
         cx, cy, r, cellSize, side: 'H', id: rec.id, name: HEROES[rec.id].name,
         tier: rec.tier, hp: st.hp, maxHp: st.hp, dispHp: st.hp, ward: 0, formHp: 0,
-        charge: st.sc, maxCharge: st.maxCharge, selected: rec.uid === S.selectedDeployUid,
+        charge: st.sc, maxCharge: st.maxCharge, selected: !isDragged && rec.uid === S.selectedDeployUid,
       });
+      ctx.restore();
     }
 
     for (const en of enc.enemies) {
@@ -2994,6 +3093,34 @@
         cx, cy, r, cellSize, side: 'E', id: en.id, name: e.name, tier: 1,
         hp, maxHp: hp, dispHp: hp, ward: 0, formHp: 0, charge: 0, maxCharge: 100, selected: false,
       });
+    }
+
+    // Live dragged hero icon floating under the cursor/finger
+    if (dragRec && S.dragPos) {
+      const st = previewStats(dragRec);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      drawUnitToken(ctx, {
+        cx: S.dragPos.x,
+        cy: S.dragPos.y - cellSize * 0.11,
+        r: r * 1.08,
+        cellSize,
+        side: 'H',
+        id: dragRec.id,
+        name: HEROES[dragRec.id].name,
+        tier: dragRec.tier,
+        hp: st.hp,
+        maxHp: st.hp,
+        dispHp: st.hp,
+        ward: 0,
+        formHp: 0,
+        charge: st.sc,
+        maxCharge: st.maxCharge,
+        selected: true,
+      });
+      ctx.restore();
     }
   }
 
@@ -3368,7 +3495,7 @@
       }
     }
 
-    // Draw units + persistent state-driven unit auras/statuses
+    // First pass: smoothly interpolate visual positions for all alive units so target angles are exact
     for (const u of F.units) {
       if (!u.alive) continue;
       let v = S.visUnits.get(u.fid);
@@ -3383,16 +3510,29 @@
       v.ly *= Math.max(0, 1 - dtReal * 13);
       v.flash = Math.max(0, (v.flash || 0) - dtReal * 5.2);
       v.castGlow = Math.max(0, (v.castGlow || 0) - dtReal * 2.2);
+    }
 
+    // Second pass: draw units + target-facing chevrons + persistent state-driven unit auras/statuses
+    for (const u of F.units) {
+      if (!u.alive) continue;
+      const v = S.visUnits.get(u.fid);
       const bob = F.over ? 0 : Math.sin(F.t * 4.2 + u.fid * 1.7) * 1.4;
       const { cx, cy } = cc(v.x, v.y);
       const tx = cx + v.lx, ty = cy + v.ly + bob;
+      let targetAngle = null;
+      if (!F.over && u.target && u.target.alive) {
+        const tv = S.visUnits.get(u.target.fid);
+        const tc = cc(tv ? tv.x : u.target.x, tv ? tv.y : u.target.y);
+        const dx = tc.cx - tx;
+        const dy = tc.cy - ty;
+        if (Math.hypot(dx, dy) > 1) targetAngle = Math.atan2(dy, dx);
+      }
       drawUnitToken(ctx, {
         cx: tx, cy: ty, r, cellSize, side: u.side, id: u.id, name: u.name,
         tier: u.tier, hp: u.hp, maxHp: u.maxHp, dispHp: v.dispHp, ward: u.ward, formHp: u.formHp || 0,
         charge: u.charge, maxCharge: u.maxCharge,
         selected: S.inspectTarget && S.inspectTarget.kind === 'unit' && S.inspectTarget.data === u,
-        unit: u, flash: v.flash, castGlow: v.castGlow,
+        unit: u, flash: v.flash, castGlow: v.castGlow, targetAngle,
       });
       if (window.BB_PersistentFX) window.BB_PersistentFX.drawUnit(ctx, u, tx, ty + cellSize * 0.11, r, F.t);
     }
@@ -4363,17 +4503,24 @@
       const res = m.res;
       const win = res.result === 'win';
       const maxVal = Math.max(1, ...res.heroes.map(h => Math.max(h.dmg, h.heal + h.ward, h.taken)));
+      const totalGold = win
+        ? ((res.gold || 0) + (res.interest || 0) + (res.combatGold || 0))
+        : (res.freeLoss ? (res.piggyPayout || 0) : 0);
       const goldLine = win
         ? `+${res.gold}g win · +${res.interest}g interest${res.combatGold ? ` · +${res.combatGold}g combat drops` : ''}${res.piggy ? ` · +${res.piggy}g piggy` : ''}`
         : (res.freeLoss ? `Piggy Bank broke! Paid out +${res.piggyPayout}g — retry after shopping.` : 'Second loss — your run has ended.');
+      const shouldAnimateGold = totalGold > 0 && !res._goldAnimated;
 
       box.innerHTML = `
-        <div class="row between">
+        <div class="row between" style="align-items:flex-start;gap:12px;">
           <div>
             <div class="sec-label">Act ${res.act || curAct(S.run)} · Fight ${res.fight + 1} Complete · ${res.t.toFixed(1)}s</div>
             <h2 class="serif" style="font-size:24px;color:${win ? 'var(--emerald)' : 'var(--crimson)'};">${win ? 'Victory!' : (res.freeLoss ? 'Defeat — Piggy Bank Saved You!' : 'Defeat')}</h2>
           </div>
-          <span class="pill gold" style="background:#261e14;color:#ffe6a6;">${esc(goldLine)}</span>
+          <div style="text-align:right;">
+            ${totalGold > 0 ? `<div id="autopsyGoldWrap" style="font-family:var(--serif);font-size:24px;font-weight:900;color:#d99418;line-height:1.1;text-shadow:0 1px 0 rgba(0,0,0,0.22);transition:transform .16s cubic-bezier(.22,1.4,.36,1);">+<span id="autopsyGoldCount">${shouldAnimateGold ? 0 : totalGold}</span>g <span style="font-size:13px;font-weight:700;color:var(--muted);">earned</span></div>` : ''}
+            <span class="pill gold" style="background:#261e14;color:#ffe6a6;margin-top:4px;display:inline-block;">${esc(goldLine)}</span>
+          </div>
         </div>
         <div class="mt-12">
           ${res.heroes.map(h => `
@@ -4401,6 +4548,40 @@
           <button class="btn primary lg" id="btnContinue">Continue &rarr;</button>
         </div>
       `;
+      if (shouldAnimateGold) {
+        res._goldAnimated = true;
+        const countEl = $('#autopsyGoldCount', box);
+        const wrapEl = $('#autopsyGoldWrap', box);
+        const durMs = Math.min(1050, Math.max(550, totalGold * 28));
+        const startT = performance.now();
+        let lastVal = 0;
+        let lastTickAt = 0;
+        const stepGold = (now) => {
+          if (!countEl || !countEl.isConnected) return;
+          const p = Math.min(1, (now - startT) / durMs);
+          const eased = 1 - Math.pow(1 - p, 2.4);
+          const curVal = Math.round(eased * totalGold);
+          if (curVal !== lastVal) {
+            countEl.textContent = String(curVal);
+            lastVal = curVal;
+            if (p < 1 && now - lastTickAt >= 65) {
+              lastTickAt = now;
+              playSfx('goldCount', { pitch: 0.92 + 0.48 * p });
+            }
+          }
+          if (p < 1) {
+            requestAnimationFrame(stepGold);
+          } else {
+            countEl.textContent = String(totalGold);
+            playSfx('goldChime');
+            if (wrapEl) {
+              wrapEl.style.transform = 'scale(1.18)';
+              setTimeout(() => { if (wrapEl.isConnected) wrapEl.style.transform = 'scale(1)'; }, 180);
+            }
+          }
+        };
+        requestAnimationFrame(stepGold);
+      }
       const enterAutopsyBoard = (heroId) => {
         S.autopsyInspect = true;
         S.modal = null;
