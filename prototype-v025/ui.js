@@ -1324,17 +1324,13 @@
     render();
   }
   if (typeof document !== 'undefined' && document.addEventListener) {
-    const _unlockAudio = () => {
-      if (!window.BB_BGM) return;
-      if (!window.BB_BGM.enabled) return;
-      if (!window.BB_BGM.isPlaying()) {
-        window.BB_BGM.unlock();
-        syncBGM();
-      }
+    const _unlockAudioOnce = () => {
+      if (window.BB_BGM) { window.BB_BGM.unlock(); syncBGM(); }
+      document.removeEventListener('pointerdown', _unlockAudioOnce);
+      document.removeEventListener('keydown', _unlockAudioOnce);
     };
-    document.addEventListener('click', _unlockAudio, { passive: true });
-    document.addEventListener('touchend', _unlockAudio, { passive: true });
-    document.addEventListener('keydown', _unlockAudio, { passive: true });
+    document.addEventListener('pointerdown', _unlockAudioOnce, { passive: true });
+    document.addEventListener('keydown', _unlockAudioOnce, { passive: true });
   }
 
   function render() {
