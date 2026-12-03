@@ -2455,3 +2455,94 @@ body {
 .autopsy-clickable:hover {
   background: rgba(186, 134, 46, 0.14);
 }
+
+/* ---------- v0.25 UI Polish: Party Button/Modal, Left Portrait Keyword Rail, Larger Combat UI ---------- */
+.party-quick-btn {
+  background: linear-gradient(180deg, #f3e2bc, #dec28a) !important;
+  color: #2b1a06 !important;
+  border: 1.5px solid #9c6e24 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(42, 26, 8, 0.16);
+}
+.party-quick-btn:hover {
+  background: linear-gradient(180deg, #faeac6, #e8cb92) !important;
+  border-color: #b88228 !important;
+}
+
+.modal-box.modal-box-wide {
+  max-width: 1120px;
+}
+.party-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.party-modal-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(35, 26, 18, 0.06);
+  border: 1px solid rgba(124, 88, 34, 0.28);
+}
+
+/* Circular Keyword Icon Rail on Left Border of Hero Portrait */
+.hc-kw-rail {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hc-kw-pip {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #e2b858;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.65);
+  cursor: help;
+  transition: transform 0.12s ease;
+}
+.hc-kw-pip:hover {
+  transform: scale(1.16);
+}
+
+/* Slightly Larger Combat UI Controls & Panels */
+.hud-float {
+  padding: 8px 13px !important;
+  gap: 10px !important;
+}
+.hud-float .btn.sm {
+  font-size: 13px !important;
+  padding: 6px 11px !important;
+}
+.hud-enc-title {
+  font-size: 16px !important;
+}
+.hud-enc-sub {
+  font-size: 12.5px !important;
+}
+.hud-clock {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+}
+.hud-inspector {
+  width: min(376px, 34vw) !important;
+}
+.hud-log-drawer {
+  width: min(470px, 44vw) !important;
+  max-height: 255px !important;
+}
+.hud-log-drawer .combat-log {
+  max-height: 205px !important;
+  font-size: 12.5px !important;
+}
