@@ -379,6 +379,31 @@
       "medium": 1,
       "big": 1,
       "nuke": 1
-    }
+    },
+    "rules.statuses.burnStacks": false,
+    "heroes.bram.cast2": null,
+    "heroes.bram.ac": 17,
+    "heroes.bram.stats.CON": 16,
+    "heroes.juniper.cast2": null,
+    "heroes.juniper.chargeToCast": 100,
+    "heroes.laurel.cast2": null,
+    "heroes.vela.cast2": null,
+    "heroes.zark.cast2": null,
+    "heroes.arthur.cast2": null,
+    "heroes.pillar.cast2": null,
+    "heroes.durn.cast2": null,
+    "heroes.falcorn.cast2": null,
+    "heroes.kaska.cast1": null,
+    "heroes.rico.cast1": null,
+    "heroes.naill.stats.CON": 12,
+    "heroes.naill.ac": 15,
+    "heroes.lumen.ability.damage": {
+      "dice": "2d4",
+      "perTier": true,
+      "low": "-1",
+      "high": "+1"
+    },
+    "heroes.lumen.abilityMods": [],
+    "heroes.cinder.abilityMods": []
   }
 }

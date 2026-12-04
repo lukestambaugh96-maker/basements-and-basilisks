@@ -308,8 +308,16 @@ function onBeforeControlHook(F, src, t, kind, dur) {
 
 function onAddBurnHook(F, src, t, v) {
   if (!src || src.side !== 'H' || !hasHb(F, 'hb_wildfire_pitch')) return;
-  t.st.burn += 3;
-  t.st.burnT += 1;
+  if (t.st.burns && t.st.burns.length) {
+    const last = t.st.burns[t.st.burns.length - 1];
+    last.v += 3;
+    last.until += 1;
+    t.st.burn = t.st.burns.reduce((a, b) => a + b.v, 0);
+    t.st.burnT = Math.max(t.st.burnT || 0, last.until - F.t);
+  } else {
+    t.st.burn += 3;
+    t.st.burnT += 1;
+  }
   if (!F._wfTick) {
     F._wfTick = true;
     try { dealDamage(F, src, t, rollDice(2, 6), 'magic', { dot: 'burn' }); } finally { F._wfTick = false; }
@@ -486,7 +494,7 @@ function onStrikeBonusHook(F, u, t, crit, o) {
   let extra = 0;
   // Homebrew: Surge Training
   const hbSurge = getHb(F, 'hb_surge_training');
-  if (hbSurge && u._inSurge) {
+  if (hbSurge && (u._inSurge || (u.id === 'arthur' && u.st && u.st.hasteT > 0))) {
     extra += rollDice(1, 6, crit) + 4 + (hbSurge.stacks || 0) * 4;
     u.st.haste = Math.max(u.st.haste || 0, 0.1);
     u.st.hasteT = Math.max(u.st.hasteT || 0, 3);
@@ -503,7 +511,7 @@ function onStrikeBonusHook(F, u, t, crit, o) {
     const b = u.t3;
     if (b === 'rng_colossus' && t.hp < t.maxHp * 0.75) extra += rollDice(2, 8, crit);
     if (b === 'rog_opportunist' && (controlled(t) || t.hp < t.maxHp * 0.6)) extra += rollDice(1, 8, crit);
-    if (b === 'brb_reckless' && (u.rage || 0) >= 1) extra += rollDice(2, 8, crit);
+    if (b === 'brb_reckless' && ((u.rage || 0) >= 1 || (u.st && u.st.rageT > 0))) extra += rollDice(2, 8, crit);
     if (b === 'brb_brutal_crit' && (crit || RNG() < 0.15)) { extra += rollDice(3, 8); u.rage = (u.rage || 0) + 2; if (F.homebrews.length) onFeatureEvent(F, u, 'Rage', {}); }
     if (b === 'rog_assassinate' && (u.counters.assassUsed || 0) < 2) { u.counters.assassUsed = (u.counters.assassUsed || 0) + 1; extra += rollDice(3, 6, true); }
   }
@@ -622,7 +630,7 @@ function onFeatureEvent(F, u, feature, ctx) {
   }
   if (feature === 'Rage' && hasHb(F, 'hb_blood_thunder')) {
     F.hbState.partyRage = (F.hbState.partyRage || 0) + 1;
-    F.hbState.btStacks = Math.min(3, Math.floor(F.hbState.partyRage / 3));
+    F.hbState.btStacks = Math.min(3, F.hbState.partyRage);
   }
   if (feature === 'Channel Divinity' && hasHb(F, 'hb_miracle_hour') && !(F.hbState._mirCd > F.t)) {
     F.hbState._mirCd = F.t + 1;

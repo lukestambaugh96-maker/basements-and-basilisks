@@ -12,7 +12,7 @@
     master: null,
     noiseBuf: null,
     enabled: true,
-    volume: 0.55,
+    volume: 0.78,
     buckets: Object.create(null),
 
     init() {
@@ -306,6 +306,40 @@
         case 'summonPop':
           this.tone(360 * j, 0.14, 'triangle', 0.1 * v, 0, 1.75);
           this.tone(720 * j, 0.16, 'sine', 0.08 * v, 0.05, 1.2);
+          break;
+        case 'shopBuy':
+          // Crisp coin clink + warm register thump
+          this.tone(1180 * j, 0.09, 'sine', 0.16 * v, 0, 1.18);
+          this.tone(1760 * j, 0.14, 'sine', 0.14 * v, 0.055, 1.05);
+          this.tone(240, 0.08, 'triangle', 0.10 * v, 0, 0.6);
+          break;
+        case 'goldCount': {
+          const pitch = (opts && opts.pitch) ? opts.pitch : 1;
+          this.tone(920 * pitch * j, 0.055, 'sine', 0.11 * v, 0, 1.12);
+          this.tone(1380 * pitch, 0.06, 'triangle', 0.07 * v, 0.015, 1.04);
+          break;
+        }
+        case 'goldChime':
+          this.tone(1046, 0.14, 'sine', 0.14 * v, 0, 1.02);
+          this.tone(1318, 0.18, 'sine', 0.14 * v, 0.06, 1.02);
+          this.tone(1568, 0.24, 'triangle', 0.15 * v, 0.12, 1.04);
+          break;
+        case 'popupOpen':
+          this.noise(0.08, 0.07 * v, 'bandpass', 1400, 2600, 1.2, 0);
+          this.tone(523, 0.11, 'triangle', 0.10 * v, 0.01, 1.25);
+          this.tone(784, 0.14, 'sine', 0.09 * v, 0.05, 1.04);
+          break;
+        case 'popupClose':
+          this.tone(420, 0.09, 'triangle', 0.09 * v, 0, 0.65);
+          this.noise(0.06, 0.05 * v, 'lowpass', 900, 400, 1.0, 0);
+          break;
+        case 'tierUp':
+          // Triumphant 3-note ascending fanfare + shimmer
+          this.tone(523.25, 0.16, 'triangle', 0.16 * v, 0, 1.02);
+          this.tone(659.25, 0.18, 'triangle', 0.16 * v, 0.09, 1.02);
+          this.tone(783.99, 0.22, 'triangle', 0.17 * v, 0.18, 1.02);
+          this.tone(1046.5, 0.36, 'sine', 0.18 * v, 0.27, 1.04);
+          this.tone(1568, 0.30, 'sine', 0.09 * v, 0.30, 1.06);
           break;
         default:
           this.tone(440 * j, 0.09, 'triangle', 0.08 * v, 0, 0.8);
@@ -2172,56 +2206,127 @@
       ctx.restore();
     }
 
-    // 7. Root / Restrain (st.root > 0) — thorny green brambles wrapping lower rim
+    // 7. Root / Restrain / Nezznar Webs (st.root > 0) — translucent spiderweb silk lattice draped directly over the hero icon
     if (st.root > 0) {
       const fade = Math.min(1, st.root / 0.3);
       ctx.save();
-      ctx.globalAlpha = 0.9 * fade;
-      ctx.strokeStyle = '#56b844';
-      ctx.lineWidth = 2.6;
+      ctx.globalAlpha = 0.88 * fade;
+      // Clip silk web inside and slightly beyond the portrait circle
       ctx.beginPath();
-      ctx.arc(cx, cy + 2, r + 2, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-      for (let i = -2; i <= 2; i++) {
-        const th = Math.PI * 0.5 + i * 0.32;
-        const bx = cx + Math.cos(th) * (r + 2), by = cy + 2 + Math.sin(th) * (r + 2);
-        poly(ctx, [[bx - 3, by], [bx + Math.cos(th) * 6, by + Math.sin(th) * 6], [bx + 3, by]], '#a8e65a');
+      ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(225, 232, 240, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(240, 246, 255, 0.88)';
+      ctx.lineWidth = 1.6;
+      const spokes = 7;
+      for (let i = 0; i < spokes; i++) {
+        const ang = (i * Math.PI * 2) / spokes + 0.25;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * (r + 3), cy + Math.sin(ang) * (r + 3));
+        ctx.stroke();
+      }
+      ctx.lineWidth = 1.3;
+      for (const frac of [0.38, 0.68, 0.96]) {
+        const wr = r * frac;
+        ctx.beginPath();
+        for (let i = 0; i <= spokes; i++) {
+          const a0 = (i * Math.PI * 2) / spokes + 0.25;
+          const a1 = ((i + 1) * Math.PI * 2) / spokes + 0.25;
+          const x0 = cx + Math.cos(a0) * wr, y0 = cy + Math.sin(a0) * wr;
+          if (i === 0) ctx.moveTo(x0, y0);
+          if (i < spokes) {
+            const am = (a0 + a1) * 0.5;
+            const cxm = cx + Math.cos(am) * (wr * 0.82), cym = cy + Math.sin(am) * (wr * 0.82);
+            const x1 = cx + Math.cos(a1) * wr, y1 = cy + Math.sin(a1) * wr;
+            ctx.quadraticCurveTo(cxm, cym, x1, y1);
+          }
+        }
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 8. Stun (st.stun > 0) — 3 golden stars orbiting overhead
+    // 7b. Slowed (st.slowT > 0 && st.slow > 0) — icy frost tint on lower half + crystalline frost shards (stacks cleanly with web/DoTs)
+    if (st.slowT > 0 && st.slow > 0) {
+      const fade = Math.min(1, st.slowT / 0.3);
+      ctx.save();
+      ctx.globalAlpha = 0.72 * fade;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0.05 * Math.PI, 0.95 * Math.PI);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(110, 215, 255, 0.34)';
+      ctx.fill();
+      ctx.strokeStyle = '#9beeff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 1.5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      for (let i = -1; i <= 1; i++) {
+        const sx = cx + i * r * 0.52, sy = cy + r * 0.85;
+        poly(ctx, [[sx, sy - 6], [sx + 4, sy], [sx, sy + 6], [sx - 4, sy]], '#ccf6ff', '#48b8f0', 1);
+      }
+      ctx.restore();
+    }
+
+    // 7c. Darkness (st.dark > 0) — shadowy smoky veil across the icon
+    if (st.dark > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#140c24';
+      ctx.fill();
+      ctx.strokeStyle = '#7e52c8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. Stun (st.stun > 0) — large golden stars orbiting overhead + dizzy halo
     if (st.stun > 0) {
       const fade = Math.min(1, st.stun / 0.3);
       ctx.save();
-      ctx.globalAlpha = 0.95 * fade;
+      ctx.globalAlpha = 0.96 * fade;
+      ctx.strokeStyle = 'rgba(255, 224, 102, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - r * 0.78, r * 0.82, r * 0.24, 0, 0, Math.PI * 2);
+      ctx.stroke();
       for (let i = 0; i < 3; i++) {
-        const th = t * 5.2 + (i * Math.PI * 2) / 3;
-        const sx = cx + Math.cos(th) * (r * 0.78);
-        const sy = cy - r * 0.85 + Math.sin(th) * 5;
-        poly(ctx, starPts(sx, sy, 5, 2, 4, t * 4), '#ffe066', '#ffffff', 0.8);
+        const th = t * 5.4 + (i * Math.PI * 2) / 3;
+        const sx = cx + Math.cos(th) * (r * 0.82);
+        const sy = cy - r * 0.78 + Math.sin(th) * (r * 0.24);
+        poly(ctx, starPts(sx, sy, 7.5, 3, 4, t * 4.5), '#ffe45e', '#ffffff', 1.1);
       }
       ctx.restore();
     }
 
-    // 9. Hunter's Mark (green reticle) & Hex (purple-crimson rune) — persistent until death
+    // 9. Hunter's Mark (green reticle), Hex (purple-crimson rune), & Taunt (crimson crosshairs)
     if (st.marked) {
-      const mr = r + 3 + Math.sin(t * 5) * 1.5;
+      const mr = r + 4 + Math.sin(t * 5) * 1.5;
       ctx.save();
-      ctx.strokeStyle = '#4ce07a'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#4ce07a'; ctx.lineWidth = 2.6;
       for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2 + Math.PI / 4;
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (mr - 4), cy + Math.sin(a) * (mr - 4));
-        ctx.lineTo(cx + Math.cos(a) * (mr + 4), cy + Math.sin(a) * (mr + 4));
+        ctx.moveTo(cx + Math.cos(a) * (mr - 5), cy + Math.sin(a) * (mr - 5));
+        ctx.lineTo(cx + Math.cos(a) * (mr + 5), cy + Math.sin(a) * (mr + 5));
         ctx.stroke();
       }
       ctx.restore();
     }
     if (st.hexed) {
       ctx.save();
-      ctx.globalAlpha = 0.72 + Math.sin(t * 4) * 0.15;
-      poly(ctx, ngon(cx, cy, r + 4, 4, Math.PI / 4 + t * 0.5), null, '#c248e8', 1.8);
+      ctx.globalAlpha = 0.78 + Math.sin(t * 4) * 0.15;
+      poly(ctx, ngon(cx, cy, r + 5, 4, Math.PI / 4 + t * 0.5), 'rgba(194,72,232,0.14)', '#d45cff', 2.2);
+      ctx.restore();
+    }
+    if (st.taunt > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.82 + Math.sin(t * 8) * 0.15;
+      ctx.strokeStyle = '#ff4444'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
@@ -2229,60 +2334,330 @@
     if (st.reverb > 0) {
       const rp = (t * 1.8) % 1;
       ctx.save();
-      ctx.globalAlpha = (1 - rp) * 0.85;
-      poly(ctx, ngon(cx, cy, r + 2 + rp * 11, 10, t), null, '#48e680', 2);
+      ctx.globalAlpha = (1 - rp) * 0.88;
+      poly(ctx, ngon(cx, cy, r + 2 + rp * 12, 10, t), null, '#48e680', 2.4);
       ctx.restore();
     }
 
-    // 11. Necrosis (Vela / Bellin: st.necrosis > 0) — jagged dark violet anti-heal halo
+    // 11. Necrosis (Vela / Bellin: st.necrosis > 0) — dark violet anti-heal vignette + jagged halo
     if (st.necrosis > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.75;
-      poly(ctx, starPts(cx, cy, r + 5, r + 1.5, 7, -t * 1.6), null, '#9c48e8', 1.8);
+      ctx.globalAlpha = 0.82;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(116, 36, 178, 0.28)';
+      ctx.fill();
+      poly(ctx, starPts(cx, cy, r + 6, r + 2, 7, -t * 1.6), null, '#b85eff', 2.2);
       ctx.restore();
     }
 
-    // 12. Subtle looping DoT motes (Burn / Poison / Bleed)
+    // 12. Stackable DoT overlays & larger rising motes (Burn / Poison / Bleed)
     if (st.burnT > 0 && st.burn > 0) {
-      for (let i = 0; i < 2; i++) {
-        const ph = (t * 2.6 + i * 0.5 + (u.fid || 0) * 0.19) % 1;
-        const bx = cx + (i === 0 ? -r * 0.55 : r * 0.55);
-        const by = cy + r * 0.3 - ph * r * 1.4;
-        ctx.globalAlpha = 1 - ph;
-        poly(ctx, [[bx - 3.5, by + 3], [bx, by - 5], [bx + 3.5, by + 3]], i === 0 ? '#ff7420' : '#ffe066');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 106, 20, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 138, 36, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 2.8 + i * 0.33 + (u.fid || 0) * 0.19) % 1;
+        const bx = cx + (i - 1) * r * 0.56;
+        const by = cy + r * 0.45 - ph * r * 1.55;
+        ctx.globalAlpha = (1 - ph) * 0.95;
+        poly(ctx, [[bx - 5, by + 4], [bx, by - 8], [bx + 5, by + 4]], i === 1 ? '#ffe066' : '#ff6e1a', '#ff3b08', 0.8);
       }
+      ctx.restore();
     }
     if (st.poison > 0) {
-      for (let i = 0; i < 2; i++) {
-        const ph = (t * 2.0 + i * 0.5 + (u.fid || 0) * 0.31) % 1;
-        const bx = cx + (i === 0 ? -r * 0.42 : r * 0.42);
-        const by = cy + r * 0.25 - ph * r * 1.2;
-        ctx.globalAlpha = 1 - ph;
-        poly(ctx, ngon(bx, by, 3.2 * (1 - ph * 0.3), 5), '#8ce642');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(104, 212, 42, 0.24)';
+      ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 2.1 + i * 0.34 + (u.fid || 0) * 0.31) % 1;
+        const bx = cx + (i - 1) * r * 0.48;
+        const by = cy + r * 0.38 - ph * r * 1.35;
+        ctx.globalAlpha = (1 - ph) * 0.92;
+        poly(ctx, ngon(bx, by, 4.6 * (1 - ph * 0.25), 6), '#94f248', '#2d6812', 1);
       }
+      ctx.restore();
     }
     if (st.bleed > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(235, 32, 48, 0.82)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.48, cy - r * 0.38); ctx.lineTo(cx + r * 0.28, cy + r * 0.42);
+      ctx.moveTo(cx - r * 0.18, cy - r * 0.48); ctx.lineTo(cx + r * 0.52, cy + r * 0.22);
+      ctx.stroke();
       for (let i = 0; i < 2; i++) {
-        const ph = (t * 2.4 + i * 0.5 + (u.fid || 0) * 0.13) % 1;
-        const bx = cx + (i === 0 ? -r * 0.38 : r * 0.38);
-        const by = cy - r * 0.1 + ph * r * 1.1;
+        const ph = (t * 2.5 + i * 0.5 + (u.fid || 0) * 0.13) % 1;
+        const bx = cx + (i === 0 ? -r * 0.36 : r * 0.36);
+        const by = cy - r * 0.05 + ph * r * 1.2;
         ctx.globalAlpha = 1 - ph;
-        poly(ctx, [[bx, by - 4], [bx + 3, by + 2], [bx - 3, by + 2]], '#e02838');
+        poly(ctx, [[bx, by - 5.5], [bx + 4, by + 3], [bx - 4, by + 3]], '#e82438', '#5c0810', 0.8);
       }
+      ctx.restore();
     }
     if (st.disadv > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.55 + Math.sin(t * 9) * 0.2;
-      ctx.strokeStyle = '#b498d8'; ctx.lineWidth = 1.6;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.arc(cx, cy, r + 3, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke();
+      ctx.globalAlpha = 0.72 + Math.sin(t * 9) * 0.2;
+      ctx.strokeStyle = '#c89eff'; ctx.lineWidth = 2.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(cx, cy, r + 4, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
       ctx.restore();
     }
 
     ctx.restore();
   }
 
+  /* ==================== VERTICAL-LAYERING BGM ENGINE (STREAMING) ==================== */
+  const BGM = {
+    // Act 3 currently uses Act 1 BGM until dedicated Act 3 stems are added.
+    TRACKS: {
+      1: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
+      2: { calm: 'assets/audio/act2_calm', combat: 'assets/audio/act2_combat' },
+      3: { calm: 'assets/audio/act1_calm', combat: 'assets/audio/act1_combat' },
+    },
+    enabled: true,
+    volume: 0.28,
+    unlocked: false,
+    wantAct: 1,
+    wantMode: 'calm', // 'calm' | 'combat'
+    playingKey: null,
+    ctx: null,
+    master: null,
+    pairs: Object.create(null), // key -> { calmEl, combatEl, calmGain, combatGain, useWebAudio }
+    active: null,
+    _syncTimer: 0,
+    _fadeTimer: 0,
+    _ext: null,
+
+    init() {
+      try {
+        const stored = localStorage.getItem('bb_v025_music');
+        if (stored === '0') this.enabled = false;
+      } catch {}
+    },
+
+    getExt() {
+      if (this._ext) return this._ext;
+      let oggOk = false;
+      try {
+        const a = typeof Audio !== 'undefined' ? new Audio() : null;
+        if (a && a.canPlayType) {
+          const r = a.canPlayType('audio/ogg; codecs="vorbis"');
+          oggOk = r === 'probably' || r === 'maybe';
+        }
+      } catch {}
+      // Desktop Chrome/Firefox/Android use seamless .ogg; iOS Safari uses .m4a
+      this._ext = oggOk ? '.ogg' : '.m4a';
+      return this._ext;
+    },
+
+    ensureMaster() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.master) {
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.enabled ? this.volume : 0;
+          this.master.connect(this.ctx.destination);
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    _trackKeyFor(act) {
+      return act === 2 ? 'act2' : 'act1'; // Act 3 shares Act 1 pair seamlessly
+    },
+
+    _getOrCreatePair(act) {
+      const key = this._trackKeyFor(act);
+      if (this.pairs[key]) return this.pairs[key];
+      if (typeof Audio === 'undefined') return null;
+      const spec = this.TRACKS[act] || this.TRACKS[1];
+      const ext = this.getExt();
+      const mkEl = (base) => {
+        const el = new Audio();
+        el.crossOrigin = 'anonymous';
+        el.preload = 'auto';
+        el.loop = true;
+        el.playsInline = true;
+        el.src = base + ext;
+        return el;
+      };
+      const calmEl = mkEl(spec.calm);
+      const combatEl = mkEl(spec.combat);
+      let calmGain = null, combatGain = null, useWebAudio = false;
+      if (this.ensureMaster() && this.ctx && typeof this.ctx.createMediaElementSource === 'function') {
+        try {
+          const ctx = this.ctx;
+          const cSrc = ctx.createMediaElementSource(calmEl);
+          const bSrc = ctx.createMediaElementSource(combatEl);
+          calmGain = ctx.createGain();
+          combatGain = ctx.createGain();
+          calmGain.gain.value = 1;
+          combatGain.gain.value = 0;
+          cSrc.connect(calmGain);
+          bSrc.connect(combatGain);
+          calmGain.connect(this.master);
+          combatGain.connect(this.master);
+          useWebAudio = true;
+        } catch {}
+      }
+      const pair = { key, calmEl, combatEl, calmGain, combatGain, useWebAudio, calmVol: 1, combatVol: 0 };
+      this.pairs[key] = pair;
+      return pair;
+    },
+
+    isPlaying() {
+      return !!(this.active && !this.active.calmEl.paused && (!this.ctx || this.ctx.state === 'running'));
+    },
+
+    unlock() {
+      this.unlocked = true;
+      SFX.unlock();
+      this.ensureMaster();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch {}
+      }
+      if (this.enabled) this._sync();
+    },
+
+    setEnabled(on) {
+      this.enabled = !!on;
+      try { localStorage.setItem('bb_v025_music', this.enabled ? '1' : '0'); } catch {}
+      if (this.master && this.ctx) {
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(this.master.gain.value, now);
+        this.master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.25);
+      }
+      if (!this.enabled && this.active) {
+        try { this.active.calmEl.pause(); this.active.combatEl.pause(); } catch {}
+      } else if (this.enabled && this.unlocked) {
+        this._sync();
+      }
+    },
+
+    setState(act, mode) {
+      const a = (act === 2 || act === 3) ? act : 1;
+      const m = mode === 'combat' ? 'combat' : 'calm';
+      const changed = (a !== this.wantAct) || (m !== this.wantMode);
+      this.wantAct = a;
+      this.wantMode = m;
+      if (!this.unlocked || !this.enabled) return;
+      if (changed || !this.isPlaying()) this._sync();
+    },
+
+    _applyCrossfade(fadeSec) {
+      const p = this.active;
+      if (!p) return;
+      const dur = fadeSec != null ? fadeSec : (this.wantMode === 'combat' ? 1.15 : 1.35);
+      const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
+      const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
+      if (p.useWebAudio && this.ctx) {
+        const now = this.ctx.currentTime;
+        p.calmGain.gain.cancelScheduledValues(now);
+        p.combatGain.gain.cancelScheduledValues(now);
+        p.calmGain.gain.setValueAtTime(p.calmGain.gain.value, now);
+        p.combatGain.gain.setValueAtTime(p.combatGain.gain.value, now);
+        p.calmGain.gain.linearRampToValueAtTime(calmTarget, now + dur);
+        p.combatGain.gain.linearRampToValueAtTime(combatTarget, now + dur);
+      } else {
+        if (this._fadeTimer) clearInterval(this._fadeTimer);
+        const steps = Math.max(1, Math.round(dur * 25));
+        const c0 = p.calmVol, b0 = p.combatVol;
+        let step = 0;
+        this._fadeTimer = setInterval(() => {
+          step++;
+          const k = Math.min(1, step / steps);
+          p.calmVol = c0 + (calmTarget - c0) * k;
+          p.combatVol = b0 + (combatTarget - b0) * k;
+          const m = this.enabled ? this.volume : 0;
+          try { p.calmEl.volume = p.calmVol * m; p.combatEl.volume = p.combatVol * m; } catch {}
+          if (k >= 1) { clearInterval(this._fadeTimer); this._fadeTimer = 0; }
+        }, 40);
+      }
+    },
+
+    _ensureDriftGuard() {
+      if (this._syncTimer || typeof setInterval !== 'function') return;
+      this._syncTimer = setInterval(() => {
+        const p = this.active;
+        if (!p || !this.enabled || p.calmEl.paused || p.combatEl.paused) return;
+        const diff = Math.abs(p.combatEl.currentTime - p.calmEl.currentTime);
+        if (diff > 0.08 && isFinite(p.calmEl.currentTime)) {
+          try { p.combatEl.currentTime = p.calmEl.currentTime; } catch {}
+        }
+      }, 1500);
+    },
+
+    _sync() {
+      if (!this.enabled) return;
+      const key = this._trackKeyFor(this.wantAct);
+      if (this.active && this.playingKey === key) {
+        if (this.ctx && this.ctx.state === 'suspended') {
+          try { this.ctx.resume(); } catch {}
+        }
+        if (this.active.calmEl.paused) {
+          try {
+            this.active.combatEl.currentTime = this.active.calmEl.currentTime || 0;
+            this.active.calmEl.play().catch(() => {});
+            this.active.combatEl.play().catch(() => {});
+          } catch {}
+        }
+        this._applyCrossfade();
+        return;
+      }
+
+      // Switching Acts: pause previous pair cleanly
+      if (this.active) {
+        try { this.active.calmEl.pause(); this.active.combatEl.pause(); } catch {}
+      }
+
+      const pair = this._getOrCreatePair(this.wantAct);
+      if (!pair) return;
+      this.active = pair;
+      this.playingKey = key;
+
+      const calmTarget = this.wantMode === 'combat' ? 0.0 : 1.0;
+      const combatTarget = this.wantMode === 'combat' ? 1.0 : 0.0;
+      if (pair.useWebAudio && this.ctx) {
+        const now = this.ctx.currentTime;
+        pair.calmGain.gain.cancelScheduledValues(now);
+        pair.combatGain.gain.cancelScheduledValues(now);
+        pair.calmGain.gain.setValueAtTime(calmTarget, now);
+        pair.combatGain.gain.setValueAtTime(combatTarget, now);
+      } else {
+        pair.calmVol = calmTarget;
+        pair.combatVol = combatTarget;
+        try { pair.calmEl.volume = calmTarget * this.volume; pair.combatEl.volume = combatTarget * this.volume; } catch {}
+      }
+
+      try {
+        pair.calmEl.currentTime = 0;
+        pair.combatEl.currentTime = 0;
+        pair.calmEl.play().catch(() => {});
+        pair.combatEl.play().catch(() => {});
+      } catch {}
+      this._ensureDriftGuard();
+    },
+  };
+  BGM.init();
+
   root.BB_SFX = SFX;
+  root.BB_BGM = BGM;
   root.BB_HERO_FX = HERO_FX;
   root.BB_CombatFX = CombatFXManager;
   root.BB_resolveHeroFx = resolveHeroFx;
