@@ -1213,6 +1213,7 @@ function runAct2From(act1Run, seed, mode) {
       rollAct2Shop(run);
       act2BotShop(run, mode);
     }
+    if (typeof hoardFeed === 'function') { hoardFeed(run); } // Gilthrax's Delicious Hoard (bench feeding rule)
     placeBoardAct2(run, mode);
     const snap = snapAct2Fight(run, seed * 31 + 700 + fights.length);
     const units = onBoard(run).map(r => makeHeroUnit(r));

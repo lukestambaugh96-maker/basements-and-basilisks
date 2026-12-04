@@ -694,6 +694,22 @@
     S.selectedStashIdx = -1;
     render();
   }
+  // Delicious Hoard (Gilthrax path, cast pass 1): devour an equipped item for permanent scores and max HP, plus a small refund.
+  function hoardOf(rec) { const c = HEROES[rec.id] && HEROES[rec.id].cfg && HEROES[rec.id].cfg.cast1; return rec.tier >= 2 && rec.t2 === 0 && c && c.hoard ? c.hoard : null; }
+  function devourItem(rec, idx) {
+    const H = hoardOf(rec); if (!H) return; const [ir] = rec.items.splice(idx, 1); if (!ir) return; const it = ITEMS[ir.id];
+    rec.hoard = rec.hoard || { stats: {}, hp: 0, eaten: 0 };
+    for (const k in (it.stats || {})) rec.hoard.stats[k] = (rec.hoard.stats[k] || 0) + it.stats[k];
+    const hp = H.hpByRarity[it.rar] || 0; rec.hoard.hp += hp; rec.hoard.eaten++;
+    const refund = Math.floor((ir.paid || it.price) * H.refundShare); S.run.gold += refund;
+    const gain = Object.entries(it.stats || {}).map(([k, v]) => `+${v} ${k}`).concat(hp ? [`+${hp} max HP`] : []).join(', ');
+    toast(`Gilthrax devoured ${it.name}: ${gain} for the run${refund ? `, +${refund}g` : ''}`); render();
+  }
+  function hoardHTML(rec) {
+    if (!rec.hoard || !rec.hoard.eaten) return '';
+    const parts = Object.entries(rec.hoard.stats).filter(([, v]) => v).map(([k, v]) => `+${v} ${k}`).concat(rec.hoard.hp ? [`+${rec.hoard.hp} HP`] : []);
+    return `<div class="small" style="color:#9a6b12;" ${tipAttr('Delicious Hoard', `${rec.hoard.eaten} item${rec.hoard.eaten > 1 ? 's' : ''} devoured. These bonuses last the whole run.`)}>Hoard: ${parts.join(', ')}</div>`;
+  }
   function sellStashItem(idx) {
     const [ir] = S.run.stash.splice(idx, 1);
     if (!ir) return;
@@ -747,7 +763,9 @@
     S.run.act = 1;
     S.run.boardMax = ECON.boardMax;
     S.run.homebrews = [];
-    S.starters = starterOffers();
+    // Test hook: #offer=leagues,dane,bram puts those heroes in the opening pick (for trying a hero out).
+    const hashOffer = (() => { try { const m = /offer=([a-z_,]+)/.exec(location.hash || ''); return m ? m[1].split(',').filter(id => HEROES[id]).slice(0, 3) : null; } catch (e) { return null; } })();
+    S.starters = hashOffer && hashOffer.length ? hashOffer : starterOffers();
     S.selectedStashIdx = -1;
     S.selectedDeployUid = null;
     S.modal = null;
@@ -1316,6 +1334,7 @@
               ${rec.mc ? `<div class="hc-path-tag" style="background:rgba(44,98,156,0.14);color:#1d4e85;" ${tipAttr(`Multiclass: ${rec.mc}`, MULTICLASS_INFO[rec.mc] || '')}>✦ ${esc(rec.mc)}</div>` : ''}
             </div>
             ${runScalingHTML(rec, run)}
+            ${hoardHTML(rec)}
           </div>
         </div>
         <div class="item-slots" id="slots_${rec.uid}"></div>
@@ -1338,6 +1357,10 @@
           sc.setAttribute('data-tip-body', `${it.text} Click to unequip back to stash.`);
           sc.onclick = e => { e.stopPropagation(); unequipItem(rec, i); };
           slotsEl.appendChild(sc);
+          const HD = hoardOf(rec);
+          if (HD) { const gain = Object.entries(it.stats || {}).map(([k, v]) => `+${v} ${k}`).concat([`+${HD.hpByRarity[it.rar] || 0} max HP`]).join(', ');
+            const eb = el('button', 'btn sm', 'Eat'); eb.setAttribute('data-tip-title', `Devour ${it.name}`); eb.setAttribute('data-tip-body', `Destroy it. Gilthrax keeps ${gain} for the run, and you get ${Math.floor((ir.paid || it.price) * HD.refundShare)}g back.`);
+            eb.onclick = e => { e.stopPropagation(); devourItem(rec, i); }; slotsEl.appendChild(eb); }
         } else {
           slotsEl.appendChild(el('span', 'slot-chip empty', 'Empty slot'));
         }
@@ -2617,6 +2640,17 @@
         }
       } else if (e.k === 'summon' && e.t) {
         if (fxMgr) fxMgr.spawnSummon(e.s, e.t);
+      } else if (e.k === 'tentSummon' && e.t) {
+        if (fxMgr && fxMgr.spawnTentacleRise) fxMgr.spawnTentacleRise(e.s, e.t);
+      } else if (e.k === 'tentSlam' && e.from) {
+        if (fxMgr && fxMgr.spawnTentacleSlam) fxMgr.spawnTentacleSlam(e.from, e.cells);
+      } else if (e.k === 'rage' && e.t) {
+        S.floaters.push({ x: e.t.x, y: e.t.y - 0.65, text: 'Rage', color: '#ff5a3c', t: 0, dur: 0.95, big: true });
+      } else if (e.k === 'garden' && e.s) {
+        S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Garden of Faith', color: '#8fe28a', t: 0, dur: 0.95, big: true });
+      } else if (e.k === 'dragonBreath' && e.s) {
+        if (fxMgr && fxMgr.spawnDragonBreath) fxMgr.spawnDragonBreath(e.s, e.to);
+        S.floaters.push({ x: e.s.x, y: e.s.y - 0.65, text: 'Dragon Breath', color: '#ffb030', t: 0, dur: 0.95, big: true });
       } else if (e.k === 'steal' && e.t) {
         if (fxMgr) fxMgr.spawnSteal(e.s, e.t, e.ally);
       } else if (e.k === 'die' && e.t) {

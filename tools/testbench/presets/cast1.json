@@ -1,0 +1,36 @@
+{
+  "_about": "Cast rework pass 1 (30 Nov proposal, not in the config): Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle, Rico, Falcorn, Kaska. See docs/v0.25/cast-pass1.md. Run with --preset cast1.",
+  "edits": {
+    "heroes.rico.cast1": {
+      "isolate": {
+        "shove": 1,
+        "heal": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "CHA"
+        },
+        "panacheKillCharge": 40
+      }
+    },
+    "heroes.falcorn.cast1": {
+      "rage": {
+        "killStacks": 2,
+        "killCharge": 40
+      }
+    },
+    "heroes.kaska.cast1": {
+      "selfHeal": true,
+      "noRestrain": true,
+      "formHp": {
+        "dice": "4d10",
+        "perTier": true,
+        "bonus": "CON"
+      }
+    },
+    "heroes.kaska.abilityMods": [
+      "STR",
+      "CON"
+    ],
+    "heroes.falcorn.kit2.dive.damage.dice": "4d10"
+  }
+}

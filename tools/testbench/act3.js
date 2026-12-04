@@ -859,6 +859,7 @@ function runAct3From(act2Run, seed, mode) {
       rollAct3Shop(run);
       act3BotShop(run, mode);
     }
+    if (typeof hoardFeed === 'function') { hoardFeed(run); } // Gilthrax's Delicious Hoard (bench feeding rule)
     placeBoardAct3(run, mode);
     const snap = snapAct3Fight(run, seed * 37 + 1300 + fights.length);
     const units = onBoard(run).map(r => makeHeroUnit(r));

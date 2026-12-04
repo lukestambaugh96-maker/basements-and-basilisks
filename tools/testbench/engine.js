@@ -49,7 +49,7 @@ function addUnit(F, u) { u.F = F; u.fid = F.uidc++; F.units.push(u); return u; }
 function baseUnit() {
   return {
     alive: true, charge: 0, atkT: 0, moveT: 0, castT: 0, casting: false, lastCast: -9, target: null, pend: [], dotT: 0,
-    ward: 0, wardAbs: 0, st: { root: 0, stun: 0, stunImm: 0, taunt: 0, tauntSrc: null, stealth: 0, slow: 0, slowT: 0, burn: 0, burnT: 0, burnSrc: null, poison: 0, poisonSrc: null, bleed: 0, bleedSrc: null, bleedFloor1: false, necrosis: 0, disadv: 0, airborne: 0, reverb: 0, reverbSrc: null, invuln: 0, dodge: 0, dark: 0, inspired: 0, bond: 0, haste: 0, hasteT: 0, marked: false, hexed: false, evaBuff: 0, evaT: 0, twincast: 0, statBuff: null, statBuffT: 0, acMod: 0, acModT: 0, srMod: 0, srModT: 0, weaken: 0, weakenT: 0, noFizzle: 0, petraAura: 0 },
+    ward: 0, wardAbs: 0, st: { root: 0, stun: 0, stunImm: 0, taunt: 0, tauntSrc: null, stealth: 0, slow: 0, slowT: 0, burn: 0, burnT: 0, burnSrc: null, burns: null, poison: 0, poisonSrc: null, bleed: 0, bleedSrc: null, bleedFloor1: false, necrosis: 0, disadv: 0, airborne: 0, reverb: 0, reverbSrc: null, invuln: 0, dodge: 0, dark: 0, inspired: 0, bond: 0, haste: 0, hasteT: 0, marked: false, hexed: false, evaBuff: 0, evaT: 0, twincast: 0, statBuff: null, statBuffT: 0, acMod: 0, acModT: 0, srMod: 0, srModT: 0, weaken: 0, weakenT: 0, noFizzle: 0, petraAura: 0 },
     stat: { dmg: 0, heal: 0, ward: 0, taken: 0, abDmg: 0 }, gk: new Set(), counters: {}, it: {}, onHitItems: [], lastHitBy: null,
   };
 }
@@ -78,6 +78,7 @@ function makeHeroUnit(rec) {
     if (it.rangedAs && def.range >= 2) u.as += it.rangedAs;
     if (it.meleeFlat && def.range <= 1) u.flat += it.meleeFlat;
   }
+  if (rec.hoard) { for (const k in (rec.hoard.stats || {})) u.stats[k] += rec.hoard.stats[k]; u.hpB += rec.hoard.hp || 0; } // Delicious Hoard (Gilthrax): devoured items, kept for the run
   if (rec.mc) u.gk.add(rec.mc);
   if (rec.mcMeta) u.meta = rec.mcMeta;
   u.itemCount = (rec.items || []).length; u.rareCount = rareCount;
@@ -135,7 +136,7 @@ function lowestPct(list) { let b = null; for (const o of list) if (!b || pct(o) 
 function lowestHp(list) { let b = null; for (const o of list) if (!b || o.hp < b.hp) b = o; return b; }
 function highestHp(list) { let b = null; for (const o of list) if (!b || o.hp > b.hp) b = o; return b; }
 function unitAt(F, x, y) { return F.units.find(u => u.alive && !u.ghost && u.x === x && u.y === y); }
-function passable(F, x, y) { if (!inb(x, y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
+function passable(F, x, y) { if (!inb(x, y)) return false; if (F.tentSet && F.tentSet.has(x + ',' + y)) return false; const t = F.terr[y][x]; return !(t === 'wall' || t === 'chasm' || t === 'water' || t === 'crates' || t === 'forge' || t === 'gate' || t === 'rock'); }
 function free(F, x, y) { return passable(F, x, y) && !unitAt(F, x, y); }
 function freeCellNear(F, x, y, side, maxR = 3) {
   const sn = !!(RULES.map && RULES.map.southNorth);
@@ -179,6 +180,7 @@ function applyControl(F, src, t, kind, dur, extra) {
   if (t.boss) dur *= RULES.statuses.bossControlShare;
   if (src && t.side !== src.side && RULES.resistance.controlReadsSr) dur *= (1 - resist(t.sr));
   if (kind === 'stun') { if (t.st.stunImm > 0) return false; t.st.stun = Math.max(t.st.stun, dur); t.st.stunImm = dur + RULES.statuses.stunImmunityAfter; if (t.casting) { t.casting = false; t.charge = Math.max(t.charge, t.maxCharge * RULES.charge.refundShare); } fx(F, t, 'stun', '#ffd75e'); }
+  else if (kind === 'stagger') { t.st.stun = Math.max(t.st.stun, dur); t.st.stagger = Math.max(t.st.stagger || 0, dur); if (t.casting) { t.casting = false; t.charge = Math.max(t.charge, t.maxCharge * RULES.charge.refundShare); } fx(F, t, 'Stagger', '#ffb347'); ev(F, { k: 'stagger', t, s: src }); } // Stagger (cast pass 2, Luke 1 Dec): a brief can't-act that interrupts a cast; uses no Stun immunity
   else if (kind === 'root') { t.st.root = Math.max(t.st.root, dur); }
   else if (kind === 'taunt') { t.st.taunt = dur; t.st.tauntSrc = src; t.target = src; }
   else if (kind === 'slow') { if (extra >= t.st.slow || t.st.slowT <= 0) { t.st.slow = extra; t.st.slowT = dur; } else t.st.slowT = Math.max(t.st.slowT, dur); }
@@ -189,7 +191,9 @@ function applyControl(F, src, t, kind, dur, extra) {
 }
 const controlled = t => t.st.root > 0 || t.st.stun > 0 || t.st.taunt > 0 || t.st.slowT > 0 || t.st.disadv > 0;
 function addPoison(F, src, t, v) { if (!t.alive || v <= 0) return; t.st.poison += v; t.st.poisonSrc = src; }
-function addBurn(F, src, t, v) { if (!t.alive || v <= 0) return; t.st.burn = v; t.st.burnT = RULES.statuses.burnSeconds; t.st.burnSrc = src; if (typeof onAddBurnHook === 'function' && F.homebrews.length) onAddBurnHook(F, src, t, v); }
+function addBurn(F, src, t, v) { if (!t.alive || v <= 0) return;
+  if (RULES.statuses.burnStacks) { const S = t.st; S.burns = (S.burns || []).filter(b => b.until > F.t); S.burns.push({ v, until: F.t + RULES.statuses.burnSeconds, src }); S.burn = S.burns.reduce((a, b) => a + b.v, 0); S.burnT = RULES.statuses.burnSeconds; S.burnSrc = src; if (typeof onAddBurnHook === 'function' && F.homebrews.length) onAddBurnHook(F, src, t, v); return; } // Burn stacks (cast pass 2): each application lasts its own 3s and they add up
+  t.st.burn = v; t.st.burnT = RULES.statuses.burnSeconds; t.st.burnSrc = src; if (typeof onAddBurnHook === 'function' && F.homebrews.length) onAddBurnHook(F, src, t, v); }
 function addBleed(F, src, t, v, floor1 = false) { if (!t.alive || v <= 0) return; t.st.bleed += v; t.st.bleedSrc = src; if (floor1) t.st.bleedFloor1 = true; }
 function addWard(F, src, t, amt, replaceIfBigger = true) {
   if (src && src._castingAb && src.castDie && !F._bondSharing && amt > 0) amt += rollDice(1, src.castDie, src._castCrit);
@@ -210,6 +214,7 @@ function heal(F, src, t, amt) {
   if (src && src._castingAb && src.castDie && !F._bondSharing) amt += rollDice(1, src.castDie, src._castCrit);
   amt = roundAmt(amt);
   if (t.st.necrosis > 0) amt = Math.floor(amt * 0.5);
+  if (t.counters && t.counters.pRage && t.def.cfg.cast2 && t.def.cfg.cast2.rage && t.def.cfg.cast2.rage.healRefills) { t.ward += amt; if (src) src.stat.heal += amt; return amt; } // Pillar: healing during his Rage refills the Ward
   if (src && src.side === 'H' && src.it && src.it.holy_symbol && src !== t) amt += d(8);
   if (t.rageBar > 0) { t.rageBar += amt; if (src) src.stat.heal += amt; return amt; }
   const real = Math.min(amt, t.maxHp - t.hp); t.hp += real; if (src) src.stat.heal += real;
@@ -250,6 +255,8 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   const ignoreRes = type === 'radiant' || type === 'true' || (src && src.side === 'H' && src.tier >= 4 && src.t4 === 'eb_irresistible');
   let amt = ignoreRes ? raw : Math.max(RULES.resistance.minimumDamage, Math.round(raw * (1 - resist(R))));
   if (o.self) amt = raw;
+  if (src && src.st && src.st.rageT > 0 && src.st.rageDmgUp && !o.self && !o.dot) amt = Math.round(amt * (1 + src.st.rageDmgUp)); // Rage damage boost (Falcorn)
+  if (t.st.rageT > 0 && t.st.rageDr && !o.self && type !== 'psychic') amt = Math.max(1, Math.round(amt * (1 - t.st.rageDr))); // Rage (Zark, cast pass 2): half damage while raging
   if (t.formHp > 0) { const a = Math.min(t.formHp, amt); t.formHp -= a; amt -= a; if (t.formHp <= 0) endForm(F, t); }
   if (!o.dot) hitCharge(t);
   if (t.side === 'H' || t.def.rageOnHit) onHitTaken(F, t, src, raw);
@@ -270,7 +277,8 @@ function dealDamage(F, src, t, raw, type, o = {}) {
     else {
       t.hp -= amt;
       if (t.hp <= 0) {
-        if (t.side === 'H' && !t.summon && t.def.rageBar && t.t2 != null && !t.rageCashed) { t.hp = 0; startRageBar(F, t); }
+        if (t.side === 'H' && !t.summon && t.def.onLethal && !t.counters.lethalUsed) { t.counters.lethalUsed = 1; t.hp = 1; t.def.onLethal(F, t); } // cast pass 2: Pillar's Rage
+        else if (t.side === 'H' && !t.summon && t.def.rageBar && t.t2 != null && !t.rageCashed) { t.hp = 0; startRageBar(F, t); }
         else if (t.side === 'H' && !t.summon && !t.lastStand && t.def.lastStand) { t.lastStand = true; t.hp = 1; t.st.invuln = RULES.statuses.lastStandSeconds + (t.it.periapt ? 0.5 : 0); fx(F, t, 'Last Stand', '#ffd75e'); logF(F, `${t.name} makes a Last Stand.`); if (t.counters.halfFired === undefined) fireHalf(F, t); }
         else if (t.side === 'H' && !t.summon && t.tier >= 4 && t.t4 === 'eb_recovery' && !t.counters.ebRecUsed) { t.counters.ebRecUsed = 1; t.hp = Math.round(t.maxHp * 0.5); t.st.invuln = 0.5; addWard(F, t, t, rollDice(5, 8), false); fx(F, t, 'Revive', '#ffd75e'); }
         else { t.hp = 0; die(F, t, src, type); }
@@ -287,7 +295,7 @@ function dealDamage(F, src, t, raw, type, o = {}) {
   if (src && src !== t && t.alive === false && src.alive) onKill(F, src, t, type);
   return amt + absorbed;
 }
-function addCharge(u, amt) { if (!u.ab || u.st.stun > 0 || u.casting) return; const m = (1 + (u.cr || 0) + (u._boonCr || 0)) * (u.encore > 0 && u.st.inspired > 0 ? 1 + u.encore : 1); u.charge = Math.min(u.maxCharge, u.charge + amt * m); }
+function addCharge(u, amt) { if (!u.ab || u.st.stun > 0 || u.casting) return; const m = (1 + (u.cr || 0) + (u._boonCr || 0) + (u.st.rageT > 0 ? u.st.rageCr || 0 : 0)) * (u.encore > 0 && u.st.inspired > 0 ? 1 + u.encore : 1); u.charge = Math.min(u.maxCharge, u.charge + amt * m); }
 function hitCharge(t) { if (t.job === 'hit') addCharge(t, t.cHit); }
 function ev(F, e) { if (!F.headless) { e.t0 = F.t; F.ev.push(e); } }
 function fireHalf(F, t) {
@@ -369,7 +377,7 @@ function enterWildShape(F, u, hp, opts = {}) {
   u.formAs = opts.asBonus || 0;
   u.formThorns = opts.thorns || false;
   u.formPoison = opts.poisonOnHit || 0;
-  u.formHealHit = opts.healOnHit || null;
+  u.formHealHit = opts.healOnHit || null; u.formHealSelf = !!opts.healSelf;
   u.formCleave = opts.cleaveOnHit || null;
   u.formHealPounce = opts.healPounce || false;
   if (opts.atkDice) { const p = parseDice(opts.atkDice); u.atk.n = p.n; u.atk.x = p.x; if (p.flat) u.atk.flat = p.flat; }
@@ -468,7 +476,7 @@ function strike(F, u, t, o) {
   const a = u.atk; const melee = u.range <= 1;
   const forcedCrit = !!u.nextStrikeCrit; if (forcedCrit) u.nextStrikeCrit = false;
   const ignoreEva = !!o.ignoreEvasion || !!a.ignoreEvasion || !!u.nextStrikeTrue; if (u.nextStrikeTrue) u.nextStrikeTrue = false;
-  let crit = !!o.crit || forcedCrit || !!u.stealthStrike || (melee && t.st.stun > 0);
+  let crit = !!o.crit || forcedCrit || !!u.stealthStrike || (melee && t.st.stun > 0 && !(t.st.stagger >= t.st.stun)); // a Stagger alone gives no free crits
   u.stealthStrike = false;
   let n = (a.n || 1) * (a.tierDice ? u.tier : 1) + (u.side === 'H' && !u.summon && !a.tierDice && RULES.attackGrowth ? RULES.attackGrowth.extraDicePerTier * (u.tier - 1) : 0); let x = upDie(a.x, u.dieUp + (u._tempDieUp || 0));
   if (a.woundedX && t.hp < t.maxHp) x = a.woundedX;
@@ -488,7 +496,7 @@ function strike(F, u, t, o) {
   if (typeof onPostStrikeHook === 'function' && (u.t3 || u.t4 || F.homebrews.length || (u.def && (u.def.act2 || u.def.act3)))) onPostStrikeHook(F, u, t, dmg, crit);
   if (u.form && u.formHp > 0) {
     if (u.formPoison && t.alive) addPoison(F, u, t, u.formPoison);
-    if (u.formHealHit && dmg > 0) { const a2 = lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, rollDice(u.formHealHit.n, u.formHealHit.x) + (u.formHealHit.flat || 0)); }
+    if (u.formHealHit && dmg > 0) { const a2 = u.formHealSelf ? u : lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, rollDice(u.formHealHit.n, u.formHealHit.x) + (u.formHealHit.flat || 0)); }
     if (u.formCleave) for (const o of adjUnits(F, t, 'E')) dealDamage(F, u, o, rollDice(u.formCleave.n, u.formCleave.x) + (u.formCleave.flat || 0), 'phys', { area: true });
   }
   if (u.formHealPounce && dmg > 0) { const a2 = lowestPct(alliesOf(F, u)); if (a2) heal(F, u, a2, Math.floor(dmg * u.formHealPounce)); }
@@ -508,7 +516,7 @@ function hitRiders(F, u, t, crit, melee) {
   return extra;
 }
 function itemOnHit(F, u, t, crit) {
-  for (const oh of u.onHitItems) { if (!t.alive) break; dealDamage(F, u, t, rollDice(oh.n, oh.x, crit) + (oh.flat || 0), oh.type, { onhit: true }); if (oh.slow) applyControl(F, u, t, 'slow', 1, oh.slow); if (oh.burn && t.alive && !(t.st.burnT > 0 && t.st.burn > oh.burn)) addBurn(F, u, t, oh.burn); if (oh.heal) heal(F, u, u, oh.heal); }
+  for (const oh of u.onHitItems) { if (!t.alive) break; dealDamage(F, u, t, rollDice(oh.n, oh.x, crit) + (oh.flat || 0), oh.type, { onhit: true }); if (oh.slow) applyControl(F, u, t, 'slow', 1, oh.slow); if (oh.burn && t.alive && (RULES.statuses.burnStacks || !(t.st.burnT > 0 && t.st.burn > oh.burn))) addBurn(F, u, t, oh.burn); if (oh.heal) heal(F, u, u, oh.heal); }
 }
 
 // ---------------- movement (BFS) ----------------
@@ -542,7 +550,8 @@ function acquire(F, u) {
   if (u.lockT && u.lockT.alive && targetable(F, u, u.lockT)) return u.lockT;
   let list = tfoes(F, u); if (!list.length) return null;
   if (u.preferMarked) { const mk = list.filter(o => o.st.marked); if (mk.length) list = mk; }
-  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked))) return u.target;
+  if (u.preferHexed) { const hx = list.filter(o => o.st.hexed && canHit(F, u, o)); if (hx.length) list = hx; } // e.g. Leagues with tentacles focuses his Hexed foe
+  if (u.target && u.target.alive && targetable(F, u, u.target) && canHit(F, u, u.target) && (!u.preferMarked || u.target.st.marked || !list.some(o => o.st.marked)) && (!u.preferHexed || u.target.st.hexed || !list.some(o => o.st.hexed))) return u.target;
   const inReach = list.filter(o => canHit(F, u, o));
   return nearest(inReach.length ? inReach : list, u);
 }
@@ -591,7 +600,7 @@ function end(F, res) {
 
 function tickUnit(F, u) {
   const S = u.st;
-  for (const k of ['root', 'stun', 'stunImm', 'taunt', 'stealth', 'invuln', 'dodge', 'dark', 'inspired', 'bond', 'hasteT', 'evaT', 'necrosis', 'disadv', 'airborne', 'reverb', 'statBuffT', 'acModT', 'srModT', 'weakenT', 'noFizzle', 'petraAura']) if (S[k] > 0) S[k] -= DT;
+  for (const k of ['root', 'stun', 'stunImm', 'taunt', 'stealth', 'invuln', 'dodge', 'dark', 'inspired', 'bond', 'hasteT', 'evaT', 'necrosis', 'disadv', 'airborne', 'reverb', 'statBuffT', 'acModT', 'srModT', 'weakenT', 'noFizzle', 'petraAura', 'rageT', 'sprintT', 'stagger']) if (S[k] > 0) S[k] -= DT;
   if (S.slowT > 0) S.slowT -= DT;
   if (S.burnT > 0) S.burnT -= DT;
   if (u.life !== undefined) { u.life -= DT; if (u.life <= 0) { u.alive = false; if (u.onGone) u.onGone(F, u, false); return; } }
@@ -600,7 +609,9 @@ function tickUnit(F, u) {
   u.dotT += DT;
   if (u.dotT >= 1) {
     u.dotT -= 1;
-    if (S.burnT > 0 && S.burn > 0) dealDamage(F, S.burnSrc, u, S.burn, 'magic', { dot: 'burn' });
+    if (S.burns) { S.burns = S.burns.filter(b => b.until > F.t - 1e-6); S.burn = S.burns.reduce((a, b) => a + b.v, 0); if (!S.burns.length) S.burnT = 0;
+      const bySrc = new Map(); for (const b of S.burns) bySrc.set(b.src, (bySrc.get(b.src) || 0) + b.v); for (const [src, v] of bySrc) if (u.alive) dealDamage(F, src, u, v, 'magic', { dot: 'burn' }); } // each source is credited its own stacks
+    else if (S.burnT > 0 && S.burn > 0) dealDamage(F, S.burnSrc, u, S.burn, 'magic', { dot: 'burn' });
     if (u.alive && S.poison > 0) { dealDamage(F, S.poisonSrc, u, S.poison, 'magic', { dot: 'poison' }); S.poison = Math.max(0, S.poison - 1); }
     if (u.alive && S.bleed > 0) { dealDamage(F, S.bleedSrc, u, S.bleed, 'phys', { dot: 'bleed', floor1: !!S.bleedFloor1 }); S.bleed = Math.max(0, S.bleed - 1); if (S.bleed === 0) S.bleedFloor1 = false; }
     if (u.alive && F.terr[u.y] && F.terr[u.y][u.x] === 'steam') dealDamage(F, null, u, 3, 'magic', { dot: 'fire' });
@@ -612,6 +623,7 @@ function tickUnit(F, u) {
   if (!u.alive) return;
   for (const p of u.pend.slice()) { p.t -= DT; if (p.t <= 0) { let done; if (p.ab) { u._abPend = true; try { done = p.fn(F, u); } finally { u._abPend = false; } } else done = p.fn(F, u); if (done !== false || p.t < -4) u.pend.splice(u.pend.indexOf(p), 1); } }
   if (u.def.tick) u.def.tick(F, u);
+  if (u.channelT > 0) { u.channelT -= DT; return; } // channel (e.g. Lady Maim's spin): no attacks, moves or new casts until it ends; the kit's tick does the work
   if (u.def.inert) return;
   if (S.stun > 0 || S.airborne > 0) return;
   if (u.ab && !u.casting && u.job === 'time') {
@@ -636,7 +648,7 @@ function tickUnit(F, u) {
     if (u.atkT <= 0) { u.atkT = atkIv(u); basicAttack(F, u, t); }
   } else {
     u.moveT -= DT;
-    if (u.moveT <= 0) { const sp = (u.def.move || 0.5) / Math.max(0.2, S.slowT > 0 ? 1 - S.slow : 1); u.moveT = sp; stepToward(F, u, t); }
+    if (u.moveT <= 0) { const sp = (u.def.move || 0.5) / Math.max(0.2, S.slowT > 0 ? 1 - S.slow : 1) / (S.sprintT > 0 ? 1 + (S.sprint || 0) : 1); u.moveT = sp; stepToward(F, u, t); }
   }
 }
 

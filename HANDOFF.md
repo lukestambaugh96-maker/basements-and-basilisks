@@ -71,6 +71,7 @@ node bench.js castoff | itemoff | placement | luck | buffs   # other replay test
   - **Ability-size multiplier:** an ability adds its modifier ×1/×2/×3/×4 by size (Small/Medium/Big/Nuke), only for the modifiers its card prints (`abilityMods` per hero); cards say `+ 2×WIS`. Attacks, passives and the d20 roll add it once.
   - **Frontline and support attack dice one size down** (d10→d8, d8→d6, d6→d4; d4 stays; Vela exempt).
   - **Item lever menu** (`rules.itemLevers`, `node bench.js levers`): on-hit dice, flat damage, key score, starting charge, charge rate, attack speed, HP, armour/resistance, regeneration; evasion rare (2 items max). No weapon-dice, cast-dice or pierce items.
+- **Smite (Luke, 30 Nov):** bonus Radiant damage added to a hit (ignores AC and SR), never an extra attack. Each hero's Smite feature sets the amount; whatever calls for a Smite adds it to that hit ("next attack Smites" = the next swing).
 - **Order of work (Luke, 30 Nov):** step 0 rules → cast rework → item rework → encounters.
 - **Evasion** (26 Nov): a chance an *attack* misses (never abilities). **Hard cap 50%** (`rules.evasion.cap`). Pierce lowers it. Dodge = guaranteed miss for a window. AC does **not** cause misses.
 - All Wards add up. Root is **Restrained** (can't move, attacks 50% slower, casts with Disadvantage).
@@ -140,3 +141,14 @@ Workflow per batch: Luke gives a one-line direction per hero (or "your call") �
 
 - GitHub: this repo. All bench work, presets and docs are on branch `testbench-bots-and-replay-tests` (PR #6), merged into `main` on 27 Nov if the merge succeeded (check `git log main`).
 - claude.ai Project "Basement & Basilisks" mirrors the bench (`claude/testbench/`, one-file `testbench-bundle.js`) and the docs (`claude/v0.25b-*.md`), plus artifacts that can't be opened from here: the Design Bible (class-feature rules section), the B&B design review page (cards and rulings), the balance model sheet (incl. Benchmarks by tier), the hero performance sheet and the Nezznar boss check sheet. Their substance is in this file and `docs/v0.25/`.
+
+
+## 30 Nov: damage targets and enemy damage
+- Job damage targets raised (rules.config.json jobTargets): frontline 3-5, brawler and attacker 5-6, caster 5.5-6.5. Support unchanged.
+- Luke wants enemies to deal more damage too. That belongs to the encounter pass: raise enemy damage, then recheck fight-EHP targets and the whole-run and boss numbers.
+
+## 1 Dec: cast rework session (read `docs/v0.25/session-recap-2026-11-30-to-12-01.md` first)
+- Live: Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle (cast pass 1, approved).
+- Waiting: cast pass 2 (`--preset cast2`: Bram, Juniper, Laurel, Vela, Zark, Arthur, Rage for Falcorn/Pillar/Durn), Kaska, Rico (paused).
+- New rules: two-effect abilities, no default Ward on frontline abilities, one keyword per idea, class features keep their keyword, every hero needs a shop "YES!" hook (`docs/v0.25/hook-audit.md`). Proposed keywords: Stagger, stacking Burn, per-barbarian Rage.
+- Next: path rewrite → damage dealers as payoffs (Rico first) → item pass with keyword items → encounter pass (enemy damage up).

@@ -1,0 +1,223 @@
+{
+  "_about": "Cast pass 2 (Luke, 1 Dec): Bram, Juniper, Laurel, Vela, Zark, Arthur, plus Rage for Falcorn, Pillar, Durn; Stagger keyword; Burn stacks.",
+  "edits": {
+    "rules.statuses.burnStacks": true,
+    "heroes.bram.cast2": {
+      "aura": {
+        "every": 2,
+        "burn": 1,
+        "perTier": true,
+        "radius": 1
+      },
+      "hammer": {
+        "damage": {
+          "dice": "3d8",
+          "perTier": true,
+          "bonus": "WIS"
+        },
+        "stagger": {
+          "low": 0.75,
+          "mid": 1,
+          "high": 1.25
+        }
+      },
+      "t2": {
+        "soulOfTheForge": {
+          "ac": 2
+        },
+        "temperedHammer": {}
+      },
+      "channelDivinity": {
+        "belowHp": 0.5
+      }
+    },
+    "heroes.bram.abilityMods": [
+      "WIS"
+    ],
+    "heroes.juniper.cast2": {
+      "berry": {
+        "heal": {
+          "dice": "2d6",
+          "perTier": true,
+          "bonus": "WIS"
+        }
+      },
+      "bear": {
+        "berries": 3,
+        "hp": {
+          "dice": "8d10",
+          "perTier": true,
+          "bonus": "CON",
+          "bonusMult": 3
+        },
+        "atkDice": "2d6",
+        "attackSpeed": 0.3
+      },
+      "t2": {
+        "brambleBear": {
+          "everyNth": 3,
+          "restrainSeconds": 1
+        },
+        "quickHarvest": {
+          "berries": 2
+        }
+      }
+    },
+    "heroes.juniper.abilityMods": [],
+    "heroes.laurel.cast2": {
+      "sweep": true,
+      "smite": {
+        "dice": "1d8",
+        "perTier": true,
+        "everyNth": 3,
+        "healShare": 1
+      },
+      "garden": {
+        "radius": 1,
+        "seconds": {
+          "low": 4,
+          "mid": 5,
+          "high": 6
+        },
+        "heal": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "CHA"
+        }
+      },
+      "t2": {
+        "warden": {
+          "restrainSeconds": 1.5
+        },
+        "bruiser": {
+          "attackSpeed": 0.2
+        }
+      }
+    },
+    "heroes.laurel.abilityMods": [],
+    "heroes.vela.cast2": {
+      "ki": {
+        "max": 5,
+        "regenPerKi": 2,
+        "perTier": true,
+        "cooldown": 0.5
+      },
+      "harm": {
+        "damage": {
+          "dice": "1d8",
+          "perTier": true,
+          "bonus": "WIS"
+        },
+        "stagger": {
+          "low": 0.5,
+          "mid": 0.75,
+          "high": 1
+        },
+        "drains": 3,
+        "drainEvery": 0.5,
+        "drain": {
+          "dice": "1d6",
+          "perTier": true
+        },
+        "necrosisSeconds": 4
+      },
+      "t2": {
+        "plagueMask": {
+          "necrosisSeconds": 2
+        },
+        "handOfMercy": {
+          "allyShare": 0.5
+        }
+      }
+    },
+    "heroes.vela.abilityMods": [
+      "WIS"
+    ],
+    "heroes.zark.cast2": {
+      "rage": {
+        "seconds": {
+          "low": 3,
+          "mid": 3.5,
+          "high": 4
+        },
+        "dr": 0.5
+      },
+      "roar": {
+        "reach": 1,
+        "stagger": {
+          "low": 0.5,
+          "mid": 0.75,
+          "high": 1
+        },
+        "swing": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "STR"
+        }
+      },
+      "t2": {
+        "bearTotem": {
+          "extraSeconds": 2
+        },
+        "wolfTotem": {
+          "allyAttackSpeed": 0.2
+        }
+      }
+    },
+    "heroes.zark.abilityMods": [],
+    "heroes.arthur.cast2": {
+      "alert": {
+        "attackSpeed": 1,
+        "moveSpeed": 0.5,
+        "seconds": 3,
+        "switchSeconds": 2,
+        "onControlled": true
+      },
+      "sweep": {
+        "damage": {
+          "dice": "2d8",
+          "perTier": true,
+          "bonus": "STR"
+        },
+        "wardPerFoe": {
+          "dice": "2d6",
+          "perTier": true
+        }
+      },
+      "t2": {
+        "trip": {
+          "stagger": 0.75
+        },
+        "initiative": {}
+      }
+    },
+    "heroes.arthur.evasion": 0,
+    "heroes.bram.ac": 20,
+    "heroes.bram.stats.CON": 18,
+    "heroes.falcorn.cast2": {
+      "rage": {
+        "seconds": 5,
+        "damage": 0.4,
+        "chargeRate": 1
+      },
+      "diveLowest": true
+    },
+    "heroes.falcorn.kit2.dive.damage.dice": "4d10",
+    "heroes.pillar.cast2": {
+      "rage": {
+        "wardShare": 0.3,
+        "drainPerSecond": 0.2,
+        "attackSpeed": 0.4,
+        "splashRadius": 2,
+        "healRefills": true
+      }
+    },
+    "heroes.durn.cast2": {
+      "rage": {
+        "seconds": 4,
+        "thornsMult": 2
+      }
+    },
+    "heroes.juniper.chargeToCast": 60
+  }
+}

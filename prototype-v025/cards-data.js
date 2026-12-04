@@ -42,10 +42,10 @@ const HERO_CARDS = {
   dane: {
     feature: 'Smite: Divine Smite deals +1d8/tier Radiant damage on hit.',
     abilityName: 'Compelled Duel',
-    ability: 'Taunt a foe within 3 squares for 2 / 3 / 4s, gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward, and empower your next attack with Divine Smite.',
+    ability: 'Taunt the deadliest foe within 3 squares for 2 / 3 / 4s and gain a 2d8 / 3d8 / 4d8 per tier + 2×CHA Ward. Your next 2 / 3 / 4 attacks on that foe Smite.',
     paths: [
       { name: 'Duelist', text: 'Each dueled foe that dies permanently adds +1d8 to Divine Smite for the rest of the run (max +5d8).' },
-      { name: 'Retribution', text: 'Whenever Dane is hit while his Ward holds, he triggers Divine Smite back on the attacker.' },
+      { name: 'Retribution', text: 'When his dueled foe hits Dane, his next attack Smites.' },
     ],
   },
   lorcan: {
@@ -94,14 +94,15 @@ const HERO_CARDS = {
     ],
   },
   nettle: {
-    feature: 'Pact: Basic attacks deal +1d4 bonus magic damage to Hexed foes. Whenever a Hexed foe dies, Nettle gains a 2d8/tier + CHA Ward.',
+    feature: 'Pact: Nettle\u2019s attacks on a Hexed foe add 1 Burn (Burn stacks). When a Hexed foe dies, it explodes for 2d6/tier + CHA magic damage to adjacent foes, Burns them (2/tier), and Hex jumps to the nearest foe.',
     abilityName: 'Hex Blast',
-    ability: 'Apply Hex, deal magic damage, and inflict Burn (0 / 2 / 4+ per tier).',
+    ability: 'Hex the target, blast it for 3d6/tier + 2×CHA magic damage, and Burn it (0 / 2 / 4+ per tier).',
     paths: [
-      { name: 'Hellfire Pact', text: 'When a Hexed foe dies, it explodes for 2d6/tier magic damage to adjacent foes and Hex jumps to the nearest enemy.' },
-      { name: "Fiend's Favor", text: 'Pact Ward is doubled and grants +30% attack speed for 4s.' },
+      { name: 'Hellfire Pact', text: 'Explosions reach 2 squares and Hex every foe they hit.' },
+      { name: "Fiend's Favor", text: 'Each Hex jump gives Nettle +30% attack speed for 4s and +20 charge.' },
     ],
   },
+
   pillar: {
     feature: 'Rage: Gain +1 Rage stack for every 2nd hit Pillar takes. Each Rage stack adds +1 physical damage to Maul of Faith. Basic attacks also splash 1d4/tier to adjacent foes and Slow 25% for 1.5s.',
     abilityName: 'Earthshaker Quake',
@@ -148,11 +149,11 @@ const HERO_CARDS = {
     ],
   },
   gilthrax: {
-    feature: 'Action Surge: When Gilthrax’s Ward breaks, take 1 extra weapon attack per item held (up to 3). Gilded Bulwark gains +5 Ward per item (+5 more per Rare/Epic item).',
+    feature: 'Action Surge: Whenever a Ward on Gilthrax breaks, he breathes fire in a 2-square cone at his nearest foe, dealing half that Ward\u2019s size as magic damage.',
     abilityName: 'Gilded Bulwark',
-    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward (plus item bonus) and Taunt adjacent foes.',
+    ability: 'Gain a 1d6 / 1d8 / 2d8 per tier + 2×CON Ward, +5 per item held (+5 more per Rare/Epic item).',
     paths: [
-      { name: "Dragon's Retort", text: 'When Ward breaks, breathe fire in a 2-square cone dealing 30% (+15% per item) of absorbed damage as magic damage.' },
+      { name: 'Delicious Hoard', text: 'In the shop, Gilthrax can eat an item he holds. It\u2019s destroyed; he keeps its ability scores for the run and gains max HP (Uncommon +6, Rare +12, Epic +18), and you get 25% of its price back.' },
       { name: 'Gilded Scales', text: 'Gain +2 AC and +1 SR for every item Gilthrax holds.' },
     ],
   },
@@ -274,14 +275,15 @@ const HERO_CARDS = {
     ],
   },
   leagues: {
-    feature: 'Pact: Spectral tentacle lashes Hexed foes every 2.5s for 1d8/tier + CHA magic damage and Slows them 30% (2s).',
+    feature: 'Pact: Spectral tentacles hold squares next to his Hexed foe (up to 4; they last the fight and block the square). Leagues attacks Hexed foes first, and each attack makes every tentacle next to the target slam a 2-square line through it for 1d4/tier + 2×CHA magic damage. When his Hexed foe dies, the Hex moves to the foe nearest the most tentacles.',
     abilityName: 'Abyssal Surge',
-    ability: 'Apply Hex, blast the target for 3d6/tier + 2×CHA magic damage, and push them 1 square back.',
+    ability: 'Hex a foe in range and raise 1 / 2 / 3 spectral tentacles in empty squares next to it.',
     paths: [
-      { name: 'Riptide Torrent', text: 'Basic attacks pierce behind the target for 1d8/tier + CHA magic damage and push Hexed foes 1 square.' },
-      { name: 'Grasping Tentacles', text: 'Hex the nearest foe at fight start; tentacles lash twice as fast (1.25s) and Restrain every 2nd lash (1.5s).' },
+      { name: 'Riptide Torrent', text: 'Slams shove the foe in the second square 1 square further, crowding foes together.' },
+      { name: 'Grasping Tentacles', text: 'Start each fight with Hex and 1 tentacle on the nearest foe. Slams Slow every foe they hit 30% for 1s.' },
     ],
   },
+
   ylowyn: {
     feature: 'Metamagic: Starts with 2 Sorcery Points (max 4), gaining +1 when an ally evades or a foe rolls Low/Fizzle. At 4 SP, empowers your top caster ally with Twincast.',
     abilityName: "Flumphry's Spores",
@@ -328,14 +330,15 @@ const HERO_CARDS = {
     ],
   },
   lady_malice: {
-    feature: 'Smite: Conquest Aura (2 squares) permanently grants +6 max HP per kill inside it (cap 60/tier). Smite deals 1d6/tier + bonus Radiant scaling with harvested HP.',
+    feature: 'Smite: Her Smite adds 1d4/tier + CON Radiant (+1 per 15 harvested HP) to a hit. Conquest Aura (2 squares): each kill inside it grants +6 max HP for the run (cap 60/tier).',
     abilityName: 'Conquering Presence',
-    ability: 'Taunt foes within 2 squares for 1.5 / 2 / 3s, pulse 1d4/tier magic damage + Smite, and gain 2d6/tier + 2×CON Ward.',
+    ability: 'Spin your flail for 1 / 1.5 / 2s. Every foe within 2 squares is hit once with your weapon + Smite, and you heal half the damage dealt.',
     paths: [
       { name: 'Aura of Dominion', text: 'Aura Slows foes by 25%, Weakens them by 15%, and doubles max harvested HP cap to 120.' },
-      { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Sister Victory for 15% max HP and restore +25 charge.' },
+      { name: 'Blood Tithe', text: 'Kills inside Conquest Aura heal Lady Maim for 15% max HP and restore +25 charge.' },
     ],
   },
+
   malthrax: {
     feature: 'Pact: Basic attacks against Hexed foes trigger a blood slash (2s cd) dealing +1d6/tier magic damage and healing Malthrax for 35% of the damage.',
     abilityName: "Hexblade's Curse",

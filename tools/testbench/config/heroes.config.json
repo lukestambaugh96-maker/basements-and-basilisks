@@ -168,6 +168,7 @@
     },
     "dane": {
       "name": "Sir Dane",
+      "cast1": { "duelSmites": { "low": 2, "mid": 3, "high": 4 }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Human",
       "class": "Paladin",
       "subclass": "Oath of Devotion",
@@ -369,6 +370,8 @@
     },
     "nettle": {
       "name": "Nettle",
+      "abilityMods": ["CHA"],
+      "cast1": { "fuse": { "explosion": { "dice": "2d6", "perTier": true, "bonus": "CHA" }, "burn": 2, "hitBurn": 1, "cascade": { "radius": 2 }, "fiendsFavor": { "attackSpeed": 0.3, "seconds": 4, "charge": 20 } }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Halfling",
       "kit2": {"hexBonus": {"dice": "1d4"}, "pactWard": {"dice": "2d8", "perTier": true, "bonus": "CHA"}, "t2": {"hellfirePact": {"explosion": {"dice": "2d6", "perTier": true}}, "fiendsFavor": {"wardMultiplier": 2, "attackSpeed": 0.3, "seconds": 4}}},
       "class": "Warlock",
@@ -627,6 +630,7 @@
       }
     },
     "gilthrax": {
+      "cast1": { "noTaunt": true, "breath": { "share": 0.5, "length": 2 }, "hoard": { "hpByRarity": { "Uncommon": 6, "Rare": 12, "Epic": 18, "Legendary": 24 }, "refundShare": 0.25 }, "_approved": "Luke, 1 Dec" },
       "name": "Gilthrax",
       "ancestry": "Gold Dragonborn",
       "kit2": {"ward": {"dice": "1d8", "perTier": true, "bonus": "CON", "low": "1d6", "high": "2d8"}, "wardPerItem": 5, "wardPerRareItem": 5, "maxSurgesPerBreak": 3, "surgesBare": 0, "t2": {"dragonsRetort": {"shareOfAbsorbed": 0.3, "sharePerItem": 0.15}, "gildedScales": {"acPerItem": 2, "srPerItem": 1}}},
@@ -652,7 +656,7 @@
         "interval": 1.75
       },
       "ability": {
-        "name": "Arcane Shield",
+        "name": "Gilded Bulwark",
         "castTime": 0.4,
         "ward": { "dice": "2d10", "perTier": true, "bonus": "CON", "low": "1d10", "high": "3d10" },
         "tauntAdjacentSeconds": { "low": 0, "mid": 1.5, "high": 2 }
@@ -1055,6 +1059,7 @@
     },
     "leagues": {
       "name": "Leagues",
+      "cast1": { "tentacles": { "summon": { "low": 1, "mid": 2, "high": 3 }, "max": 4, "slam": { "dice": "1d4", "perTier": true, "bonus": "CHA", "bonusMult": 2 }, "riptide": { "shove": 1 }, "grasping": { "startTentacles": 1, "slow": 0.3, "slowSeconds": 1 } }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Sea Elf",
       "kit2": {
         "pact": { "cooldown": 2.5, "damage": { "dice": "1d8", "perTier": true, "bonus": "CHA" }, "slow": 0.3, "slowSeconds": 2 },
@@ -1072,7 +1077,7 @@
       "pronouns": "they/them",
       "job": "attack",
       "chargeToCast": 100,
-      "abilityMods": ["CHA"],
+      "abilityMods": [],
       "stats": { "STR": 8, "DEX": 12, "CON": 12, "INT": 12, "WIS": 10, "CHA": 16 },
       "key": "CHA",
       "ac": 12,
@@ -1224,11 +1229,12 @@
       "ability": { "name": "Hand of Harm", "castTime": 0.25 }
     },
     "lady_malice": {
-      "name": "Sister Victory",
+      "name": "Lady Maim",
+      "cast1": { "spin": { "seconds": { "low": 1, "mid": 1.5, "high": 2 }, "radius": 2, "healShare": 0.5 }, "_approved": "Luke, 1 Dec" },
       "ancestry": "Tiefling",
       "kit2": {
         "aura": { "radius": 2, "hpPerKill": 6, "capPerTier": 60 },
-        "smite": { "damage": { "dice": "1d6", "perTier": true }, "hpDiv": 15 },
+        "smite": { "damage": { "dice": "1d4", "perTier": true, "bonus": "CON" }, "hpDiv": 15 },
         "presence": { "tauntSeconds": { "low": 1.5, "mid": 2, "high": 3 }, "pulse": { "dice": "1d4", "perTier": true }, "ward": { "dice": "2d6", "perTier": true, "bonus": "CON" } },
         "t2": {
           "auraOfDominion": { "slow": 0.25, "weaken": 0.15, "cap": 120 },
@@ -1243,7 +1249,7 @@
       "pronouns": "she/her",
       "job": "hit",
       "chargeToCast": 100,
-      "abilityMods": ["CON"],
+      "abilityMods": [],
       "stats": { "STR": 14, "DEX": 10, "CON": 16, "INT": 10, "WIS": 10, "CHA": 14 },
       "key": "CON",
       "ac": 17,

@@ -88,10 +88,10 @@ const BOTS = {
           }
           if (!bought && rerolls < 2 && run.gold >= run.rerollCost + 10 && onBoard(run).some(r => freeSlots(r) > 0 || r.tier < 2)) { reroll(run); rerolls++; continue; }
         }
-        equipStash(run);
+        equipStash(run); hoardFeed(run);
         if (!bought) break;
       }
-      equipStash(run);
+      equipStash(run); hoardFeed(run); equipStash(run);
     },
     choice(run, cards) {
       const order = ['freeitem', 'classitem', 'training', 'purse', 'multiclass', 'bargain_more', 'recruit', 'bargain_elite'];
@@ -136,10 +136,10 @@ const BOTS = {
           if (!bought && carry && carry.tier < 2 && rerolls < 6 && run.gold >= run.rerollCost + 15) { reroll(run); rerolls++; continue; }
           if (!bought && rerolls < 3 && run.gold >= run.rerollCost + 12 && onBoard(run).some(r => freeSlots(r) > 0)) { reroll(run); rerolls++; continue; }
         }
-        equipStash(run, P.weight(run));
+        equipStash(run, P.weight(run)); hoardFeed(run);
         if (!bought) break;
       }
-      equipStash(run, P.weight(run));
+      equipStash(run, P.weight(run)); hoardFeed(run); equipStash(run, P.weight(run));
     },
     // Brawl engine: sustain/evasion on the front line, on-hit & attack-speed scaling on the carry.
     weight(run) { const carry = BOTS.engine.carry(run); return (r, it) => {
@@ -157,6 +157,22 @@ const BOTS = {
     campfire(run) { const carry = BOTS.engine.carry(run); const t1 = onBoard(run).filter(r => r.tier === 1); const r = (carry && carry.tier === 1 && carry.pos) ? carry : t1.find(r => isFront(r.id)) || t1[0]; if (r) { r.tier = 2; r.t2 = Math.floor(RNG() * 2); } else run.campWard = true; },
   },
 };
+// Delicious Hoard (Gilthrax path, cast pass 1): devour an item he holds. It's destroyed; he keeps its ability scores and gains max HP by rarity, and the party gets a share of its price back.
+function hoardCfg(rec) { const c = HEROES[rec.id].cfg.cast1; return rec.t2 === 0 && rec.tier >= 2 && c && c.hoard; }
+function devour(run, rec, idx) {
+  const H = hoardCfg(rec); if (!H) return false; const ir = rec.items[idx]; const it = ITEMS[ir.id]; if (!it) return false;
+  rec.items.splice(idx, 1); rec.hoard = rec.hoard || { stats: {}, hp: 0, eaten: 0 };
+  for (const k in (it.stats || {})) rec.hoard.stats[k] = (rec.hoard.stats[k] || 0) + it.stats[k];
+  rec.hoard.hp += H.hpByRarity[it.rar] || 0; rec.hoard.eaten++;
+  run.gold += Math.floor((RARITY_PRICE[it.rar] || 0) * H.refundShare); return true;
+}
+// Bot feeding rule (bench --feed): 'stones' eats items that are only ability scores; 'all' eats everything; 'none' never eats.
+const PURE_STAT = it => it.stats && Object.keys(it).every(k => ['id', 'name', 'rar', 'text', 'stats', 'flat', 'cr', 'cls', 'price'].includes(k));
+function hoardFeed(run) {
+  if (typeof FORCE_T2 !== 'undefined' && FORCE_T2) for (const r of run.roster) if (r.tier >= 2 && FORCE_T2[r.id] != null) r.t2 = FORCE_T2[r.id];
+  const mode = (typeof FEED_MODE !== 'undefined' && FEED_MODE) || 'stones'; if (mode === 'none') return;
+  for (const r of run.roster) { if (!hoardCfg(r)) continue; for (let i = r.items.length - 1; i >= 0; i--) { const it = ITEMS[r.items[i].id]; if (it && (mode === 'all' || PURE_STAT(it))) devour(run, r, i); } }
+}
 function pickTrainee(run, w) { const b = onBoard(run); return b.sort((a, c) => w(c) - w(a))[0] || run.roster[0]; }
 const DAMAGE_KW = ['Action Surge', "Hunter's Mark", 'Hex', 'Sneak Attack', 'Smite', 'Ki'];
 function applyCard(run, c, trainee, carry) {
@@ -175,7 +191,7 @@ function applyCard(run, c, trainee, carry) {
 
 function policyRun(seed, botId) {
   const P = BOTS[botId]; const run = newRun(seed);
-  const starter = pick(Object.keys(HEROES)); addHero(run, starter, { spent: 0 }); run.starter = starter;
+  const starter = (typeof FORCE_STARTER !== 'undefined' && FORCE_STARTER) || pick(Object.keys(HEROES)); addHero(run, starter, { spent: 0 }); run.starter = starter;
   const fights = []; let guard = 0; run.freeLossUsed = false;
   while (!run.over && guard++ < 12) {
     if (run.phase === 'starter' || run.phase === 'shop' || run.phase === 'shop-retry') { enterShop(run); if (run.fight > 0) P.shop(run); botPlaceAll(run); }

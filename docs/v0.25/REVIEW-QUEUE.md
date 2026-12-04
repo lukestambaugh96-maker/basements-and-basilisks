@@ -5,8 +5,19 @@ Add one entry per proposal. Luke rules: **Approved**, **Rejected**, or a note. N
 ## Waiting for Luke
 | Item | Proposal | Doc | Ruling |
 |---|---|---|---|
+| Cast pass 2 (9 heroes) | Bram, Juniper, Mother Laurel, Vela, Zark, Arthur; Rage for Falcorn, Pillar, Durn; Stagger keyword; Burn stacks (`--preset cast2`) | cast-pass2.md | |
+| Cast pass 2 paths | Rewrite pitched (most paths test flat) | session-recap-2026-11-30-to-12-01.md | |
+| Cast pass 1 leftovers | Kaska (pending), Rico (paused: control payoff idea) (`--preset cast1`) | cast-pass1.md | |
 | Act 1 encounters | Encounter pass 1 (called good to go 26 Nov; card never ruled) | encounter-pass1.md | |
 | Act 1 boss | Nezznar as the single boss / Act 2 check (called good to go; card never ruled) | nezznar-boss.md | |
+
+## Ruled (1 Dec)
+| Item | Ruling |
+|---|---|
+| Sir Dane, Gilthrax, Lady Maim, Leagues, Nettle (cast pass 1) | **Approved, live.** Lady Maim keeps Blood Tithe as is. Nettle adds 1 stacking Burn per attack on a Hexed foe. Gilthrax's feature reads Action Surge (Dragon Breath). |
+| Damage targets | Raised: tanks 3–5, brawlers/attackers 5–6, casters 5.5–6.5. Enemy damage rises in the encounter pass. |
+| House rules | Abilities do at most two things in their basic form; no Ward on frontliner abilities unless asked; one keyword per idea; class features keep their class keyword. |
+| Hooks | Every hero needs a "YES!" hook (`hook-audit.md`). |
 
 ## Ruled (30 Nov)
 | Item | Ruling |
